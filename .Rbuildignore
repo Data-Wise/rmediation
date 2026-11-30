@@ -56,3 +56,4 @@
 
 ^tasks$
 ^\.lintr$
+^\.codex$

@@ -190,13 +190,13 @@ refits, requires medfit >= 0.8.0 (version-gated; older medfit gets a clear
 error), and does not need OpenMx. The OpenMx paths are unchanged.
 
 **Nothing is submitted to CRAN, by user decision.** CRAN serves 1.6.1. The
-latest GitHub release is 1.11.2, cut from `dev` with the SEMFit route included; the earlier 1.7.1 candidate on
-`release/1.7.1` (draft PR #46, route removed) is superseded and closed. A later CRAN candidate must remove or finish
-the route, so its version will be later than 1.11.2. Never start `devtools::submit_cran()` without an explicit
+latest GitHub release is 1.11.3, cut from `dev` with the SEMFit route included; the earlier 1.7.1 candidate on
+`release/1.7.1` (draft PR #46, route removed) is superseded and closed. A CRAN candidate keeps the route (decision 2026-11-30: Suggests `medfit (>= 0.8.0)`, candidate version 1.11.3,
+win-builder clean first). Never start `devtools::submit_cran()` without an explicit
 instruction. The route is no longer labeled experimental (maintainer decision 2026-10-31: medfit dropped the label
-in 0.11.0). The hold lifts only when a medfit release with `fixed_x` and observed mean structure is on CRAN; medfit is
-GitHub-only for now (0.16.0; CRAN has 0.3.2). Criteria: `.STATUS`, 2026-10-31 entries. Then Suggests rises to
-`medfit >= 0.8.0`. Decisions and
+in 0.11.0). The medfit condition (a release with `fixed_x` and observed mean structure on CRAN) is met: medfit 0.21.3 is on CRAN
+(2026-11-28) and Suggests is now `medfit (>= 0.8.0)`. The hold itself stays until the maintainer lifts it. Criteria:
+`.STATUS`, 2026-10-31 entries. Decisions and
 reasons: `planning/GRILL-semfit-dependency-policy-2026-10-12.md` (gitignored but
 force-tracked), `.STATUS`.
 

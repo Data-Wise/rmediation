@@ -22,6 +22,8 @@ rmediation.code-workspace
 
 # Development directories
 .claude/
+.codex/
+.remember/
 planning/
 
 # pkgdown website (deployed separately)

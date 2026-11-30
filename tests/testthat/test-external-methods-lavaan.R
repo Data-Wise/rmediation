@@ -168,11 +168,15 @@ test_that("a coefficient repeated in a product of three or more factors takes Mo
   expect_true("MC.Error" %in% names(def$cube))
   # an explicit non-MC type is overridden, and the warning says why
   for (tp in c("dop", "asymp", "prodclin", "all")) {
-    expect_warning(
-      res_tp <- ci(fit, type = tp, n.mc = 2000),
-      sprintf("'rep3' repeats a coefficient; using a Monte Carlo interval instead of type = \"%s\"", tp),
-      info = tp
-    )
+    # one warning per repeated-coefficient parameter (rep3 and cube): capture both so none leaks
+    w <- testthat::capture_warnings(res_tp <- ci(fit, type = tp, n.mc = 2000))
+    for (nm in c("rep3", "cube")) {
+      expect_true(
+        any(grepl(sprintf("'%s' repeats a coefficient; using a Monte Carlo interval instead of type = \"%s\"", nm, tp),
+                  w, fixed = TRUE)),
+        info = paste(nm, tp)
+      )
+    }
     expect_true("MC.Error" %in% names(res_tp$rep3), info = tp)
   }
   # type = "MC" is used as asked, silently

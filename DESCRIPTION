@@ -1,8 +1,8 @@
 Package: RMediation
 Type: Package
 Title: Mediation Analysis Confidence Intervals
-Version: 1.11.2
-Date: 2026-11-25
+Version: 1.11.3
+Date: 2026-11-30
 Authors@R: person("Davood", "Tofighi",
     email = "dtofighi@gmail.com",
     role = c("aut", "cre"),
@@ -39,11 +39,12 @@ Imports:
     S7
 Suggests:
     knitr,
-    medfit (>= 0.2.0),
+    medfit (>= 0.8.0),
     mvtnorm,
     OpenMx (>= 2.13),
     rmarkdown,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    withr
 VignetteBuilder: knitr
 Encoding: UTF-8
 Language: en-US
