@@ -14,7 +14,7 @@
 
 **RMediation** computes confidence intervals for indirect effects in mediation analysis. It uses the exact distribution of the product of regression coefficients, Monte Carlo sampling and MBCO tests, instead of the normal-theory (Sobel) interval, which is often inaccurate because the product of two normals is not normal.
 
-[Where to start](https://data-wise.github.io/rmediation/articles/start-here.html)
+[Getting started](https://data-wise.github.io/rmediation/articles/getting-started.html)
 
 </div>
 
@@ -37,7 +37,7 @@
 
 </div>
 
-The package supports single mediator models (X → M → Y), sequential mediators (X → M₁ → M₂ → Y), parallel mediators with complex indirect effects, and any product of normal random variables. Not sure which one? Start with [Where to start](https://data-wise.github.io/rmediation/articles/start-here.html) or the [Quick Reference](https://data-wise.github.io/rmediation/articles/refcard.html).
+The package supports single mediator models (X → M → Y), sequential mediators (X → M₁ → M₂ → Y), parallel mediators with complex indirect effects, and any product of normal random variables. Not sure which one? Start with [Getting started](https://data-wise.github.io/rmediation/articles/getting-started.html) or the [Quick Reference](https://data-wise.github.io/rmediation/articles/refcard.html).
 
 ## Try It Online (No Install)
 
