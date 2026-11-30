@@ -10,16 +10,34 @@
 [![r-universe](https://data-wise.r-universe.dev/badges/RMediation)](https://data-wise.r-universe.dev/RMediation)
 <!-- badges: end -->
 
-## Overview
+<div class="home-hero">
 
-**RMediation** computes confidence intervals for indirect effects in mediation analysis. It implements statistically rigorous methods that account for the non-normal distribution of the product of regression coefficients—addressing the well-known limitations of normal-theory approaches like the Sobel test.
+**RMediation** computes confidence intervals for indirect effects in mediation analysis. It uses the exact distribution of the product of regression coefficients, Monte Carlo sampling and MBCO tests, instead of the normal-theory (Sobel) interval, which is often inaccurate because the product of two normals is not normal.
 
-The package supports:
+[Where to start](https://data-wise.github.io/rmediation/articles/start-here.html)
 
-- **Single mediator models** (X → M → Y)
-- **Sequential/serial mediators** (X → M₁ → M₂ → Y)
-- **Parallel mediators** with complex indirect effects
-- **Any product of normal random variables** for custom applications
+</div>
+
+## Pick your method
+
+<div class="model-grid">
+
+- [Estimates and SEs in hand](https://data-wise.github.io/rmediation/articles/methods-comparison.html)
+  `medci()`: DOP, Monte Carlo or delta-method CI for `a*b`
+- [A lavaan model](https://data-wise.github.io/rmediation/articles/indirect-effects-lavaan.html)
+  `ci(fit)`: one interval per `:=`
+- [Serial mediators](https://data-wise.github.io/rmediation/articles/serial-mediation-with-medfit.html)
+  `a1*a2*b` via medfit, `ci()` or `pprodnormal3()`
+- [Test an indirect effect](https://data-wise.github.io/rmediation/articles/mbco.html)
+  `mbco()` and `mbco_product_null()` (MBCO)
+- [medfit SEM fits](https://data-wise.github.io/rmediation/articles/mbco-semfit.html)
+  `mbco()` on two `SEMFit` objects
+- [Unmeasured confounding](https://data-wise.github.io/rmediation/articles/omitted-confounder-sensitivity.html)
+  `ml_omitted_confounder()` for two-level models
+
+</div>
+
+The package supports single mediator models (X → M → Y), sequential mediators (X → M₁ → M₂ → Y), parallel mediators with complex indirect effects, and any product of normal random variables. Not sure which one? Start with [Where to start](https://data-wise.github.io/rmediation/articles/start-here.html) or the [Quick Reference](https://data-wise.github.io/rmediation/articles/refcard.html).
 
 ## Try It Online (No Install)
 

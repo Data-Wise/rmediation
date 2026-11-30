@@ -1,0 +1,49 @@
+---
+title: "Where to Start"
+description: "Pick the RMediation function and the page that match what you have in hand: estimates, a lavaan fit, a medfit object, or a model to test."
+---
+
+**Use this when** you have not used RMediation before, or you know what you have and need the right function. **You get** one function and one page to open next. **Time:** two minutes.
+
+## 1. Install
+
+CRAN serves RMediation 1.6.1. The latest release is 1.11.2, on GitHub:
+
+```r
+pak::pak("Data-Wise/rmediation@v1.11.2")
+```
+
+The [README](https://github.com/Data-Wise/rmediation#installation) has the other routes (r-universe, `remotes`). To skip R entirely, the [Shiny apps](https://data-wise.github.io/mediation-apps/) run the core interval methods in a browser.
+
+## 2. Pick by what you have
+
+| You have | Use | Open |
+|---|---|---|
+| Estimates and standard errors of `a` and `b` (for example from a published paper) | `medci()` | [CI methods comparison](methods-comparison.html) |
+| A fitted `lavaan` model with `:=` definitions | `ci(fit)` | [Indirect effects in a lavaan model](indirect-effects-lavaan.html) |
+| A serial chain `X -> M1 -> M2 -> Y` fit with lm, glm or lavaan | `medfit::extract_mediation()`, then `ci()` | [Serial mediation with medfit](serial-mediation-with-medfit.html) |
+| A mean vector and covariance for any function of parameters | `ci()` with a formula, or `qMC()` and `pMC()` | [Cookbook](cookbook.html) |
+| Two nested OpenMx models, to test an indirect effect | `mbco()`, or `mbco_product_null()` for `a*b = 0` | [Testing an indirect effect with MBCO](mbco.html) |
+| Two fitted medfit `SEMFit` objects | `mbco(h0, h1, type = "asymp")` | [MBCO on medfit SEM models](mbco-semfit.html) |
+| A two-level (1-1-1) model and a worry about an omitted confounder | `ml_omitted_confounder()` | [Omitted-confounder sensitivity](omitted-confounder-sensitivity.html) |
+| The CDF, quantile or density of a product of two or three normals | `pprodnormal()`, `qprodnormal()`, `dprodnormal()` and the `*3` versions | [Quick Reference](refcard.html) |
+
+## 3. Pick an interval method
+
+| Method | Use when |
+|---|---|
+| **DOP** (distribution of the product) | The default for a product of two or three coefficients. Exact. |
+| **Monte Carlo** | A flexible function of the estimates, or four or more factors. |
+| **Asymptotic (delta method, Sobel)** | A quick approximation. Not recommended for inference. |
+
+[CI methods comparison](methods-comparison.html) runs all three on one example.
+
+## 4. Where to go next
+
+- A first runnable example: [Getting Started](getting-started.html).
+- Short recipes that run as written: [Cookbook](cookbook.html).
+- Which function answers which question: [Quick Reference](refcard.html).
+- Moving from the CRAN version: [What changed since CRAN 1.6.1](changes-since-cran.html).
+- Writing it up: [Reporting RMediation in a paper](reporting.html).
+- Why the numbers behave as they do: [Technical Notes](technical-notes.html).
+- What is settled, on hold, and possible: [Status and Roadmap](roadmap.html).
