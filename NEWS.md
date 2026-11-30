@@ -206,7 +206,7 @@ No change to returned values or to the API.
 
 - `pprodnormal(lower.tail = FALSE)` and `qprodnormal(lower.tail = FALSE)` with
   `type = "dop"` now integrate the upper tail directly instead of computing
-  `1 - P(XY <= q)`, which cancelled below about 1e-10 (an upper quantile at
+  `1 - P(XY <= q)`, which canceled below about 1e-10 (an upper quantile at
   `p = 1e-12` round-tripped to a relative error of 7e-5, and smaller tails
   could not be resolved). The quantile root finder's tolerance is tightened
   from the `uniroot()` default (1.2e-4) to 1e-12, and the integrand handles
