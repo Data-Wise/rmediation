@@ -1,6 +1,6 @@
 # What Changed Since CRAN 1.6.1
 
-CRAN serves RMediation 1.6.1. Releases 1.7.0 to 1.11.2 are on GitHub
+CRAN serves RMediation 1.6.1. Releases 1.7.0 to 1.11.3 are on GitHub
 only (see [Status and
 Roadmap](https://data-wise.github.io/rmediation/articles/roadmap.md) and
 [Reporting RMediation in a
@@ -153,3 +153,13 @@ RMediation installs and loads with S7 1.0.0, including after upgrading
 S7 from 0.2.2. See the
 [News](https://data-wise.github.io/rmediation/news/index.md) page for
 the compatibility fix.
+
+## 7. New in 1.11.3
+
+A maintenance release: no function changes and no result changes.
+`Suggests` now asks for medfit 0.8.0 or later (the SEMFit
+[`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md)
+route needs it, and medfit 0.21.3 is on CRAN), the package build no
+longer picks up local assistant folders, and the site has a “Where to
+start” page. See the
+[News](https://data-wise.github.io/rmediation/news/index.md) page.

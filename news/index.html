@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.2</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -16,35 +16,68 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../index.html" aria-label="Home"><span class="fa fas fa-home fa-lg"></span></a></li>
-<li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started</a></li>
-    <li><a class="dropdown-item" href="../articles/methods-comparison.html">CI Methods Comparison</a></li>
-    <li><a class="dropdown-item" href="../articles/serial-mediation-with-medfit.html">Serial Mediation with medfit</a></li>
-    <li><a class="dropdown-item" href="../articles/mbco.html">Testing an Indirect Effect with MBCO</a></li>
-    <li><a class="dropdown-item" href="../articles/mbco-semfit.html">MBCO on medfit SEM Models</a></li>
-    <li><a class="dropdown-item" href="../articles/indirect-effects-lavaan.html">Indirect Effects in a lavaan Model</a></li>
-    <li><a class="dropdown-item" href="../articles/omitted-confounder-sensitivity.html">Omitted-Confounder Sensitivity</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../articles/refcard.html">Quick Reference</a></li>
-    <li><a class="dropdown-item" href="../articles/cookbook.html">Cookbook</a></li>
-    <li><a class="dropdown-item" href="../articles/technical-notes.html">Technical Notes</a></li>
-    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting RMediation in a Paper</a></li>
-    <li><a class="dropdown-item" href="../articles/changes-since-cran.html">What Changed Since CRAN 1.6.1</a></li>
-    <li><a class="dropdown-item" href="../articles/roadmap.html">Status and Roadmap</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-start" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Start</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-start"><li><a class="dropdown-item" href="../articles/start-here.html">Where to start</a></li>
+    <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started</a></li>
+    <li><a class="dropdown-item" href="../index.html#installation">Install</a></li>
+    <li><a class="dropdown-item" href="../articles/methods-comparison.html">Which method should I use?</a></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediation-apps/">Try it online (Shiny apps)</a></li>
   </ul></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://data-wise.github.io/mediationverse/articles/ecosystem.html">Ecosystem</a></li>
 <li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-status" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fas fa-chart-line"></span> Status</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-status"><li><a class="external-link dropdown-item" href="https://github.com/data-wise/mediationverse/blob/main/STATUS.md">📊 Package Status Dashboard</a></li>
-    <li><a class="dropdown-item" href="../articles/roadmap.html">🗺️ RMediation Status and Roadmap</a></li>
-    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/roadmap.html">🗺️ Mediationverse Roadmap</a></li>
-    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/contributing.html">🤝 Contributing Guide</a></li>
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-methods" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Methods</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-methods"><li><h6 class="dropdown-header" data-toc-skip>Confidence intervals</h6></li>
+    <li><a class="dropdown-item" href="../articles/methods-comparison.html">CI methods comparison (DOP, MC, delta)</a></li>
+    <li><a class="dropdown-item" href="../articles/indirect-effects-lavaan.html">Indirect effects in a lavaan model</a></li>
+    <li><a class="dropdown-item" href="../articles/serial-mediation-with-medfit.html">Serial mediation with medfit</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><a class="external-link dropdown-item" href="https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md">📋 Ecosystem Coordination</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Hypothesis tests</h6></li>
+    <li><a class="dropdown-item" href="../articles/mbco.html">Testing an indirect effect with MBCO</a></li>
+    <li><a class="dropdown-item" href="../articles/mbco-semfit.html">MBCO on medfit SEM models</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Sensitivity</h6></li>
+    <li><a class="dropdown-item" href="../articles/omitted-confounder-sensitivity.html">Omitted-confounder sensitivity</a></li>
   </ul></li>
-<li class="active nav-item"><a class="nav-link" href="../news/index.html">News</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-cookbook" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Cookbook</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-cookbook"><li><a class="dropdown-item" href="../articles/cookbook.html">All recipes</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Recipes by task</h6></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html#a-ci-for-ab-from-published-estimates">CIs from estimates and distributions (1-6)</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html#test-ab-0-with-openmx">MBCO tests (7-8, 10)</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html#a-ci-for-a-serial-indirect-effect-from-lm-fits-medfit">medfit objects (9, 13)</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html#how-much-could-an-omitted-confounder-change-a-two-level-indirect-effect">Sensitivity and other functions (11, 12, 14)</a></li>
+    <li><a class="dropdown-item" href="../articles/cookbook.html#when-a-call-errors">When a call errors (15)</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/refcard.html">Quick Reference</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Use and report</h6></li>
+    <li><a class="dropdown-item" href="../articles/reporting.html">Reporting RMediation in a paper</a></li>
+    <li><a class="dropdown-item" href="../articles/changes-since-cran.html">What changed since CRAN 1.6.1</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>How it works</h6></li>
+    <li><a class="dropdown-item" href="../articles/technical-notes.html">Technical notes</a></li>
+  </ul></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-reference" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Reference</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-reference"><li><a class="dropdown-item" href="../reference/index.html">Functions</a></li>
+    <li><a class="dropdown-item" href="../articles/refcard.html">Quick Reference card</a></li>
+  </ul></li>
+<li class="active nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-project"><li><h6 class="dropdown-header" data-toc-skip>Release history</h6></li>
+    <li><a class="dropdown-item" href="../news/index.html">Changelog (News)</a></li>
+    <li><a class="dropdown-item" href="../articles/roadmap.html">Status and roadmap</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Ecosystem</h6></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/ecosystem.html">Mediationverse ecosystem</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/data-wise/mediationverse/blob/main/STATUS.md">Package status dashboard</a></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/roadmap.html">Mediationverse roadmap</a></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/contributing.html">Contributing guide</a></li>
+    <li><a class="external-link dropdown-item" href="https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md">Ecosystem coordination</a></li>
+  </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/data-wise/rmediation" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
@@ -59,6 +92,19 @@
       <small>Source: <a href="https://github.com/data-wise/rmediation/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.11.3" id="rmediation-1113-2026-11-30">RMediation 1.11.3 (2026-11-30)<a class="anchor" aria-label="anchor" href="#rmediation-1113-2026-11-30"></a></h2>
+<p>A maintenance release. No function or result changes.</p>
+<div class="section level3">
+<h3 id="maintenance-1-11-3">Maintenance<a class="anchor" aria-label="anchor" href="#maintenance-1-11-3"></a></h3>
+<ul><li>
+<code>Suggests</code> now requires <code>medfit (&gt;= 0.8.0)</code>, the version the SEMFit <code><a href="../reference/mbco.html">mbco()</a></code> route needs; medfit 0.21.3 is on CRAN.</li>
+<li>The package build now excludes the local <code>.codex</code> folder, which win-builder reported as a hidden-directory NOTE.</li>
+<li>The README links to the published Getting started article instead of a page that was not yet live, which win-builder reported as an invalid-URL NOTE.</li>
+<li>A repeated-coefficient test in <code>test-external-methods-lavaan.R</code> no longer leaks warnings (4 warnings removed); the test suite now runs with none.</li>
+<li>The documentation site is reorganized: grouped navigation, a “Where to start” page and a method card grid on the home page.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.11.2" id="rmediation-1112-2026-11-25">RMediation 1.11.2 (2026-11-25)<a class="anchor" aria-label="anchor" href="#rmediation-1112-2026-11-25"></a></h2>
 <div class="section level3">
@@ -178,7 +224,7 @@
 <li><p><code><a href="../reference/mbco_product_null.html">mbco_product_null()</a></code> stops, with class <code>RMediation_h1_nonconverged</code>, when the full model <code>h1</code> did not converge or was never run. <code><a href="../reference/mbco.html">mbco()</a></code> warns, with class <code>RMediation_fit_nonconverged</code>, when a supplied <code>h0</code> or <code>h1</code> carries an unaccepted OpenMx status; the result is unchanged.</p></li>
 <li><p>Point masses now have the right-continuous CDF. <code><a href="../reference/pprodnormal3.html">pprodnormal3()</a></code> returned <code>0.5</code> at <code>q == 0</code> for a product identically equal to <code>0</code> (and for a single zero-variance, zero-mean first component); it now returns <code>1</code>, matching <code>P(XYZ &lt;= q)</code>. <code><a href="../reference/pprodnormal.html">pprodnormal()</a></code> with a zero standard error follows the same rule (<code>q &gt;= c</code> lower, <code>q &lt; c</code> upper). Continuous zero-mean distributions still give <code>0.5</code> at <code>0</code>.</p></li>
 <li><p><code><a href="../reference/pprodnormal3.html">pprodnormal3()</a></code> rejects a covariance that is not finite and positive semidefinite, including negative variances at very different scales, instead of clamping negative variances to zero.</p></li>
-<li><p><code>pprodnormal(lower.tail = FALSE)</code> and <code>qprodnormal(lower.tail = FALSE)</code> with <code>type = "dop"</code> now integrate the upper tail directly instead of computing <code>1 - P(XY &lt;= q)</code>, which cancelled below about 1e-10 (an upper quantile at <code>p = 1e-12</code> round-tripped to a relative error of 7e-5, and smaller tails could not be resolved). The quantile root finder’s tolerance is tightened from the <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot()</a></code> default (1.2e-4) to 1e-12, and the integrand handles <code>|rho| = 1</code> (a point-mass conditional) without a <code>0/0</code>. Probabilities below about 1e-22 remain unresolved (the integration window leaves out 1.5e-23).</p></li>
+<li><p><code>pprodnormal(lower.tail = FALSE)</code> and <code>qprodnormal(lower.tail = FALSE)</code> with <code>type = "dop"</code> now integrate the upper tail directly instead of computing <code>1 - P(XY &lt;= q)</code>, which canceled below about 1e-10 (an upper quantile at <code>p = 1e-12</code> round-tripped to a relative error of 7e-5, and smaller tails could not be resolved). The quantile root finder’s tolerance is tightened from the <code><a href="https://rdrr.io/r/stats/uniroot.html" class="external-link">uniroot()</a></code> default (1.2e-4) to 1e-12, and the integrand handles <code>|rho| = 1</code> (a point-mass conditional) without a <code>0/0</code>. Probabilities below about 1e-22 remain unresolved (the integration window leaves out 1.5e-23).</p></li>
 <li><p><code>medci(type = "mc")</code> reported <code>MC.Error</code> as <code>SE / n.mc</code>; it is now <code>SE / sqrt(n.mc)</code>, the standard error of the simulated mean, as documented elsewhere. Intervals and estimates are unchanged.</p></li>
 <li><p><code><a href="../reference/medci.html">medci()</a></code> Monte Carlo and plotting no longer stop with a Cholesky error when the covariance is singular (<code>rho = +/-1</code> or a zero standard error); <code>type = "dop"</code>/<code>"all"</code> with a zero standard error now fails with an actionable message instead of “non-finite function value”.</p></li>
 <li><p><code>plot</code>/<code>plotCI</code> must be a single <code>TRUE</code>/<code>FALSE</code> in <code><a href="../reference/medci.html">medci()</a></code> and <code><a href="../reference/ci.html">ci()</a></code> (a vector or <code>NA</code> previously failed with an obscure condition error).</p></li>

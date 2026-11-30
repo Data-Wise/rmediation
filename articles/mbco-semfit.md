@@ -53,10 +53,10 @@ res
 #> P-value: 0.7731 
 #> Significance: ns (not significant)
 #> Provenance:
-#>   Packages: RMediation 1.11.2, medfit 0.20.0, R 4.6.2 
+#>   Packages: RMediation 1.11.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-11-26 01:16:35 UTC 
+#>   Run at: 2026-11-30 20:02:20 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 

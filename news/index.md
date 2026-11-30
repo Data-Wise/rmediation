@@ -1,5 +1,25 @@
 # Changelog
 
+## RMediation 1.11.3 (2026-11-30)
+
+A maintenance release. No function or result changes.
+
+### Maintenance
+
+- `Suggests` now requires `medfit (>= 0.8.0)`, the version the SEMFit
+  [`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md)
+  route needs; medfit 0.21.3 is on CRAN.
+- The package build now excludes the local `.codex` folder, which
+  win-builder reported as a hidden-directory NOTE.
+- The README links to the published Getting started article instead of a
+  page that was not yet live, which win-builder reported as an
+  invalid-URL NOTE.
+- A repeated-coefficient test in `test-external-methods-lavaan.R` no
+  longer leaks warnings (4 warnings removed); the test suite now runs
+  with none.
+- The documentation site is reorganized: grouped navigation, a “Where to
+  start” page and a method card grid on the home page.
+
 ## RMediation 1.11.2 (2026-11-25)
 
 ### Bug fixes
@@ -361,7 +381,7 @@ No change to returned values or to the API.
 - `pprodnormal(lower.tail = FALSE)` and
   `qprodnormal(lower.tail = FALSE)` with `type = "dop"` now integrate
   the upper tail directly instead of computing `1 - P(XY <= q)`, which
-  cancelled below about 1e-10 (an upper quantile at `p = 1e-12`
+  canceled below about 1e-10 (an upper quantile at `p = 1e-12`
   round-tripped to a relative error of 7e-5, and smaller tails could not
   be resolved). The quantile root finder’s tolerance is tightened from
   the [`uniroot()`](https://rdrr.io/r/stats/uniroot.html) default
