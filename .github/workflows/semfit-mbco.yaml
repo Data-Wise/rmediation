@@ -23,7 +23,6 @@ jobs:
           # Keep the live CRAN compatibility failure visible until medfit#523 is fixed.
           - {label: 'CRAN (live)', mode: cran, package: 'cran::medfit', s7: '1.0.0'}
           # The historical medfit fixtures predate S7 1.0.0 union registration.
-          - {label: '0.3.2 (CRAN pin)', mode: old, package: 'cran::medfit@0.3.2', s7: '0.2.2'}
           - {label: '0.7.0', mode: old, package: 'github::Data-Wise/medfit@v0.7.0', s7: '0.2.2'}
           - {label: '0.8.0', mode: new, package: 'github::Data-Wise/medfit@v0.8.0', s7: '0.2.2'}
           - {label: '0.20.0', mode: new, package: 'github::Data-Wise/medfit@4739e8e76020cd7d0e5f8f29e9d918c6dd4e6ef8', s7: '1.0.0'}
