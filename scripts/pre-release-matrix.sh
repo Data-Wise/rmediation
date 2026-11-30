@@ -10,7 +10,8 @@
 #   --ref BRANCH       branch to run on (default: dev)
 #   --timeout MINUTES  give up waiting after this long (default: 75)
 #   --dry-run          print what would run; dispatch nothing
-# Runs: R-CMD-check (ubuntu release and devel, windows, macos) and lint, both with workflow_dispatch.
+# Runs: R-CMD-check (ubuntu release), cross-platform-check (macos, windows, ubuntu devel depends-only) and lint,
+# all with workflow_dispatch.
 # Needs the GitHub CLI (`gh`), authenticated. Uses CI minutes, so run it once per release, after the last
 # feature PR has merged to the branch.
 # Exit status: 0 = every job succeeded, 1 = a job failed or the wait timed out, 2 = usage or setup error.
@@ -30,7 +31,7 @@ done
 [ -n "$ref" ] || { echo "pre-release-matrix: --ref needs a branch name" >&2; exit 2; }
 case "$timeout_min" in '' | *[!0-9]*) echo "pre-release-matrix: --timeout needs whole minutes" >&2; exit 2 ;; esac
 
-workflows="R-CMD-check.yaml lint.yaml"
+workflows="R-CMD-check.yaml cross-platform-check.yaml lint.yaml"
 
 if [ "$dry" = 1 ]; then
   echo "pre-release-matrix (dry run): would run on ref '$ref', waiting up to ${timeout_min} min:"
