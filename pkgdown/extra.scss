@@ -1,0 +1,66 @@
+/* Readable, accessible defaults, adopted from the medfit site (planning/AUDIT-medfit-site-for-rmediation-2026-11-30.md).
+   Contrast values measured by Lighthouse on the medfit site (navbar text 4.25 to 4.48:1,
+   version label 2.57:1, developer role 4.28:1; AA needs 4.5:1); not yet re-measured on this site. */
+body { line-height: 1.6; }
+main { max-width: 72ch; }
+main table, main pre, main .sourceCode { max-width: 100%; }
+.navbar .nav-link,
+.navbar .nav-link.dropdown-toggle { color: #3f4244; }
+.navbar small.nav-text, .navbar .text-default { color: #4a4d50 !important; }
+.template-home .developers small.roles { color: #565a5d; }
+.breadcrumb-line { font-size: 0.9rem; color: #4a4d50; margin-bottom: 0.5rem; }
+/* Reserve space before images load (medfit home-page CLS 0.236). pkgdown sets the logo width only, so the
+   square logo grew from 0 to its full height on load; README badges are 20px tall (shields format). The badge paragraph keeps two lines
+   (2 x 1.6rem line height) so the page does not shift as the remote SVGs load. */
+img.logo { aspect-ratio: 1 / 1; height: auto; }
+.template-home main img[src*="badge"] { height: 20px; }
+.template-home main p:has(> a > img[src*="badge"]) { min-height: 3.2rem; }
+/* Article pages (medfit model-simple CLS 0.123): beside the floated logo, the "Source: <path>" line fits one line in the
+   fallback font and wraps to two once Fira Code loads, pushing the page down 26px. Reserve two lines at phone width. */
+@media (max-width: 767.98px) { .page-header small.dont-index { display: block; min-height: 2.8rem; } }
+/* Web-font swap (medfit model-simple CLS 0.059). bslib writes the font stacks with no fallback
+   (--bs-font-monospace: "Fira Code"; --bs-body-font-family: Inter), so until the fonts load, code and table text render
+   in Times (30% narrower than Fira Code) and rewrap on the swap. Each fallback face is a local font scaled to the web
+   font's width, ratios measured in Chrome with canvas measureText on a 98-character sample: Inter/Arial 1.068,
+   Montserrat/Arial 1.124, Fira Code/Menlo 0.997; ascent and descent overrides are the web font's metrics divided by
+   that ratio. */
+@font-face { font-family: "Inter Fallback"; src: local("Arial"), local("Helvetica"), local("Roboto");
+  size-adjust: 106.8%; ascent-override: 90.8%; descent-override: 22.5%; line-gap-override: 0%; }
+@font-face { font-family: "Montserrat Fallback"; src: local("Arial"), local("Helvetica"), local("Roboto");
+  size-adjust: 112.4%; ascent-override: 86.3%; descent-override: 22.2%; line-gap-override: 0%; }
+@font-face { font-family: "Fira Code Fallback"; src: local("Menlo"), local("Courier New"), local("DejaVu Sans Mono");
+  size-adjust: 99.7%; ascent-override: 99.3%; descent-override: 32.1%; line-gap-override: 0%; }
+:root {
+  --bs-body-font-family: Inter, "Inter Fallback", sans-serif;
+  --bs-font-monospace: "Fira Code", "Fira Code Fallback", monospace;
+}
+h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 { font-family: Montserrat, "Montserrat Fallback", sans-serif; }
+/* Home-page code wraps on phones instead of scrolling sideways. */
+@media (max-width: 767.98px) { .template-home main pre { white-space: pre-wrap; overflow-wrap: anywhere; hyphens: none; } }
+/* Home-page method picker as cards. The README writes a plain list inside
+   <div class="model-grid">; GitHub drops the class and shows the list. Two columns on a phone, three from 768px; the
+   first link of each item is the card title. Collapsed <details> rows are tightened on the home page only. */
+.template-home .model-grid ul { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) { .template-home .model-grid ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.template-home .model-grid li { margin: 0; padding: 0.45rem 0.6rem; border: 1px solid #d5dbe3; border-radius: 6px;
+  font-size: 0.875rem; line-height: 1.35; color: #4a4d50; }
+.template-home .model-grid li > a:first-child { display: block; font-size: 1rem; margin-bottom: 0.15rem; }
+@media (max-width: 767.98px) {
+  .template-home .model-grid li > a { min-height: 24px; }
+  .template-home .model-grid li > a:not(:first-child) { display: inline-block; line-height: 24px; }
+}
+.template-home main details { margin-bottom: 0.4rem; }
+.template-home main details > summary { padding: 0.15rem 0; }
+/* Home-page hero band. The README wraps the tagline and a plain "Where to start"
+   link in <div class="home-hero">; GitHub drops the class and shows a paragraph and a link. The band replaces the old
+   intro and "In one line" paragraphs, so it adds no height; flow-root keeps the tint clear of the floated logo. */
+.template-home .home-hero { display: flow-root; background: #f4f7fb; border-radius: 8px; padding: 0.75rem 1rem;
+  margin: 0 0 1rem; }
+.template-home .home-hero p { margin-bottom: 0.5rem; }
+.template-home .home-hero p:last-child { margin-bottom: 0; }
+.template-home .home-hero p:last-child > a:only-child { display: inline-block; background: #0054AD; color: #fff;
+  padding: 0.3rem 0.9rem; border-radius: 6px; text-decoration: none; font-weight: 600; }
+.template-home .home-hero p:last-child > a:only-child:hover,
+.template-home .home-hero p:last-child > a:only-child:focus { background: #003f82; color: #fff; }
+.next-action { border-left: 4px solid #0054AD; padding: 0.4rem 0.8rem; margin: 1.5rem 0; background: #f4f7fb; }
