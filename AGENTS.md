@@ -133,15 +133,16 @@ Code coverage and expensive GitHub checks (the R-CMD-check matrix, `semfit-mbco`
 for merge to `main`, for releases and on `workflow_dispatch`. PRs to `dev` and pushes to `dev` start none of them; they
 are gated locally with `scripts/check-local.sh` (workflow triggers, docs currency, lint, the issue #84 gate, tests, then
 `R CMD check`) and rforge (`/rforge:r:cycle`). `main` requires the status check `ubuntu-latest (release)`: keep that
-trigger and job name. The R-devel leg of R-CMD-check runs with `_R_CHECK_DEPENDS_ONLY_=true` (hard dependencies only), so an
-unguarded use of a Suggests package in an example or test fails there; `scripts/check-local.sh --depends-only` is the local
-equivalent. The issue #84 gate (`scripts/verify-constraint-not-enforced.R`, about 2 s) is its own workflow and job,
+trigger and job name. `R-CMD-check` has one leg, `ubuntu-latest (release)`, the only automatic GitHub check; macOS, Windows and R-devel live in
+`cross-platform-check.yaml` (dispatch only). Its R-devel leg runs with `_R_CHECK_DEPENDS_ONLY_=true` (hard dependencies
+only), so an unguarded use of a Suggests package in an example or test fails there; `scripts/check-local.sh --depends-only`
+is the local equivalent. The issue #84 gate (`scripts/verify-constraint-not-enforced.R`, about 2 s) is its own workflow and job,
 `issue-84-gate.yaml`, not a step of `R-CMD-check`: a step there would fail `main`'s required check, so a red gate would block
 the release. It runs for `main`, releases and dispatch, with no path filter and no `continue-on-error`; `check-local.sh`
 runs it first. Plan and decisions:
 `planning/PLAN-mechanical-checks-2026-10-30.md`. One cheap check does run on PRs to `dev`: `risk-tier` (a stdlib Python
 script, no R install). A PR that changes a file listed in `.github/risk-files.txt` must carry the evidence checklist from
-`.github/PULL_REQUEST_TEMPLATE.md` in its body; a release PR from `dev` skips the checklist but must carry a `Ships: #N, #M` body line naming the PRs it ships. It is advisory, not a required check. **Before a release, run `scripts/pre-release-matrix.sh`** on `dev` (after the last feature PR, before the version bump): it dispatches `R-CMD-check` and `lint`, waits, and prints each job's result, so the Linux and Windows runs happen before the release PR rather than on it. `check-local.sh` is single-platform (macOS here); the 1.11.0 rounding bug (#174) passed it and failed on Linux and Windows only on the release PR (#178).
+`.github/PULL_REQUEST_TEMPLATE.md` in its body; a release PR from `dev` skips the checklist but must carry a `Ships: #N, #M` body line naming the PRs it ships. It is advisory, not a required check. **Before a release, run `scripts/pre-release-matrix.sh`** on `dev` (after the last feature PR, before the version bump): it dispatches `R-CMD-check`, `cross-platform-check` and `lint`, waits, and prints each job's result, so the Linux and Windows runs happen before the release PR rather than on it. `check-local.sh` is single-platform (macOS here); the 1.11.0 rounding bug (#174) passed it and failed on Linux and Windows only on the release PR (#178).
 
 ---
 

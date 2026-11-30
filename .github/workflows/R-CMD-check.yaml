@@ -29,21 +29,11 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          # Routine release-R jobs: full Suggests (incl. OpenMx/medfit) install
-          # fast from prebuilt binaries via RSPM.
-          - {os: macos-latest,   r: 'release', pkg-deps: '"all"',                       extra: 'any::rcmdcheck', depends-only: 'false'}
-          - {os: windows-latest, r: 'release', pkg-deps: '"all"',                       extra: 'any::rcmdcheck', depends-only: 'false'}
+          # The only automatic GitHub check, and the one `main` requires (`ubuntu-latest (release)`). Full Suggests
+          # (incl. OpenMx/medfit) install fast from prebuilt binaries via RSPM. macOS, Windows and R-devel
+          # (depends-only) run on demand from cross-platform-check.yaml; locally: scripts/check-local.sh
+          # [--depends-only].
           - {os: ubuntu-latest,   r: 'release', pkg-deps: '"all"',                      extra: 'any::rcmdcheck, any::pkgload', depends-only: 'false'}
-          # Routine R-devel job: skip OpenMx/medfit (no R-devel binaries, build
-          # from source = 15-25 min). Both are Suggests with requireNamespace()
-          # guards + skip_if_not_installed() tests, so the package still checks
-          # cleanly without them; the full Suggests set (incl. OpenMx/medfit)
-          # is exercised by the pre-submission r-hub/win-builder pass instead.
-          # depends-only: this leg also runs with _R_CHECK_DEPENDS_ONLY_=true, so examples and tests see only
-          # Depends/Imports/LinkingTo packages (plus the test framework) and an unguarded use of a Suggests
-          # package fails here (scripts/check-ci-policy.R enforces the setting; locally:
-          # scripts/check-local.sh --depends-only).
-          - {os: ubuntu-latest,   r: 'devel',   pkg-deps: '"hard"',                     extra: 'any::rcmdcheck, any::testthat, any::lavaan, any::knitr, any::rmarkdown', depends-only: 'true'}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
