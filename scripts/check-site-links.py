@@ -4,7 +4,7 @@
 Usage:
     python3 scripts/check-site-links.py BASE [--exclude PREFIX ...] [--max-pages N]
 
-BASE is a URL (https://data-wise.github.io/medfit/) or a local directory (docs).
+BASE is a URL (https://data-wise.github.io/rmediation/) or a local directory (docs).
 Every HTML page reachable from BASE/index.html inside BASE is fetched; each link
 that stays inside BASE must resolve (HTTP 200, or an existing file), and each
 `#fragment` on such a link must match an id or name on the target page. Links
