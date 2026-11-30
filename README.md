@@ -70,16 +70,16 @@ Traditional methods (e.g., Sobel test) assume the indirect effect *ab* follows a
 install.packages("RMediation")
 ```
 
-### From GitHub (release 1.11.2)
+### From GitHub (release 1.11.3)
 
-CRAN serves RMediation 1.6.1. For the 1.11.2 GitHub release, use the tagged install commands below.
+CRAN serves RMediation 1.6.1. For the 1.11.3 GitHub release, use the tagged install commands below.
 
 ```r
 # Using pak (recommended)
-pak::pak("Data-Wise/rmediation@v1.11.2")
+pak::pak("Data-Wise/rmediation@v1.11.3")
 
 # Or using remotes
-remotes::install_github("Data-Wise/rmediation", ref = "v1.11.2")
+remotes::install_github("Data-Wise/rmediation", ref = "v1.11.3")
 ```
 
 For the development branch, use `@dev` or `ref = "dev"` instead.

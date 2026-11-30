@@ -7,10 +7,10 @@ description: "Pick the RMediation function and the page that match what you have
 
 ## 1. Install
 
-CRAN serves RMediation 1.6.1. The latest release is 1.11.2, on GitHub:
+CRAN serves RMediation 1.6.1. The latest release is 1.11.3, on GitHub:
 
 ```r
-pak::pak("Data-Wise/rmediation@v1.11.2")
+pak::pak("Data-Wise/rmediation@v1.11.3")
 ```
 
 The [README](https://github.com/Data-Wise/rmediation#installation) has the other routes (r-universe, `remotes`). To skip R entirely, the [Shiny apps](https://data-wise.github.io/mediation-apps/) run the core interval methods in a browser.
