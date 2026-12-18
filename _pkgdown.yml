@@ -135,7 +135,7 @@ navbar:
       - text: "Reporting RMediation in a paper"
         href: articles/reporting.html
       - text: "─────────────"
-      - text: "How it works"
+      - text: "Background"
       - text: "Technical notes"
         href: articles/technical-notes.html
     reference:
