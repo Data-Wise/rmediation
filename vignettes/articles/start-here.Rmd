@@ -7,10 +7,10 @@ description: "Pick the RMediation function and the page that match what you have
 
 ## 1. Install
 
-CRAN serves RMediation 1.6.1. The latest release is 1.11.3, on GitHub:
+RMediation 1.11.3 is on CRAN:
 
 ```r
-pak::pak("Data-Wise/rmediation@v1.11.3")
+install.packages("RMediation")
 ```
 
 The [README](https://github.com/Data-Wise/rmediation#installation) has the other routes (r-universe, `remotes`). To skip R entirely, the [Shiny apps](https://data-wise.github.io/mediation-apps/) run the core interval methods in a browser.
@@ -43,7 +43,7 @@ The [README](https://github.com/Data-Wise/rmediation#installation) has the other
 - A first runnable example: [Getting Started](getting-started.html).
 - Short recipes that run as written: [Cookbook](cookbook.html).
 - Which function answers which question: [Quick Reference](refcard.html).
-- Moving from the CRAN version: [What changed since CRAN 1.6.1](changes-since-cran.html).
+- Moving from 1.6.1 or earlier: [What changed since 1.6.1](changes-since-cran.html).
 - Writing it up: [Reporting RMediation in a paper](reporting.html).
 - Why the numbers behave as they do: [Technical Notes](technical-notes.html).
-- What is settled, on hold, and possible: [Status and Roadmap](roadmap.html).
+- What is settled and what could come next: [Status and Roadmap](roadmap.html).

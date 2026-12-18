@@ -107,7 +107,7 @@ navbar:
       - text: "Use and report"
       - text: "Reporting RMediation in a paper"
         href: articles/reporting.html
-      - text: "What changed since CRAN 1.6.1"
+      - text: "What changed since 1.6.1"
         href: articles/changes-since-cran.html
       - text: "-------------"
       - text: "How it works"
