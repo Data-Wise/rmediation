@@ -1,7 +1,8 @@
 # RMediation artwork
 
 The Yazd series mark for RMediation, from the Inside variant (Latin name plus the Persian motif name), is
-`RMediation.svg`. The favicon is the original series mark without the Persian lettering, which is too small to read at
+`RMediation.svg`. Both marks are centered on a transparent square (viewBox `-30 0 460 460`) to reserve the same space before and
+after the image loads. The favicon is the original series mark without the Persian lettering, which is too small to read at
 icon sizes. Keep manifest paths relative so both the release site and its dev subdirectory can load the icons.
 
 From the repository root, use librsvg and ImageMagick to export the assets.
