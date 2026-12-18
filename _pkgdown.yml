@@ -23,7 +23,23 @@ home:
     indirect effects using distribution of product, Monte Carlo, and
     bootstrap methods.
   sidebar:
-    structure: [links, license, citation, authors, dev]
+    structure: [package, links, license, citation, authors]
+    components:
+      package:
+        title: Package
+        # Badges live here, not in the README block: pkgdown 2.2 hides README badges on a release-mode site.
+        text: |
+          <ul class="list-unstyled">
+          <li><a href="news/index.html">Release notes</a></li>
+          <li><a href="#installation">Installation</a></li>
+          <li><a href="reference/index.html">Function reference</a></li>
+          </ul>
+          <p class="package-badges">
+          <a href="https://github.com/Data-Wise/rmediation/releases/latest"><img alt="Latest GitHub release" height="20" src="https://img.shields.io/github/v/release/Data-Wise/rmediation?label=GitHub&amp;color=0b5d5e&amp;labelColor=49465f"></a>
+          <a href="https://CRAN.R-project.org/package=RMediation"><img alt="Current CRAN version" height="20" src="https://img.shields.io/cran/v/RMediation?label=CRAN&amp;color=0b5d5e&amp;labelColor=49465f"></a>
+          <a href="https://cranlogs.r-pkg.org/badges/grand-total/RMediation"><img alt="CRAN downloads, RStudio mirror" height="20" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcranlogs.r-pkg.org%2Fdownloads%2Ftotal%2F2010-01-01%3A2099-12-31%2FRMediation&amp;query=%24%5B0%5D.downloads&amp;label=CRAN%20downloads&amp;color=0b5d5e&amp;labelColor=49465f"></a>
+          <a href="https://data-wise.r-universe.dev/RMediation"><img alt="r-universe version" height="20" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdata-wise.r-universe.dev%2Fapi%2Fpackages%2FRMediation&amp;query=%24.Version&amp;label=r-universe&amp;color=0b5d5e&amp;labelColor=49465f"></a>
+          </p>
   links:
   - text: "Try It Online (Shiny apps)"
     href: https://data-wise.github.io/mediation-apps/
