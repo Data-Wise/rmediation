@@ -2,17 +2,17 @@
 title: "Status and Roadmap"
 ---
 
-What is settled for RMediation, what is on hold, and what could come next. This page states only decisions already made; the last section lists candidates, not commitments. For the ecosystem view, see the [mediationverse roadmap](https://data-wise.github.io/mediationverse/articles/roadmap.html) and the [package status dashboard](https://github.com/data-wise/mediationverse/blob/main/STATUS.md).
+What is settled for RMediation and what could come next. This page states only decisions already made; the last section lists candidates, not commitments. For the ecosystem view, see the [mediationverse roadmap](https://data-wise.github.io/mediationverse/articles/roadmap.html) and the [package status dashboard](https://github.com/data-wise/mediationverse/blob/main/STATUS.md).
 
 ## Where each release lives
 
-- **CRAN** serves 1.6.1.
-- **GitHub** carries the later releases (1.10.0 through 1.11.3 are full releases; 1.9.0 and earlier are pre-releases); the latest release is 1.11.3, and changes made after it are listed under "development version" on the News page. Install with `pak::pak("Data-Wise/rmediation")`; the [README](https://github.com/Data-Wise/rmediation#installation) lists the tagged install commands.
+- **CRAN** serves 1.11.3 (published 2026-12-01), the same release as the latest on GitHub.
+- **GitHub** carries the releases from 1.5.0 on (1.10.0 through 1.11.3 are full releases; 1.7.0 to 1.9.0 are pre-releases); changes made after 1.11.3 are listed under "development version" on the News page. Install with `pak::pak("Data-Wise/rmediation")`; the [README](https://github.com/Data-Wise/rmediation#installation) lists the tagged install commands.
 - The [News](../news/index.html) page lists every change by version.
 
-## CRAN submission is on hold
+## CRAN
 
-No CRAN submission is planned until a medfit release that provides `fixed_x` and observed mean structure is on CRAN. CRAN serves medfit 0.3.2. When that happens, the `Suggests` entry for medfit rises to `medfit >= 0.8.0`. A later CRAN candidate must also remove or finish the SEMFit route described below, so its version will be later than 1.11.3.
+The CRAN hold ended with 1.11.3, published on CRAN on 2026-12-01. CRAN also serves medfit 0.21.3, and the `Suggests` entry for medfit requires `medfit >= 0.8.0`, the version the SEMFit route below needs.
 
 ## The SEMFit route for `mbco()`
 
@@ -32,6 +32,5 @@ No CRAN submission is planned until a medfit release that provides `fixed_x` and
 
 These are open items, not promises and not dated.
 
-- A CRAN submission, once the criteria above are met. Issue [#88](https://github.com/Data-Wise/rmediation/issues/88), on releasing the defenses for OpenMx#433, was closed on 2026-11-04; the CRAN decision itself is unchanged.
 - Recording the RMediation version in the packages and manuscripts that call it, once a breaking change or a submission makes that necessary.
 - Keeping the documentation in step with the code; see the [Cookbook](cookbook.html) and the [Quick Reference](refcard.html).

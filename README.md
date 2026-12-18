@@ -64,7 +64,7 @@ Traditional methods (e.g., Sobel test) assume the indirect effect *ab* follows a
 
 ## Installation
 
-### From CRAN (Stable)
+### From CRAN
 
 ```r
 install.packages("RMediation")
@@ -72,7 +72,7 @@ install.packages("RMediation")
 
 ### From GitHub (release 1.11.3)
 
-CRAN serves RMediation 1.6.1. For the 1.11.3 GitHub release, use the tagged install commands below.
+CRAN and GitHub carry the same release, 1.11.3 (on CRAN since 2026-12-01). Use the tagged commands below to pin it.
 
 ```r
 # Using pak (recommended)

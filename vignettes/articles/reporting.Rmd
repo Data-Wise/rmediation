@@ -11,7 +11,7 @@ A result from RMediation is reproducible only if a reader knows which version pr
 
 ## 1. Pin the version
 
-CRAN serves RMediation 1.6.1. Later releases are on GitHub only and are not on CRAN. Report which you used, and install the exact tag so a reader can too:
+CRAN serves RMediation 1.11.3 (since 2026-12-01); releases 1.7.0 to 1.11.2 were on GitHub only. Report which version you used, and install the exact tag so a reader can too:
 
 ```r
 pak::pak("Data-Wise/rmediation@v1.11.3")

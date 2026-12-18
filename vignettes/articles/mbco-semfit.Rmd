@@ -5,7 +5,7 @@ title: "MBCO on medfit SEM Models"
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(RMediation)
-# The chunks that fit models need medfit 0.9.0 or later, which is not on CRAN yet. Without it the code is
+# The chunks that fit models need medfit 0.9.0 or later. Without it the code is
 # shown and not run, and the text states what it returns.
 have_medfit <- requireNamespace("medfit", quietly = TRUE) &&
   utils::packageVersion("medfit") >= "0.9.0"
@@ -61,4 +61,4 @@ The last row matters most for variance constraints: when the tested value is a b
 
 ## 4. What stays your responsibility
 
-`mbco()` compares the two fits and checks only what the table above lists. It does not check that `h0` is nested in `h1` in substance, and it does not choose a reference distribution: the p-value is the asymptotic chi-squared one. A null such as `a1*b1 == 0` is a nonlinear constraint, so decide whether that reference is justified before you report the p-value. The OpenMx route has a dedicated test for this null, `mbco_product_null()`, described in [Testing an Indirect Effect with MBCO](mbco.html). The SEMFit route is described in [Status and Roadmap](roadmap.html); the CRAN question is on hold until a medfit release with the features it needs is on CRAN.
+`mbco()` compares the two fits and checks only what the table above lists. It does not check that `h0` is nested in `h1` in substance, and it does not choose a reference distribution: the p-value is the asymptotic chi-squared one. A null such as `a1*b1 == 0` is a nonlinear constraint, so decide whether that reference is justified before you report the p-value. The OpenMx route has a dedicated test for this null, `mbco_product_null()`, described in [Testing an Indirect Effect with MBCO](mbco.html). The SEMFit route is described in [Status and Roadmap](roadmap.html).
