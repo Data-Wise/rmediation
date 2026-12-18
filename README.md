@@ -7,7 +7,7 @@
 [![GitHub release](https://img.shields.io/github/v/release/Data-Wise/rmediation?label=GitHub&color=0b5d5e&labelColor=49465f)](https://github.com/Data-Wise/rmediation/releases/latest)
 [![Paper](https://img.shields.io/badge/paper-BRM%202011-0b5d5e?labelColor=49465f)](https://doi.org/10.3758/s13428-011-0076-x)
 [![License](https://img.shields.io/badge/license-GPL--3-0b5d5e?labelColor=49465f)](https://github.com/Data-Wise/rmediation/blob/main/LICENSE)
-[![CRAN downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcranlogs.r-pkg.org%2Fdownloads%2Ftotal%2Flast-month%2FRMediation&query=%24%5B0%5D.downloads&label=downloads%2Fmonth&color=0b5d5e&labelColor=49465f)](https://cranlogs.r-pkg.org/badges/RMediation)<br>
+[![CRAN downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcranlogs.r-pkg.org%2Fdownloads%2Ftotal%2Flast-month%2FRMediation&query=%24%5B0%5D.downloads&label=downloads%2Fmonth&color=0b5d5e&labelColor=49465f)](https://www.r-pkg.org/pkg/RMediation)<br>
 **Health:**
 [![Lifecycle](https://img.shields.io/badge/lifecycle-stable-brightgreen)](https://lifecycle.r-lib.org/articles/stages.html)
 [![Repo status](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
