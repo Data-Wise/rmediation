@@ -2,6 +2,7 @@ url: https://data-wise.github.io/rmediation/
 
 template:
   bootstrap: 5
+  light-switch: true
   # No Bootswatch theme: litera set paragraphs in Georgia over base_font (two body fonts); same decision as medfit.
   includes:
     in_header: <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
@@ -14,7 +15,7 @@ template:
     base_font: { google: "Inter" }
     heading_font: { google: "Montserrat" }
     code_font: { google: "Fira Code" }
-    font-size-base: 0.925rem
+    font-size-base: 1rem
 
 home:
   title: "RMediation: Confidence Intervals for Mediation Analysis"
@@ -29,11 +30,11 @@ home:
         title: Package
         # Badges live here, not in the README block: pkgdown 2.2 hides README badges on a release-mode site.
         text: |
-          <ul class="list-unstyled">
-          <li><a href="news/index.html">Release notes</a></li>
-          <li><a href="#installation">Installation</a></li>
-          <li><a href="reference/index.html">Function reference</a></li>
-          </ul>
+          <div class="package-links">
+          <a href="news/index.html">Release notes</a>
+          <a href="#installation">Installation</a>
+          <a href="reference/index.html">Function reference</a>
+          </div>
           <p class="package-badges"><strong>Install and cite</strong><br>
           <a href="https://CRAN.R-project.org/package=RMediation"><img alt="CRAN version" height="20" src="https://img.shields.io/cran/v/RMediation?label=CRAN&amp;color=0b5d5e&amp;labelColor=49465f"></a>
           <a href="https://data-wise.r-universe.dev/RMediation"><img alt="r-universe version" height="20" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdata-wise.r-universe.dev%2Fapi%2Fpackages%2FRMediation&amp;query=%24.Version&amp;label=r-universe&amp;color=0b5d5e&amp;labelColor=49465f"></a>
@@ -64,12 +65,12 @@ home:
 logo:
   image: man/figures/logo.png
   align: right
-  width: 350px
+  width: 155px
 
 navbar:
   structure:
     left:  [home, start, methods, cookbook, guides, reference, project]
-    right: [search, github]
+    right: [search, github, lightswitch]
   components:
     home:
       icon: fas fa-home fa-lg
