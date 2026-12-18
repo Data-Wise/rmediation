@@ -1,13 +1,21 @@
 # RMediation <img src="man/figures/logo.png" align="right" height="139" alt="RMediation website" />
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/RMediation)](https://CRAN.R-project.org/package=RMediation)
-[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
-[![R-CMD-check](https://github.com/data-wise/rmediation/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/data-wise/rmediation/actions/workflows/R-CMD-check.yaml)
-[![Website](https://github.com/data-wise/rmediation/actions/workflows/pkgdown.yaml/badge.svg)](https://data-wise.github.io/rmediation/)
-[![R-hub](https://github.com/data-wise/rmediation/actions/workflows/rhub.yaml/badge.svg)](https://github.com/data-wise/rmediation/actions/workflows/rhub.yaml)
-[![Codecov](https://codecov.io/gh/data-wise/rmediation/graph/badge.svg)](https://app.codecov.io/gh/data-wise/rmediation)
-[![r-universe](https://data-wise.r-universe.dev/badges/RMediation)](https://data-wise.r-universe.dev/RMediation)
+**Install and cite:**
+[![CRAN version](https://img.shields.io/cran/v/RMediation?label=CRAN&color=0b5d5e&labelColor=49465f)](https://CRAN.R-project.org/package=RMediation)
+[![r-universe version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdata-wise.r-universe.dev%2Fapi%2Fpackages%2FRMediation&query=%24.Version&label=r-universe&color=0b5d5e&labelColor=49465f)](https://data-wise.r-universe.dev/RMediation)
+[![GitHub release](https://img.shields.io/github/v/release/Data-Wise/rmediation?label=GitHub&color=0b5d5e&labelColor=49465f)](https://github.com/Data-Wise/rmediation/releases/latest)
+[![Paper](https://img.shields.io/badge/paper-BRM%202011-0b5d5e?labelColor=49465f)](https://doi.org/10.3758/s13428-011-0076-x)
+[![License](https://img.shields.io/badge/license-GPL--3-0b5d5e?labelColor=49465f)](https://github.com/Data-Wise/rmediation/blob/main/LICENSE)
+[![CRAN downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcranlogs.r-pkg.org%2Fdownloads%2Ftotal%2Flast-month%2FRMediation&query=%24%5B0%5D.downloads&label=downloads%2Fmonth&color=0b5d5e&labelColor=49465f)](https://cranlogs.r-pkg.org/badges/RMediation)<br>
+**Health:**
+[![Lifecycle](https://img.shields.io/badge/lifecycle-stable-brightgreen)](https://lifecycle.r-lib.org/articles/stages.html)
+[![Repo status](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![CRAN checks](https://badges.cranchecks.info/worst/RMediation.svg)](https://cran.r-project.org/web/checks/check_results_RMediation.html)
+[![R-CMD-check](https://img.shields.io/github/actions/workflow/status/Data-Wise/rmediation/R-CMD-check.yaml?branch=main&label=R-CMD-check)](https://github.com/Data-Wise/rmediation/actions/workflows/R-CMD-check.yaml)
+[![Codecov](https://codecov.io/gh/Data-Wise/rmediation/branch/main/graph/badge.svg)](https://app.codecov.io/gh/Data-Wise/rmediation)
+[![website](https://img.shields.io/github/actions/workflow/status/Data-Wise/rmediation/pkgdown.yaml?branch=main&label=website)](https://github.com/Data-Wise/rmediation/actions/workflows/pkgdown.yaml)
+[![Commits since release](https://img.shields.io/github/commits-since/Data-Wise/rmediation/latest/dev?label=dev%20since%20release)](https://github.com/Data-Wise/rmediation/compare/main...dev)
 <!-- badges: end -->
 
 <div class="home-hero">
