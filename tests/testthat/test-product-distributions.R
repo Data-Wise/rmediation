@@ -185,15 +185,17 @@ test_that("pprodnormal lower.tail parameter works", {
   se.x <- 0.1
   se.y <- 0.1
 
+  # the same draws for both tails, so the two proportions are exact complements
+  set.seed(1)
   result_lower <- pprodnormal(q, mu.x, mu.y, se.x, se.y,
     lower.tail = TRUE, type = "MC", n.mc = 1e4
   )
+  set.seed(1)
   result_upper <- pprodnormal(q, mu.x, mu.y, se.x, se.y,
     lower.tail = FALSE, type = "MC", n.mc = 1e4
   )
 
-  # Should be complements
-  expect_equal(result_lower + result_upper, 1, tolerance = 0.01)
+  expect_equal(result_lower + result_upper, 1)
 })
 
 test_that("DOP and MC methods converge with large n.mc", {
