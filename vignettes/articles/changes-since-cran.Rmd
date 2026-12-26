@@ -114,6 +114,8 @@ The functions that refuse `df`, such as `cdf()` and `medci()`, no longer evaluat
 
 Rerun any such call. If you stay on 1.11.3, use `ci()` on a serial fit, which was always right. Simple fits were right and give the same numbers.
 
+A serial fit has only a Monte Carlo interval. Asking for another `type`, which was silently ignored, now gives a warning.
+
 `summary()` of a `ProductNormal` now prints tables with the coefficient names; it printed raw lists before.
 
 ## Which version to cite

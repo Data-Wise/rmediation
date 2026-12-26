@@ -30,7 +30,8 @@ ci_serial_mediation_data(
 \item{level}{Confidence level (default 0.95 for 95\% CI)}
 
 \item{type}{Type of CI method: "dop" (Distribution of Product),
-"MC" (Monte Carlo), or "asymp" (asymptotic normal)}
+"MC" (Monte Carlo), or "asymp" (asymptotic normal). A serial fit has only the Monte Carlo interval, which
+is its default; another type gives a warning.}
 
 \item{n.mc}{Number of Monte Carlo samples (for type = "MC")}
 

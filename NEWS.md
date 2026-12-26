@@ -11,6 +11,8 @@ since 1.5.0. All other results are the same as in 1.12.1.
   shows a call that works. All releases since 1.5.0 are affected. `ci()` on the object, and `ci_mediation_data()` on a
   `MediationData`, were right and are unchanged.
 - `ci_mediation_data()` and `ci_serial_mediation_data()` name the class they got when it is not one they support.
+- `ci()` and `ci_serial_mediation_data()` ignored `type` for a serial fit and always gave a Monte Carlo interval. They still
+  do, and now warn when another type was asked for. An unknown `type` is an error.
 - `summary()` of a `ProductNormal` printed its means and standard deviations as raw lists. It now prints tables, with the
   coefficient names when there are any, also in the correlation matrix. No numbers change.
 

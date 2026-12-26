@@ -101,3 +101,16 @@ test_that("objects saved by another R session keep their class", {
   )
   expect_error(ci_mediation_data(saved$interaction), "InteractionMediationData")
 })
+
+test_that("a serial fit warns when another interval type is asked for, and uses Monte Carlo", {
+  mc <- seeded(ci(serial, n.mc = 1000))
+  for (f in list(ci, ci_mediation_data, ci_serial_mediation_data)) {
+    expect_no_warning(seeded(f(serial, n.mc = 1000))) # no type: Monte Carlo is the default
+    expect_no_warning(seeded(f(serial, type = "mc", n.mc = 1000)))
+    for (ty in c("dop", "asymp", "all", "prodclin")) {
+      expect_warning(r <- seeded(f(serial, type = ty, n.mc = 1000)), paste0("Monte Carlo.*type = \"", ty, "\""))
+      expect_equal(r, mc)
+    }
+    expect_error(f(serial, type = "other"), "should be one of")
+  }
+})
