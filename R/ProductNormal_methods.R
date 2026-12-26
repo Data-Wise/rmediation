@@ -5,6 +5,7 @@ NULL
 #'   \code{type = "all"}, a list with elements \code{dop} and \code{mc}.
 #' @export
 S7::method(cdf, ProductNormal) <- function(object, q, type = "dop", n.mc = 1e5, lower.tail = TRUE, ...) {
+  .refuse_df("cdf", ...)
   checkmate::assert_numeric(q)
   type <- tolower(type) # Handle case insensitivity
   type <- match.arg(type, c("dop", "mc", "all"))
@@ -43,6 +44,7 @@ S7::method(cdf, ProductNormal) <- function(object, q, type = "dop", n.mc = 1e5, 
 #'   \code{type = "all"}, a list with elements \code{dop} and \code{mc}.
 #' @export
 S7::method(dist_quantile, ProductNormal) <- function(object, p, type = "dop", n.mc = 1e5, lower.tail = TRUE, ...) {
+  .refuse_df("dist_quantile", ...)
   checkmate::assert_numeric(p, lower = 0, upper = 1)
   type <- tolower(type) # Handle case insensitivity
   type <- match.arg(type, c("dop", "mc", "all"))

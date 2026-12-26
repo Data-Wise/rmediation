@@ -191,7 +191,7 @@ ci_serial_mediation_data <- function(object, level = 0.95, type = "MC",
   # Defensive guard against a mean/covariance order mismatch: the mean vector
   # passed to mvrnorm must align row-for-row with Sigma.
   stopifnot(length(all_paths) == nrow(Sigma))
-  df <- .check_mc_df(df, length(all_paths), c("a", d_labels, "b"))
+  df <- .check_mc_df(df, length(all_paths), c("a", d_labels, "b"), type)
   sims <- .mc_draws(n.mc, all_paths, Sigma, df)
   products <- apply(sims$draws, 1, prod)
   alpha <- 1 - level

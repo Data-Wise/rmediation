@@ -95,7 +95,7 @@ A maintenance release: no function changes and no result changes. `Suggests` now
 
 ## 8. New in 1.12.0
 
-`ci()`, `ci_mediation_data()` and `ci_serial_mediation_data()` take `df` for Monte Carlo intervals, so each coefficient can be drawn from a t distribution with its own degrees of freedom. Without `df`, every result is the same as in 1.11.3. Where `df` does not apply, for example with another interval type, it now stops with an error; earlier versions ignored it silently. See recipe 5 of the [Cookbook](cookbook.html) and `?ci`.
+`ci()`, `ci_mediation_data()` and `ci_serial_mediation_data()` take `df` for Monte Carlo intervals, so each coefficient can be drawn from a t distribution with its own degrees of freedom. Without `df`, results are the same as in 1.11.3, with one exception: `ci()` on a lavaan fit with a `quant` formula ignored `type` and `n.mc` and always gave a Monte Carlo interval; it now uses them, so `type = "asymp"` gives the asymptotic interval. Where `df` does not apply, for example with another interval type, it now stops with an error; earlier versions ignored it silently. See recipe 5 of the [Cookbook](cookbook.html) and `?ci`.
 
 `citation("RMediation")` now returns the 2011 article; it returned nothing before.
 

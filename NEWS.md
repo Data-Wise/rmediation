@@ -1,17 +1,23 @@
 # RMediation 1.12.0 (2026-12-26)
 
-Monte Carlo intervals can use t draws. Without the new `df` argument, no result changes.
+Monte Carlo intervals can use t draws. Without the new `df` argument, no result changes, except for a
+`lavaan` fit with a formula and an explicit `type` or `n.mc` (see Bug fixes).
 
 ## New features
 
 - `ci()`, `ci_mediation_data()` and `ci_serial_mediation_data()` take `df` for Monte Carlo intervals: one degrees-of-freedom
   value per coefficient. Each coefficient is then drawn from a t distribution instead of a normal one, for estimates whose
   standard errors have few degrees of freedom, such as estimates pooled over a few imputed datasets. The default is
-  unchanged: without `df`, every result is the same as before. `df` stops with an error where it does not apply (other
-  interval types, `H0 = TRUE`, a lavaan fit without `quant`, `medci()`, `ProductNormal3`); before, an unknown `df` was ignored. See `?ci`.
+  unchanged: without `df`, the draws are normal. `df` stops with an error where it does not apply (other
+  interval types, `H0 = TRUE`, a lavaan fit without `quant`, `medci()`, `ProductNormal3`, `cdf()`, `dist_quantile()`,
+  `pMC()`, `qMC()`); before, an unknown `df` was ignored. See `?ci`.
 
 ## Bug fixes
 
+- `ci(fit, quant = ~ a * b)` for a `lavaan` fit ignored `type` and `n.mc` and always gave a Monte Carlo interval with
+  100,000 draws. It now uses them: **`type = "asymp"` and `type = "all"` return what they say, so such calls give
+  different results.** `type = "dop"` still gives a Monte Carlo interval, now with a warning, because a formula has no
+  distribution-of-the-product interval. Calls without `type` and `n.mc` are unchanged.
 - `citation("RMediation")` returned nothing because `inst/CITATION` was malformed; it now returns the 2011 article, with its DOI.
 
 # RMediation 1.11.3 (2026-11-30)

@@ -26,7 +26,12 @@
   if (!is.numeric(df) || length(df) != k || anyNA(df) || any(df <= 0)) {
     stop("`df` must have one positive number (or Inf) for each of the ", k, " coefficients.", call. = FALSE)
   }
-  if (!is.null(names(df)) && !is.null(nms)) {
+  if (!is.null(names(df))) {
+    if (is.null(nms)) {
+      stop("`df` has names, but the coefficients have no names to match; give `df` without names, in their order.",
+        call. = FALSE
+      )
+    }
     if (anyDuplicated(names(df)) || !setequal(names(df), nms)) {
       stop("The names of `df` (", paste(names(df), collapse = ", "), ") must match the coefficients (",
         paste(nms, collapse = ", "), ").",
@@ -36,6 +41,13 @@
     df <- df[nms]
   }
   unname(df)
+}
+
+# For functions that have no t draws: `df` would otherwise vanish into `...`.
+.refuse_df <- function(fn, ...) {
+  if (!is.null(list(...)[["df"]])) {
+    stop("`", fn, "()` has no `df`; only the Monte Carlo intervals from ci() use t draws.", call. = FALSE)
+  }
 }
 
 confintMC <- function(mu, Sigma, quant = NULL, alpha = 0.05, type = "MC", plot = FALSE, plotCI = FALSE, n.mc = 1e5,

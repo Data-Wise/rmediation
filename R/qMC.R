@@ -31,6 +31,7 @@
 #' @importFrom checkmate assert_numeric assert_formula assert_count assert
 #' @export
 qMC <- function(p, mu, Sigma, quant, n.mc = 1e5, ...) {
+  .refuse_df("qMC", ...)
   # Input validation
   checkmate::assert_numeric(p, lower = 0, upper = 1, finite = TRUE, len = 1)
   checkmate::assert_numeric(mu, finite = TRUE)
