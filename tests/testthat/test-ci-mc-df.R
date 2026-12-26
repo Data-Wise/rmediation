@@ -138,6 +138,11 @@ test_that("lavaan fits take df with a formula and refuse it without one", {
   V <- unclass(lavaan::vcov(fit))[q, q]
   expect_equal(r[[1]], ci(lavaan::coef(fit)[q], V, quant = ~ a * b, type = "MC", df = nu)[[1]])
   expect_error(ci(fit, type = "MC", df = nu), "quant")
+  set.seed(10)
+  expect_equal(ci(fit, quant = ~ a * b, df = nu), r) # no `type`: Monte Carlo
+  for (ty in c("dop", "asymp", "all")) {
+    expect_error(ci(fit, quant = ~ a * b, type = ty, df = nu), "type = \"MC\"")
+  }
 })
 
 test_that("medfit objects take df in path order", {
@@ -181,4 +186,28 @@ test_that("serial mediation takes one df per path", {
   expect_equal(r$SE, one()$SE)
   expect_false(isTRUE(all.equal(r$CI, one()$CI)))
   expect_error(one(df = c(4, 9)), "`df`")
+  expect_error(one(type = "dop", df = c(4, 6, 9)), "type = \"MC\"")
+})
+
+test_that("a named df needs named coefficients, so it is never matched by position", {
+  pn <- ProductNormal(mu = unname(est), Sigma = unname(S))
+  expect_error(ci(pn, type = "mc", df = c(b = 100, a = 3)), "have no names")
+  named <- ProductNormal(mu = est, Sigma = unname(S))
+  one <- function(object, df) {
+    set.seed(14)
+    ci(object, type = "mc", n.mc = 5000, df = df)$CI
+  }
+  expect_equal(one(named, c(b = 100, a = 3)), one(pn, c(3, 100)))
+})
+
+test_that("functions without t draws refuse df instead of ignoring it", {
+  pn <- ProductNormal(mu = unname(est), Sigma = unname(S))
+  pn3 <- ProductNormal3(mu = c(.4, .5, .6), Sigma = diag(3) * .01)
+  expect_error(cdf(pn, .1, type = "mc", df = c(1, 1)), "`cdf\\(\\)` has no `df`")
+  expect_error(dist_quantile(pn, .1, type = "mc", df = c(1, 1)), "`dist_quantile\\(\\)` has no `df`")
+  expect_error(cdf(pn3, .1, df = c(1, 1, 1)), "has no `df`")
+  expect_error(dist_quantile(pn3, .1, df = c(1, 1, 1)), "has no `df`")
+  expect_error(confint(pn3, df = c(1, 1, 1)), "has no `df`")
+  expect_error(pMC(.1, est, S, ~ a * b, df = nu), "`pMC\\(\\)` has no `df`")
+  expect_error(qMC(.1, est, S, ~ a * b, df = nu), "`qMC\\(\\)` has no `df`")
 })

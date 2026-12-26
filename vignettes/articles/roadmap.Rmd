@@ -12,7 +12,7 @@ What is settled for RMediation and what could come next. This page states only d
 
 ## CRAN
 
-The CRAN hold ended with 1.11.3, published on CRAN on 2026-12-01. CRAN also serves medfit 0.21.3, and the `Suggests` entry for medfit requires `medfit >= 0.8.0`, the version the SEMFit route below needs.
+CRAN has served 1.11.3 since 2026-12-01. It also serves medfit 0.21.3, and the `Suggests` entry for medfit requires `medfit >= 0.8.0`, the version the SEMFit route below needs.
 
 ## The SEMFit route for `mbco()`
 

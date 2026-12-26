@@ -131,6 +131,7 @@ S7::method(ci, S7::class_numeric) <- function(object, Sigma, quant, alpha = 0.05
 #' @noRd
 S7::method(ci, S7::class_any) <- function(object, level = 0.95, type = "dop", n.mc = 1e5, ...) {
   type_given <- !missing(type) # before match.arg() rebinds `type`
+  n_given <- !missing(n.mc)
   checkmate::assert_number(level, lower = 0, upper = 1)
   type <- match.arg(type, c("dop", "MC", "asymp", "all", "prodclin"))
   checkmate::assert_count(n.mc, positive = TRUE)
@@ -154,6 +155,19 @@ S7::method(ci, S7::class_any) <- function(object, level = 0.95, type = "dop", n.
     } else {
       alpha <- 1 - level
     }
+    if (type_given) {
+      if (type %in% c("dop", "prodclin") && is.null(args[["df"]])) {
+        warning("There is no distribution-of-the-product interval for `quant`; using a Monte Carlo interval ",
+          "instead of type = \"", type, "\".",
+          call. = FALSE
+        )
+        type <- "MC"
+      }
+      # with `df`, .check_mc_df() refuses every type but "MC"
+      .check_mc_df(args[["df"]], length(args[["df"]]), names(args[["df"]]), type)
+      args[["type"]] <- type
+    }
+    if (n_given) args[["n.mc"]] <- n.mc
     return(do.call(.ci_core, c(list(mu = object, alpha = alpha), args)))
   }
 

@@ -40,7 +40,9 @@ With \code{type = "MC"}, the argument \code{df} gives each coefficient its own d
 freedom, and the coefficients are drawn from t distributions instead of normal ones:
 \code{ci(c(a = .5, b = .4), Sigma, quant = ~ a * b, df = c(a = 8, b = 12))}. Give one positive
 number per coefficient; \code{Inf} keeps that coefficient normal. Named values are matched by
-name. \code{df} works for numeric estimates, \code{\link{ProductNormal}} objects, medfit
+name, and need names on the estimates too; unnamed values follow the order of the estimates,
+or, for a lavaan fit, the order in which the coefficients first appear in \code{quant}.
+\code{df} works for numeric estimates, \code{\link{ProductNormal}} objects, medfit
 objects, and lavaan fits with a \code{quant} formula. The default, \code{NULL}, gives normal
 draws.
 
