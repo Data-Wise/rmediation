@@ -10,7 +10,8 @@
 #' @param mu.y mean of \eqn{y}
 #' @param se.x standard error (deviation) of \eqn{x}
 #' @param se.y  standard error (deviation) of \eqn{y}
-#' @param rho correlation between \eqn{x} and \eqn{y}, where -1 <\code{rho} < 1.
+#' @param rho correlation between \eqn{x} and \eqn{y}, where
+#'   -1 <= \code{rho} <= 1.
 #'   The default value is 0.
 #' @param lower.tail logical; if \code{TRUE} (default), the probability is
 #'   \eqn{P(XY \le q)}; otherwise, \eqn{P(XY > q)}
@@ -18,18 +19,14 @@
 #'   values \code{"dop"} (default), \code{"MC"}, or \code{"all"}
 #' @param n.mc Monte Carlo sample size when \code{type="MC"} (default: 1e5).
 #'   Larger values provide more precision but take longer to compute.
-#' @details    This function returns the percentile (probability) and the
-#'   associated error for the distribution of product of mediated effect (two
-#'   normal random variables). To obtain a percentile using a specific method,
-#'   the argument \code{type} should be specified. The default method is
+#' @details    This function returns the percentile (probability) for the
+#'   distribution of product of mediated effect (two normal random variables).
+#'   To obtain a percentile using a specific method, the argument \code{type} should be specified. The default method is
 #'   \code{type="dop"}, which is based on the method described by Meeker and
 #'   Escobar (1994) to evaluate the CDF of the distribution of product of two
 #'   normal random variables. \code{type="MC"} uses the Monte Carlo approach
-#'   (Tofighi & MacKinnon, 2011). \code{type="all"} prints percentiles using all
-#'   three options. For the method \code{type="dop"}, the error is the modulus
-#'   of absolute error for the numerical integration (for more information see
-#'   Meeker and Escobar, 1994). For \code{type="MC"}, the error refers to the
-#'   Monte Carlo error.
+#'   (Tofighi & MacKinnon, 2011). \code{type="all"} returns the results of
+#'   both methods.
 #' @return   A numeric vector of probabilities, one per element of \code{q}, for
 #'   \code{type="dop"} or \code{"MC"}; for \code{type="all"} a list of two such
 #'   vectors (\code{"Distribution of Product"} and \code{"Monte Carlo"}).

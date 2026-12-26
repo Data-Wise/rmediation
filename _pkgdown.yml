@@ -55,10 +55,7 @@ home:
   links:
   - text: "Try It Online (Shiny apps)"
     href: https://data-wise.github.io/mediation-apps/
-  - text: "Source Code"
-    href: https://github.com/data-wise/rmediation
-  - text: "Report Issues"
-    href: https://github.com/data-wise/rmediation/issues
+  # pkgdown adds "Browse source code" and "Report a bug" from DESCRIPTION.
   - text: "Request Feature"
     href: https://github.com/data-wise/rmediation/issues/new
 
@@ -255,10 +252,9 @@ authors:
 
 footer:
   structure:
-    left: [developed_by, built_with]
-    right: [package_version]
+    left: [developed_by]
+    right: [built_with]
   components:
-    package_version: "Version {version}"
     developed_by: |
       Developed by [Davood Tofighi](https://orcid.org/0000-0001-8523-7776)
     built_with: |

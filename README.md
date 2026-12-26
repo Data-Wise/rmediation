@@ -92,11 +92,10 @@ remotes::install_github("Data-Wise/rmediation", ref = "v1.11.3")
 
 For the development branch, use `@dev` or `ref = "dev"` instead.
 
-### From r-universe (development binaries)
+### From r-universe
 
-The development version is also published at the
-[Data-Wise r-universe](https://data-wise.r-universe.dev/RMediation) as a
-prebuilt binary (no compiler needed):
+The [Data-Wise r-universe](https://data-wise.r-universe.dev/RMediation) builds the
+package from the `main` branch, which holds the latest release:
 
 ```r
 install.packages(
@@ -265,7 +264,7 @@ the warning cannot tell this cause from a violation within the feasibility
 tolerance.
 
 Two medfit `SEMFit` objects support asymptotic comparisons with **medfit >=
-0.8.0** (GitHub/r-universe), without OpenMx:
+0.8.0** (on CRAN), without OpenMx:
 
 ```r
 d <- as.data.frame(RMediation::memory_exp)
@@ -329,7 +328,7 @@ The default screen keeps only admissible (positive-definite) grid points; use
 
 - [Quick Reference](https://data-wise.github.io/rmediation/articles/refcard.html): which function answers which question, and the classed conditions it can signal.
 - [Cookbook](https://data-wise.github.io/rmediation/articles/cookbook.html): short recipes that run as written.
-- [Status and Roadmap](https://data-wise.github.io/rmediation/articles/roadmap.html): what is settled, the CRAN hold and its criteria, and what could come next.
+- [Status and Roadmap](https://data-wise.github.io/rmediation/articles/roadmap.html): what is settled and what could come next.
 - [Technical Notes](https://data-wise.github.io/rmediation/articles/technical-notes.html): why the integrator, the exact CDF, point masses, the densities and the MBCO checks behave as they do.
 
 ## Part of the Mediationverse
@@ -342,7 +341,7 @@ The default screen keeps only admissible (positive-definite) grid points; use
 | [**medfit**](https://data-wise.github.io/medfit/) | Model fitting and coefficient extraction |
 | [**probmed**](https://data-wise.github.io/probmed/) | Probabilistic effect size (P_med) |
 | **RMediation** | Confidence intervals (DOP, Monte Carlo, MBCO) |
-| [**medrobust**](https://github.com/data-wise/medrobust) | Sensitivity analysis | [github](https://github.com/data-wise/medrobust) |
+| [**medrobust**](https://github.com/data-wise/medrobust) | Sensitivity analysis |
 | [**medsim**](https://github.com/Data-Wise/medsim) | Simulation infrastructure |
 
 Install the entire ecosystem:
