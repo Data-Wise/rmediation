@@ -2,6 +2,12 @@
 
 ## Bug fixes
 
+- **`ci_mediation_data()` returned a wrong indirect effect, without a warning, for two kinds of medfit objects; rerun such
+  calls.** For a `SerialMediationData` it gave `a * b` and left out the paths between the mediators; it now gives the whole
+  chain, as `ci()` does. For an `InteractionMediationData` it gave `a * b` and left out the interaction; it now stops and
+  shows a call that works. All releases since 1.5.0 are affected. `ci()` on the object, and `ci_mediation_data()` on a
+  `MediationData`, were right and are unchanged.
+- `ci_mediation_data()` and `ci_serial_mediation_data()` name the class they got when it is not one they support.
 - `summary()` of a `ProductNormal` printed its means and standard deviations as raw lists. It now prints tables, with the
   coefficient names when there are any, also in the correlation matrix. No numbers change.
 

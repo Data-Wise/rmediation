@@ -1,0 +1,68 @@
+# ci_mediation_data() read `a` and `b` from any medfit object, so a serial fit lost its middle paths and an
+# interaction fit its interaction, both without a word. The class now decides.
+
+skip_if_not_installed("medfit")
+
+set.seed(4)
+n <- 250
+X <- rbinom(n, 1, .5)
+M <- 1 + .5 * X + rnorm(n)
+M2 <- .4 * M + .2 * X + rnorm(n)
+Y <- .4 * M + .3 * M2 + .2 * X + .25 * X * M + rnorm(n)
+d <- data.frame(X, M, M2, Y)
+fit_m <- stats::lm(M ~ X, d)
+
+simple <- medfit::extract_mediation(fit_m, model_y = stats::lm(Y ~ X + M, d), treatment = "X", mediator = "M")
+serial <- medfit::extract_mediation(fit_m,
+  model_y = stats::lm(Y ~ X + M + M2, d), treatment = "X", mediator = c("M", "M2"),
+  mediator_models = list(stats::lm(M2 ~ X + M, d))
+)
+seeded <- function(expr) {
+  set.seed(1)
+  expr
+}
+
+test_that("ci_mediation_data() gives a serial fit its whole chain", {
+  r <- seeded(ci_mediation_data(serial, n.mc = 5000))
+  expect_equal(r$Estimate, serial@a_path * serial@d_path * serial@b_path)
+  # the old answer, a * b, is far from it
+  expect_gt(abs(serial@a_path * serial@b_path - r$Estimate), .05)
+  expect_equal(r, seeded(ci(serial, n.mc = 5000)))
+  # the arguments reach the serial method
+  nu <- c(a = 5, d1 = 9, b = 7)
+  expect_equal(
+    seeded(ci_mediation_data(serial, level = .8, type = "MC", n.mc = 5000, df = nu)),
+    seeded(ci_serial_mediation_data(serial, level = .8, n.mc = 5000, df = nu))
+  )
+  expect_error(ci_mediation_data(serial, type = "dop", df = nu), "type = \"MC\"")
+})
+
+test_that("ci_mediation_data() stops for an interaction fit, and the call it suggests works", {
+  skip_if_not("InteractionMediationData" %in% getNamespaceExports("medfit"))
+  fit <- suppressMessages(
+    medfit::extract_mediation(fit_m, model_y = stats::lm(Y ~ X * M, d), treatment = "X", mediator = "M")
+  )
+  skip_if_not(inherits(fit, "medfit::InteractionMediationData"))
+  msg <- tryCatch(ci_mediation_data(fit), error = conditionMessage)
+  expect_match(msg, "InteractionMediationData")
+  code <- regmatches(msg, regexpr("k <- .*theta3\\)\\)", msg))
+  r <- seeded(eval(parse(text = code)))
+  expect_equal(r$Estimate, fit@nie, tolerance = .01)
+  # leaving the interaction out, as before, is far from it
+  expect_gt(abs(fit@a_path * fit@b_path - fit@nie), .05)
+})
+
+test_that("simple fits are unchanged", {
+  pn <- ProductNormal(
+    mu = c(simple@a_path, simple@b_path), Sigma = unname(simple@vcov[c("a", "b"), c("a", "b")])
+  )
+  expect_equal(ci_mediation_data(simple), ci(pn))
+  expect_equal(ci(simple), ci(pn))
+})
+
+test_that("other objects are refused by name", {
+  expect_error(ci_mediation_data(fit_m), "MediationData.*`lm`")
+  expect_error(ci_mediation_data(list(a_path = 1, b_path = 1)), "`list`")
+  expect_error(ci_serial_mediation_data(simple), "medfit::MediationData.*use `ci\\(\\)`")
+  expect_error(ci_serial_mediation_data(fit_m), "`lm`")
+})
