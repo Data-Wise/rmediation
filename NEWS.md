@@ -1,4 +1,6 @@
-# RMediation (development version)
+# RMediation 1.12.0 (2026-12-26)
+
+Monte Carlo intervals can use t draws. Without the new `df` argument, no result changes.
 
 ## New features
 

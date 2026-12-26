@@ -190,8 +190,8 @@ to Imports.
 refits, requires medfit >= 0.8.0 (version-gated; older medfit gets a clear
 error), and does not need OpenMx. The OpenMx paths are unchanged.
 
-**RMediation 1.11.3 was submitted to CRAN by the maintainer on 2026-11-30 (outcome pending; the hold was lifted the same day)** (win-builder devel, release and oldrelease passed clean on the 1.11.3 tarball); uploads are the maintainer's step, so never start one without an explicit instruction. CRAN served 1.6.1 until the 1.11.3 submission is accepted. The
-latest GitHub release is 1.11.3, cut from `dev` with the SEMFit route included; the earlier 1.7.1 candidate on
+**RMediation 1.11.3 was submitted to CRAN by the maintainer on 2026-11-30 and published on 2026-12-01 (the hold was lifted on the submission day)** (win-builder devel, release and oldrelease passed clean on the 1.11.3 tarball); uploads are the maintainer's step, so never start one without an explicit instruction. CRAN serves 1.11.3. The
+latest GitHub release is 1.12.0 (the `df` argument; no CRAN upload decided), cut from `dev` with the SEMFit route included; the earlier 1.7.1 candidate on
 `release/1.7.1` (draft PR #46, route removed) is superseded and closed. A CRAN candidate keeps the route (decision 2026-11-30: Suggests `medfit (>= 0.8.0)`, candidate version 1.11.3,
 win-builder clean first). Never start `devtools::submit_cran()` without an explicit
 instruction. The route is no longer labeled experimental (maintainer decision 2026-10-31: medfit dropped the label
