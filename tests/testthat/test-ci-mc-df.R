@@ -295,3 +295,24 @@ test_that("serial mediation matches a named df by name", {
   expect_false(isTRUE(all.equal(one(c(90, 4, 6)), r))) # the order matters here
   expect_error(one(c(a = 4, d2 = 6, b = 90)), "names of `df`")
 })
+
+test_that("a partly named df or coefficient vector is refused, not drawn as normal", {
+  # matching by name gives NA for a coefficient without a name, which used to mean normal draws
+  V <- unname(S)
+  part <- c(a = 4, 2)
+  na_names <- function(x) stats::setNames(x, c("a", NA))
+  for (mu in list(c(a = .4, .5), na_names(c(.4, .5)))) {
+    pn <- ProductNormal(mu = mu, Sigma = V)
+    for (df in list(part, na_names(c(4, 2)), c(a = 4, b = 2))) {
+      expect_error(ci(pn, type = "mc", df = df), "a name for every")
+    }
+  }
+  expect_error(ci(ProductNormal(mu = est, Sigma = V), type = "mc", df = part), "a name for every")
+  expect_error(ci(c(a = .4, .5), V, quant = ~a, type = "MC", df = part), "a name for every")
+  # without names on df, the order decides, whatever the coefficients are called
+  one <- function(mu, df) {
+    set.seed(20)
+    ci(ProductNormal(mu = mu, Sigma = V), type = "mc", n.mc = 5000, df = df)$CI
+  }
+  expect_equal(one(c(a = .4, .5), c(4, 2)), one(c(.4, .5), c(4, 2)))
+})

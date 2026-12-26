@@ -5,6 +5,9 @@
 - `cdf()`, `dist_quantile()`, `medci()`, `pMC()`, `qMC()`, and `ci()` and `confint()` for a `ProductNormal3` no longer
   evaluate extra arguments when they check for `df`. In 1.12.0, a call with an empty extra argument (a trailing comma) or
   one that fails when evaluated stopped with an error; such arguments are ignored again, as in 1.11.3.
+- `ci()` with a named `df` now stops when a value of `df` or a coefficient has no name, as in `df = c(a = 4, 2)`. Before,
+  if both were partly named in the same way, **the coefficient without a name was drawn from a normal distribution and its
+  degrees of freedom were ignored**, so the interval could be too narrow. A `df` without any names is unaffected.
 
 # RMediation 1.12.0 (2026-12-26)
 

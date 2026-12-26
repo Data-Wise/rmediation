@@ -32,6 +32,13 @@
         call. = FALSE
       )
     }
+    # an empty name indexes to NA below, which .mc_draws() would take as "draw it as normal"
+    if (any(c(names(df), nms) %in% c("", NA))) {
+      stop("To match `df` by name, give a name for every value of `df` and for every coefficient; ",
+        "or give `df` without names, in the order of the coefficients.",
+        call. = FALSE
+      )
+    }
     if (anyDuplicated(names(df)) || !setequal(names(df), nms)) {
       stop("The names of `df` (", paste(names(df), collapse = ", "), ") must match the coefficients (",
         paste(nms, collapse = ", "), ").",

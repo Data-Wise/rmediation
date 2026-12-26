@@ -16,7 +16,9 @@
 # all with workflow_dispatch.
 # Needs the GitHub CLI (`gh`), authenticated. Uses CI minutes, so run it once per release, after the last
 # feature PR has merged to the branch.
-# Exit status: 0 = every job succeeded, 1 = a job failed or the wait timed out, 2 = usage or setup error.
+# A workflow passes only when its run concluded with success and every job in expected_jobs() is there and
+# succeeded; a cancelled run, an empty job list, a missing job or a skipped expected job is a failure.
+# Exit status: 0 = every workflow passed, 1 = one did not or the wait timed out, 2 = usage or setup error.
 
 ref=dev
 timeout_min=75
@@ -28,7 +30,7 @@ while [ $# -gt 0 ]; do
     --timeout) timeout_min=${2:-}; shift 2 ;;
     --dry-run) dry=1; shift ;;
     --allow-partial) allow_partial=1; shift ;;
-    -h | --help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,22p' "$0"; exit 0 ;;
     *) echo "pre-release-matrix: unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -36,6 +38,16 @@ done
 case "$timeout_min" in '' | *[!0-9]*) echo "pre-release-matrix: --timeout needs whole minutes" >&2; exit 2 ;; esac
 
 workflows="R-CMD-check.yaml cross-platform-check.yaml lint.yaml"
+
+# Job names of each workflow, one per line. Keep in step with .github/workflows/ (the stub test compares them).
+expected_jobs() {
+  case "$1" in
+    R-CMD-check.yaml) printf '%s\n' "ubuntu-latest (release)" ;;
+    cross-platform-check.yaml) printf '%s\n' "macos-latest (release)" "windows-latest (release)" "ubuntu-latest (devel)" ;;
+    lint.yaml) printf '%s\n' "lint" ;;
+    *) printf '%s\n' "(no expected jobs listed for $1)" ;;
+  esac
+}
 
 if [ "$dry" = 1 ]; then
   echo "pre-release-matrix (dry run): would run on ref '$ref', waiting up to ${timeout_min} min:"
@@ -97,9 +109,17 @@ for wf in $workflows; do
     sleep 30
   done
   echo "== $wf (run $id)"
-  gh run view "$id" --json jobs -q '.jobs[] | "  \(.name): \(.conclusion)"'
-  bad=$(gh run view "$id" --json jobs -q '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")] | length')
-  [ "$bad" = 0 ] || status=1
+  conclusion=$(gh run view "$id" --json conclusion -q .conclusion)
+  jobs=$(gh run view "$id" --json jobs -q '.jobs[] | "\(.name): \(.conclusion)"')
+  printf '%s\n' "$jobs" | sed 's/^/  /'
+  [ "$conclusion" = success ] || { echo "  the run concluded: ${conclusion:-unknown}"; status=1; }
+  # a failed job that the workflow tolerates (continue-on-error) still counts
+  if printf '%s\n' "$jobs" | grep -v '^$' | grep -qv -e ': success$' -e ': skipped$'; then status=1; fi
+  while IFS= read -r job; do
+    printf '%s\n' "$jobs" | grep -qxF "$job: success" || { echo "  no successful job: $job"; status=1; }
+  done <<EOF
+$(expected_jobs "$wf")
+EOF
 done
 
 if [ "$status" = 0 ] && [ -n "$missing" ] && [ "$allow_partial" = 0 ]; then
