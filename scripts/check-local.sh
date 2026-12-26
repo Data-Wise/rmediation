@@ -12,7 +12,8 @@
 #
 # CI policy: GitHub runs the expensive checks (full matrix, coverage, medfit compatibility) for main and
 # releases only; PRs to dev are gated here. This script therefore also runs scripts/check-ci-policy.R (workflow
-# triggers), scripts/test_risk_tier.py (the risk-tier PR-body check's own tests), scripts/check-docs.R
+# triggers), scripts/test_risk_tier.py (the risk-tier PR-body check's own tests), scripts/test-pre-release-matrix.sh
+# (the pre-release matrix's stub test), scripts/check-docs.R
 # (roxygen output matches man/ and NAMESPACE), lintr::lint_package() (the same call as the `lint` workflow,
 # which runs on main only, so a finding would otherwise first show up after a release merge) and
 # scripts/verify-constraint-not-enforced.R (issue #84 gate, about 2 s) first, so the cheap checks fail fast
@@ -70,6 +71,12 @@ fi
 echo "== risk-tier script tests ==" >> "$LOG"
 if ! ( cd "$root" && python3 scripts/test_risk_tier.py ) >> "$LOG" 2>&1; then
   echo "check-local: FAIL (risk-tier script tests) -- see $LOG"
+  exit 1
+fi
+
+echo "== pre-release matrix script tests ==" >> "$LOG"
+if ! ( cd "$root" && sh scripts/test-pre-release-matrix.sh ) >> "$LOG" 2>&1; then
+  echo "check-local: FAIL (pre-release matrix script tests) -- see $LOG"
   exit 1
 fi
 

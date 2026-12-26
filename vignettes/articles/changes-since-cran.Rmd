@@ -7,7 +7,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(RMediation)
 ```
 
-CRAN served RMediation 1.6.1 until 1.11.3 reached CRAN on 2026-12-01; releases 1.7.0 to 1.11.2, and so far 1.12.0, are on GitHub only (see [Reporting RMediation in a Paper](reporting.html) for how to install a tag). This page lists what can change a number you already have or break code you already wrote. The [News](../news/index.html) page has every change by version; this page does not repeat the bug fixes that only affect rare inputs.
+CRAN served RMediation 1.6.1 until 1.11.3 reached CRAN on 2026-12-01; releases 1.7.0 to 1.11.2, and so far 1.12.0 and 1.12.1, are on GitHub only (see [Reporting RMediation in a Paper](reporting.html) for how to install a tag). This page lists what can change a number you already have or break code you already wrote. The [News](../news/index.html) page has every change by version; this page does not repeat the bug fixes that only affect rare inputs.
 
 ## 1. Results that changed
 
@@ -98,6 +98,12 @@ A maintenance release: no function changes and no result changes. `Suggests` now
 `ci()`, `ci_mediation_data()` and `ci_serial_mediation_data()` take `df` for Monte Carlo intervals, so each coefficient can be drawn from a t distribution with its own degrees of freedom. Without `df`, results are the same as in 1.11.3, with one exception: `ci()` on a lavaan fit with a `quant` formula ignored `type` and `n.mc` and always gave a Monte Carlo interval; it now uses them, so `type = "asymp"` gives the asymptotic interval. Where `df` does not apply, for example with another interval type, it now stops with an error; earlier versions ignored it silently. See recipe 5 of the [Cookbook](cookbook.html) and `?ci`.
 
 `citation("RMediation")` now returns the 2011 article; it returned nothing before.
+
+## 9. Fixed in 1.12.1
+
+Matching a named `df` to the coefficients failed when both were only partly named, as in `mu = c(a = .4, .5)` with `df = c(a = 4, 2)`: the coefficient without a name was drawn from a normal distribution and its degrees of freedom were ignored. `ci()` now stops and asks for a name for every value, or for a `df` without names. **If you used 1.12.0 with a partly named `df`, rerun that interval.** Fully named and unnamed `df` give the same results as in 1.12.0.
+
+The functions that refuse `df`, such as `cdf()` and `medci()`, no longer evaluate your other extra arguments, so a trailing comma in a call works again, as in 1.11.3.
 
 ## Which version to cite
 

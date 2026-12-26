@@ -1,3 +1,17 @@
+# RMediation 1.12.1 (2026-12-26)
+
+Two fixes for the `df` argument of 1.12.0. One kind of call that gave a wrong interval now stops with an error; all other
+results are the same as in 1.12.0.
+
+## Bug fixes
+
+- `cdf()`, `dist_quantile()`, `medci()`, `pMC()`, `qMC()`, and `ci()` and `confint()` for a `ProductNormal3` no longer
+  evaluate extra arguments when they check for `df`. In 1.12.0, a call with an empty extra argument (a trailing comma) or
+  one that fails when evaluated stopped with an error; such arguments are ignored again, as in 1.11.3.
+- `ci()` with a named `df` now stops when a value of `df` or a coefficient has no name, as in `df = c(a = 4, 2)`. Before,
+  if both were partly named in the same way, **the coefficient without a name was drawn from a normal distribution and its
+  degrees of freedom were ignored**, so the interval could be too narrow. A `df` without any names is unaffected.
+
 # RMediation 1.12.0 (2026-12-26)
 
 Monte Carlo intervals can use t draws. Without the new `df` argument, no result changes, except for a
@@ -9,8 +23,8 @@ Monte Carlo intervals can use t draws. Without the new `df` argument, no result 
   value per coefficient. Each coefficient is then drawn from a t distribution instead of a normal one, for estimates whose
   standard errors have few degrees of freedom, such as estimates pooled over a few imputed datasets. The default is
   unchanged: without `df`, the draws are normal. `df` stops with an error where it does not apply (other
-  interval types, `H0 = TRUE`, a lavaan fit without `quant`, `medci()`, `ProductNormal3`, `cdf()`, `dist_quantile()`,
-  `pMC()`, `qMC()`); before, an unknown `df` was ignored. See `?ci`.
+  interval types, `H0 = TRUE`, a lavaan fit without `quant`, `medci()`, `ci()` and `confint()` for a `ProductNormal3`,
+  `cdf()`, `dist_quantile()`, `pMC()`, `qMC()`); before, an unknown `df` was ignored. See `?ci`.
 
 ## Bug fixes
 

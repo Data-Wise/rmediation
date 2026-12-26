@@ -211,3 +211,108 @@ test_that("functions without t draws refuse df instead of ignoring it", {
   expect_error(pMC(.1, est, S, ~ a * b, df = nu), "`pMC\\(\\)` has no `df`")
   expect_error(qMC(.1, est, S, ~ a * b, df = nu), "`qMC\\(\\)` has no `df`")
 })
+
+test_that("the check for df does not evaluate the other extra arguments", {
+  # each of these calls worked before `df` existed: the extra argument is ignored
+  pn <- ProductNormal(mu = unname(est), Sigma = unname(S))
+  pn3 <- ProductNormal3(mu = c(.4, .5, .6), Sigma = diag(3) * .01)
+  boom <- function() stop("evaluated")
+  expect_equal(cdf(pn, .2, "dop", 1e5, TRUE, ), cdf(pn, .2))
+  expect_equal(cdf(pn, .2, extra = boom()), cdf(pn, .2))
+  expect_equal(dist_quantile(pn, .2, extra = boom()), dist_quantile(pn, .2))
+  expect_equal(cdf(pn3, .1, extra = boom()), cdf(pn3, .1))
+  expect_equal(dist_quantile(pn3, .1, extra = boom()), dist_quantile(pn3, .1))
+  expect_equal(confint(pn3, extra = boom()), confint(pn3))
+  expect_equal(ci(pn3, extra = boom()), ci(pn3))
+  expect_equal(medci(.4, .5, .1, .1, extra = boom()), medci(.4, .5, .1, .1))
+  one <- function(f, ...) {
+    set.seed(15)
+    f(.1, est, S, ~ a * b, n.mc = 1000, ...)
+  }
+  expect_equal(one(pMC, extra = boom()), one(pMC))
+  expect_equal(one(qMC, extra = boom()), one(qMC))
+  # df = NULL means no df, and `d` is another argument, not an abbreviation of df
+  expect_equal(cdf(pn, .2, df = NULL), cdf(pn, .2))
+  expect_equal(cdf(pn, .2, d = 3), cdf(pn, .2))
+  # df is still found behind another extra argument
+  expect_error(cdf(pn, .2, extra = boom(), df = c(4, 9)), "has no `df`")
+  expect_error(medci(.4, .5, .1, .1, extra = boom(), df = nu), "no `df`")
+  expect_error(ci(pn3, extra = boom(), df = c(4, 9, 9)), "`df`")
+})
+
+test_that("every coefficient gets its own t draws, also the third", {
+  mu <- c(a = .4, b = .5, d = .6)
+  V <- diag(c(.01, .02, .01))
+  set.seed(16)
+  r <- ci(mu, V, quant = ~d, type = "MC", n.mc = 1e6, df = c(a = 50, b = 50, d = 4))
+  expect_equal(unname(r[[1]]), .6 + stats::qt(c(.025, .975), 4) * .1, tolerance = .01)
+})
+
+test_that("p comes from the t draws", {
+  # a / se = 2 with 4 df, so p = 2 P(T > 2) = .116; the normal draws would give .046
+  set.seed(17)
+  r <- ci(c(a = .2, b = .5), S, quant = ~a, type = "MC", n.mc = 1e6, df = nu)
+  expect_equal(r$p, 2 * stats::pt(-2, 4), tolerance = .02)
+})
+
+test_that("Estimate, SE and MC.Error of a ProductNormal come from the normal draws", {
+  pn <- ProductNormal(mu = unname(est), Sigma = unname(S))
+  one <- function(df) {
+    set.seed(18)
+    ci(pn, type = "mc", n.mc = 5000, df = df)
+  }
+  keep <- c("Estimate", "SE", "MC.Error")
+  expect_equal(one(c(1.2, 1.5))[keep], one(NULL)[keep])
+  expect_gt(diff(one(c(1.2, 1.5))$CI), diff(one(NULL)$CI))
+})
+
+test_that("a named df with duplicate names is refused", {
+  # with two coefficients of the same name, both would silently get the first value
+  twice <- ProductNormal(mu = c(a = .4, a = .5), Sigma = unname(S))
+  expect_error(ci(twice, type = "mc", df = c(a = 4, a = 9)), "names of `df`")
+})
+
+test_that("type = \"prodclin\" refuses df", {
+  pn <- ProductNormal(mu = unname(est), Sigma = unname(S))
+  expect_error(ci(pn, type = "prodclin", df = unname(nu)), "type = \"MC\"")
+})
+
+test_that("serial mediation matches a named df by name", {
+  skip_if_not_installed("medfit")
+  k <- c("a", "d1", "b")
+  md <- medfit::SerialMediationData(
+    a_path = .4, d_path = .5, b_path = .6, c_prime = 0, estimates = stats::setNames(c(.4, .5, .6), k),
+    vcov = `dimnames<-`(diag(c(.01, .02, .01)), list(k, k)), sigma_mediators = c(1, 1), sigma_y = 1,
+    treatment = "X", mediators = c("M1", "M2"), outcome = "Y", mediator_predictors = list("X", c("X", "M1")),
+    outcome_predictors = c("X", "M1", "M2"), data = NULL, n_obs = 50L, converged = TRUE, source_package = "stats"
+  )
+  one <- function(df) {
+    set.seed(19)
+    ci_serial_mediation_data(md, n.mc = 1e4, df = df)$CI
+  }
+  r <- one(c(4, 6, 90))
+  expect_equal(one(c(b = 90, a = 4, d1 = 6)), r)
+  expect_false(isTRUE(all.equal(one(c(90, 4, 6)), r))) # the order matters here
+  expect_error(one(c(a = 4, d2 = 6, b = 90)), "names of `df`")
+})
+
+test_that("a partly named df or coefficient vector is refused, not drawn as normal", {
+  # matching by name gives NA for a coefficient without a name, which used to mean normal draws
+  V <- unname(S)
+  part <- c(a = 4, 2)
+  na_names <- function(x) stats::setNames(x, c("a", NA))
+  for (mu in list(c(a = .4, .5), na_names(c(.4, .5)))) {
+    pn <- ProductNormal(mu = mu, Sigma = V)
+    for (df in list(part, na_names(c(4, 2)), c(a = 4, b = 2))) {
+      expect_error(ci(pn, type = "mc", df = df), "a name for every")
+    }
+  }
+  expect_error(ci(ProductNormal(mu = est, Sigma = V), type = "mc", df = part), "a name for every")
+  expect_error(ci(c(a = .4, .5), V, quant = ~a, type = "MC", df = part), "a name for every")
+  # without names on df, the order decides, whatever the coefficients are called
+  one <- function(mu, df) {
+    set.seed(20)
+    ci(ProductNormal(mu = mu, Sigma = V), type = "mc", n.mc = 5000, df = df)$CI
+  }
+  expect_equal(one(c(a = .4, .5), c(4, 2)), one(c(.4, .5), c(4, 2)))
+})

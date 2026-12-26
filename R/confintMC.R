@@ -32,6 +32,13 @@
         call. = FALSE
       )
     }
+    # an empty name indexes to NA below, which .mc_draws() would take as "draw it as normal"
+    if (any(c(names(df), nms) %in% c("", NA))) {
+      stop("To match `df` by name, give a name for every value of `df` and for every coefficient; ",
+        "or give `df` without names, in the order of the coefficients.",
+        call. = FALSE
+      )
+    }
     if (anyDuplicated(names(df)) || !setequal(names(df), nms)) {
       stop("The names of `df` (", paste(names(df), collapse = ", "), ") must match the coefficients (",
         paste(nms, collapse = ", "), ").",
@@ -43,9 +50,13 @@
   unname(df)
 }
 
+# Was a non-NULL `df` passed? `df` comes after the dots, so only the full name matches, and
+# the other arguments stay unevaluated: one that is empty or fails was ignored before `df` existed.
+.has_df <- function(..., df = NULL) !is.null(df)
+
 # For functions that have no t draws: `df` would otherwise vanish into `...`.
 .refuse_df <- function(fn, ...) {
-  if (!is.null(list(...)[["df"]])) {
+  if (.has_df(...)) {
     stop("`", fn, "()` has no `df`; only the Monte Carlo intervals from ci() use t draws.", call. = FALSE)
   }
 }
