@@ -1,4 +1,7 @@
-# RMediation (development version)
+# RMediation 1.12.1 (2026-12-26)
+
+Two fixes for the `df` argument of 1.12.0. One kind of call that gave a wrong interval now stops with an error; all other
+results are the same as in 1.12.0.
 
 ## Bug fixes
 
