@@ -111,7 +111,7 @@ medci <- function(
   n.mc = 1e5,
   ...
 ) {
-  if (!is.null(list(...)[["df"]])) {
+  if (.has_df(...)) {
     stop("`medci()` has no `df`; use ci(c(a = , b = ), Sigma, quant = ~ a * b, type = \"MC\", df = ).", call. = FALSE)
   }
   # Input validation

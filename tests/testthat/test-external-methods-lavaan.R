@@ -99,6 +99,9 @@ test_that("ci(lavaan, quant =) honors `type` and `n.mc`", {
   }
   expect_equal(one(fit, quant = ~ a * b, type = "MC", n.mc = 500), one(mu, V, quant = ~ a * b, n.mc = 500))
   expect_length(one(fit, quant = ~ a * b, type = "all", n.mc = 500), 2L)
+  expect_equal(
+    one(fit, quant = ~ a * b, type = "all", n.mc = 500)$MC, one(mu, V, quant = ~ a * b, type = "all", n.mc = 500)$MC
+  )
   # no distribution-of-the-product interval for a formula: say so, use Monte Carlo
   expect_warning(d <- one(fit, quant = ~ a * b, type = "dop"), "Monte Carlo interval instead of type = \"dop\"")
   expect_no_warning(m <- one(fit, quant = ~ a * b))

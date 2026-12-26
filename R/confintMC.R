@@ -43,9 +43,13 @@
   unname(df)
 }
 
+# Was a non-NULL `df` passed? `df` comes after the dots, so only the full name matches, and
+# the other arguments stay unevaluated: one that is empty or fails was ignored before `df` existed.
+.has_df <- function(..., df = NULL) !is.null(df)
+
 # For functions that have no t draws: `df` would otherwise vanish into `...`.
 .refuse_df <- function(fn, ...) {
-  if (!is.null(list(...)[["df"]])) {
+  if (.has_df(...)) {
     stop("`", fn, "()` has no `df`; only the Monte Carlo intervals from ci() use t draws.", call. = FALSE)
   }
 }
