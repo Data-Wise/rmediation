@@ -43,3 +43,25 @@ test_that("MBCOResult display methods work", {
   res_sig <- MBCOResult(statistic = 15.5, df = 2, p_value = 0.0004, type = "asymp")
   expect_output(print(res_sig), "\\*\\*\\* \\(p < 0.001\\)")
 })
+
+test_that("summary(ProductNormal) prints tables with the coefficient names", {
+  V <- matrix(c(.01, .005, .005, .04), 2)
+  shown <- function(mu) trimws(gsub(" +", " ", capture.output(summary(ProductNormal(mu = mu, Sigma = V)))))
+  after <- function(out, title, n) out[match(title, out) + seq_len(n)]
+
+  out <- shown(c(a = .4, b = .5))
+  expect_equal(after(out, "Means:", 3), c("Variable Mean", "a 0.4", "b 0.5"))
+  expect_equal(after(out, "Standard Deviations:", 3), c("Variable SD", "a 0.1", "b 0.2"))
+  expect_equal(after(out, "Correlation Matrix:", 3), c("a b", "a 1.00 0.25", "b 0.25 1.00"))
+  expect_false(any(grepl("$", out, fixed = TRUE))) # not a raw list
+
+  # a coefficient without a name is shown by its position
+  expect_equal(after(shown(c(.4, .5)), "Means:", 3), c("Variable Mean", "V1 0.4", "V2 0.5"))
+  expect_equal(after(shown(c(a = .4, .5)), "Correlation Matrix:", 3), c("a V2", "a 1.00 0.25", "V2 0.25 1.00"))
+  expect_equal(after(shown(stats::setNames(c(.4, .5), c(NA, "b"))), "Means:", 3), c("Variable Mean", "V1 0.4", "b 0.5"))
+
+  pn <- ProductNormal(mu = c(a = .4, b = .5), Sigma = V)
+  expect_output(res <- withVisible(summary(pn)))
+  expect_false(res$visible)
+  expect_identical(res$value, pn)
+})
