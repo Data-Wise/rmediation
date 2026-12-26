@@ -5,9 +5,23 @@
 \alias{ci_serial_mediation_data}
 \title{Confidence Interval for MediationData Objects}
 \usage{
-ci_mediation_data(object, level = 0.95, type = "dop", n.mc = 1e+05, ...)
+ci_mediation_data(
+  object,
+  level = 0.95,
+  type = "dop",
+  n.mc = 1e+05,
+  df = NULL,
+  ...
+)
 
-ci_serial_mediation_data(object, level = 0.95, type = "MC", n.mc = 1e+05, ...)
+ci_serial_mediation_data(
+  object,
+  level = 0.95,
+  type = "MC",
+  n.mc = 1e+05,
+  df = NULL,
+  ...
+)
 }
 \arguments{
 \item{object}{A MediationData object from the medfit package}
@@ -18,6 +32,11 @@ ci_serial_mediation_data(object, level = 0.95, type = "MC", n.mc = 1e+05, ...)
 "MC" (Monte Carlo), or "asymp" (asymptotic normal)}
 
 \item{n.mc}{Number of Monte Carlo samples (for type = "MC")}
+
+\item{df}{Degrees of freedom of the paths, for type = "MC" only: one value per path, in the
+order a, b (or a, d1, d2, ..., b), or named by path. Each path is then drawn from a t
+distribution instead of a normal one; see the section on t draws in \code{\link[=ci]{ci()}}. The default,
+\code{NULL}, gives normal draws.}
 
 \item{...}{Additional arguments passed to underlying methods}
 }

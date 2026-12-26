@@ -71,11 +71,12 @@ S7::method(dist_quantile, ProductNormal) <- function(object, p, type = "dop", n.
 #'   \code{Estimate}, and \code{SE}. When \code{type = "all"}, a list of
 #'   three such lists.
 #' @export
-S7::method(ci, ProductNormal) <- function(object, level = 0.95, type = "dop", n.mc = 1e5, ...) {
+S7::method(ci, ProductNormal) <- function(object, level = 0.95, type = "dop", n.mc = 1e5, df = NULL, ...) {
   checkmate::assert_number(level, lower = 0, upper = 1)
   type <- tolower(type) # Handle case insensitivity
   type <- match.arg(type, c("dop", "mc", "asymp", "all", "prodclin"))
   checkmate::assert_count(n.mc, positive = TRUE)
+  df <- .check_mc_df(df, length(object@mu), names(object@mu), type)
 
   alpha <- 1 - level
 
@@ -85,7 +86,7 @@ S7::method(ci, ProductNormal) <- function(object, level = 0.95, type = "dop", n.
   # Dispatch to S7 core computation
   result <- switch(type,
     "dop" = .compute_ci_dop(object, alpha),
-    "mc" = .compute_ci_mc(object, alpha, n.mc),
+    "mc" = .compute_ci_mc(object, alpha, n.mc, df),
     "asymp" = .compute_ci_asymp(object, alpha),
     "all" = list(
       dop = .compute_ci_dop(object, alpha),
