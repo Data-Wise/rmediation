@@ -28,7 +28,8 @@ qprodnormal(
 
 \item{se.y}{standard error (deviation) of \eqn{y}}
 
-\item{rho}{correlation between \eqn{x} and \eqn{y}, where -1 <\code{rho} < 1.
+\item{rho}{correlation between \eqn{x} and \eqn{y}, where
+-1 <= \code{rho} <= 1.
 The default value is 0.}
 
 \item{lower.tail}{logical; if \code{TRUE} (default), the probability is
@@ -50,19 +51,14 @@ Generates quantiles for the distribution of product of two normal random
 variables
 }
 \details{
-This function returns a quantile and the associated error
-(accuracy) corresponding the requested percentile (probability) \code{p} of
-the distribution of product of mediated effect (product of two normal
+This function returns a quantile corresponding to the requested
+percentile (probability) \code{p} of the distribution of product of mediated effect (product of two normal
 random variables). To obtain a quantile using a specific method, the
 argument \code{type} should be specified. The default method is
 \code{type="dop"}, which uses the method described by Meeker and Escobar
 (1994) to evaluate the CDF of the distribution of product of two normal
 variables. \code{type="MC"} uses the Monte Carlo approach (Tofighi &
-MacKinnon, 2011). \code{type="all"} prints quantiles using all three
-options. For the method \code{type="dop"}, the error is the modulus of
-absolute error for the numerical integration (for more information see
-Meeker and Escobar, 1994). For \code{type="MC"}, the error refers to the
-Monte Carlo error.
+MacKinnon, 2011). \code{type="all"} returns the results of both methods.
 }
 \examples{
 ## lower tail

@@ -27,7 +27,8 @@ medci(
 
 \item{se.y}{standard error (deviation) of \eqn{y}}
 
-\item{rho}{correlation between \eqn{x} and \eqn{y}, where -1 <\code{rho} < 1.
+\item{rho}{correlation between \eqn{x} and \eqn{y}, where
+-1 <= \code{rho} <= 1.
 The default value is 0.}
 
 \item{alpha}{significance level for the confidence interval. The default
@@ -50,22 +51,23 @@ one must also specify \code{plot="TRUE"}. The default value is
 
 \item{n.mc}{Monte Carlo sample size when \code{type="MC"} (default: 1e5).
 Larger values provide more precision but take longer to compute. For most
-applications, 1e5 provides adequate precision (MC error < 0.05\% of SE).}
+applications, 1e5 is enough: it reduces the sampling error of the simulated mean
+to about 0.32\% of SE.}
 
 \item{\dots}{additional arguments to be passed on to the function.}
 }
 \value{
-A vector of lower confidence limit and upper confidence limit. When
-\code{type} is \code{"prodclin"} (default), \code{"DOP"}, \code{"MC"} or
+When \code{type} is \code{"dop"} (default), \code{"MC"} or
 \code{"asymp"}, \code{medci} returns a \link{list} that contains:
-\item{CI}{a vector of lower and upper confidence limits (at significance
-level \eqn{\alpha}),} \item{Estimate}{a point estimate of the quantity of
+\item{95\% CI}{a vector of lower and upper confidence limits; the name gives the
+confidence level, \code{100 * (1 - alpha)},} \item{Estimate}{a point estimate of the quantity of
 interest,} \item{SE}{standard error of the quantity of interest,}
-\item{MC Error}{When \code{type="MC"}, standard error of the simulated mean,
+\item{MC.Error}{When \code{type="MC"}, standard error of the simulated mean,
 \code{SE / sqrt(n.mc)}.}
 Note that when \code{type="all"}, \code{medci} returns a \link{list} of
-\emph{four} objects, each of which a \link{list} that contains the results
-produced by each method as described above.
+three objects (\code{"Distribution of Product"}, \code{"Monte Carlo"} and
+\code{"Asymptotic Normal"}), each of which is a \link{list} that contains the
+results produced by that method as described above.
 }
 \description{
 Produces confidence intervals for the mediated effect and the product of two
@@ -117,7 +119,7 @@ Simulation and Computation}, \bold{23}, 271--280.
 
 Tofighi, D. and MacKinnon, D. P. (2011). RMediation: An R package for mediation analysis
 confidence intervals. \emph{Behavior Research Methods}, \bold{43},
-692--700. \doi{doi:10.3758/s13428-011-0076-x}
+692--700. \doi{10.3758/s13428-011-0076-x}
 }
 \seealso{
 \code{\link{qprodnormal}} \code{\link{pprodnormal}} \code{\link{ci}}

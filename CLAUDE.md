@@ -133,15 +133,16 @@ Code coverage and expensive GitHub checks (the R-CMD-check matrix, `semfit-mbco`
 for merge to `main`, for releases and on `workflow_dispatch`. PRs to `dev` and pushes to `dev` start none of them; they
 are gated locally with `scripts/check-local.sh` (workflow triggers, docs currency, lint, the issue #84 gate, tests, then
 `R CMD check`) and rforge (`/rforge:r:cycle`). `main` requires the status check `ubuntu-latest (release)`: keep that
-trigger and job name. The R-devel leg of R-CMD-check runs with `_R_CHECK_DEPENDS_ONLY_=true` (hard dependencies only), so an
-unguarded use of a Suggests package in an example or test fails there; `scripts/check-local.sh --depends-only` is the local
-equivalent. The issue #84 gate (`scripts/verify-constraint-not-enforced.R`, about 2 s) is its own workflow and job,
+trigger and job name. `R-CMD-check` has one leg, `ubuntu-latest (release)`, the only automatic GitHub check; macOS, Windows and R-devel live in
+`cross-platform-check.yaml` (dispatch only). Its R-devel leg runs with `_R_CHECK_DEPENDS_ONLY_=true` (hard dependencies
+only), so an unguarded use of a Suggests package in an example or test fails there; `scripts/check-local.sh --depends-only`
+is the local equivalent. The issue #84 gate (`scripts/verify-constraint-not-enforced.R`, about 2 s) is its own workflow and job,
 `issue-84-gate.yaml`, not a step of `R-CMD-check`: a step there would fail `main`'s required check, so a red gate would block
 the release. It runs for `main`, releases and dispatch, with no path filter and no `continue-on-error`; `check-local.sh`
 runs it first. Plan and decisions:
 `planning/PLAN-mechanical-checks-2026-10-30.md`. One cheap check does run on PRs to `dev`: `risk-tier` (a stdlib Python
 script, no R install). A PR that changes a file listed in `.github/risk-files.txt` must carry the evidence checklist from
-`.github/PULL_REQUEST_TEMPLATE.md` in its body; a release PR from `dev` skips the checklist but must carry a `Ships: #N, #M` body line naming the PRs it ships. It is advisory, not a required check. **Before a release, run `scripts/pre-release-matrix.sh`** on `dev` (after the last feature PR, before the version bump): it dispatches `R-CMD-check` and `lint`, waits, and prints each job's result, so the Linux and Windows runs happen before the release PR rather than on it. `check-local.sh` is single-platform (macOS here); the 1.11.0 rounding bug (#174) passed it and failed on Linux and Windows only on the release PR (#178).
+`.github/PULL_REQUEST_TEMPLATE.md` in its body; a release PR from `dev` skips the checklist but must carry a `Ships: #N, #M` body line naming the PRs it ships. It is advisory, not a required check. **Before a release, run `scripts/pre-release-matrix.sh`** on `dev` (after the last feature PR, before the version bump): it dispatches `R-CMD-check`, `cross-platform-check` and `lint`, waits, and prints each job's result (a workflow GitHub has not registered from `main` yet is reported `NOT RUN` and the run ends `PARTIAL`, exit 1, unless `--allow-partial`; `scripts/test-pre-release-matrix.sh` covers this), so the Linux and Windows runs happen before the release PR rather than on it. `check-local.sh` is single-platform (macOS here); the 1.11.0 rounding bug (#174) passed it and failed on Linux and Windows only on the release PR (#178).
 
 ---
 
@@ -189,13 +190,13 @@ to Imports.
 refits, requires medfit >= 0.8.0 (version-gated; older medfit gets a clear
 error), and does not need OpenMx. The OpenMx paths are unchanged.
 
-**Nothing is submitted to CRAN, by user decision.** CRAN serves 1.6.1. The
-latest GitHub release is 1.11.3, cut from `dev` with the SEMFit route included; the earlier 1.7.1 candidate on
+**RMediation 1.11.3 was submitted to CRAN by the maintainer on 2026-11-30 and published on 2026-12-01 (the hold was lifted on the submission day)** (win-builder devel, release and oldrelease passed clean on the 1.11.3 tarball); uploads are the maintainer's step, so never start one without an explicit instruction. CRAN serves 1.11.3. The
+latest GitHub release is 1.12.0 (the `df` argument; GitHub only, CRAN releases on hold since 2026-12-26), cut from `dev` with the SEMFit route included; the earlier 1.7.1 candidate on
 `release/1.7.1` (draft PR #46, route removed) is superseded and closed. A CRAN candidate keeps the route (decision 2026-11-30: Suggests `medfit (>= 0.8.0)`, candidate version 1.11.3,
 win-builder clean first). Never start `devtools::submit_cran()` without an explicit
 instruction. The route is no longer labeled experimental (maintainer decision 2026-10-31: medfit dropped the label
 in 0.11.0). The medfit condition (a release with `fixed_x` and observed mean structure on CRAN) is met: medfit 0.21.3 is on CRAN
-(2026-11-28) and Suggests is now `medfit (>= 0.8.0)`. The hold itself stays until the maintainer lifts it. Criteria:
+(2026-11-28) and Suggests is now `medfit (>= 0.8.0)`. The maintainer lifted the hold on 2026-11-30. Criteria:
 `.STATUS`, 2026-10-31 entries. Decisions and
 reasons: `planning/GRILL-semfit-dependency-policy-2026-10-12.md` (gitignored but
 force-tracked), `.STATUS`.

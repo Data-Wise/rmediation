@@ -2,6 +2,7 @@ url: https://data-wise.github.io/rmediation/
 
 template:
   bootstrap: 5
+  light-switch: true
   # No Bootswatch theme: litera set paragraphs in Georgia over base_font (two body fonts); same decision as medfit.
   includes:
     in_header: <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
@@ -14,7 +15,7 @@ template:
     base_font: { google: "Inter" }
     heading_font: { google: "Montserrat" }
     code_font: { google: "Fira Code" }
-    font-size-base: 0.925rem
+    font-size-base: 1rem
 
 home:
   title: "RMediation: Confidence Intervals for Mediation Analysis"
@@ -23,26 +24,50 @@ home:
     indirect effects using distribution of product, Monte Carlo, and
     bootstrap methods.
   sidebar:
-    structure: [links, license, citation, authors, dev]
+    structure: [package, links, license, citation, authors]
+    components:
+      package:
+        title: Package
+        # Badges live here, not in the README block: pkgdown 2.2 hides README badges on a release-mode site.
+        text: |
+          <div class="package-links">
+          <a href="news/index.html">Release notes</a>
+          <a href="#installation">Installation</a>
+          <a href="reference/index.html">Function reference</a>
+          </div>
+          <p class="package-badges"><strong>Install and cite</strong><br>
+          <a href="https://CRAN.R-project.org/package=RMediation"><img alt="CRAN version" height="20" src="https://img.shields.io/cran/v/RMediation?label=CRAN&amp;color=0b5d5e&amp;labelColor=49465f"></a>
+          <a href="https://data-wise.r-universe.dev/RMediation"><img alt="r-universe version" height="20" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdata-wise.r-universe.dev%2Fapi%2Fpackages%2FRMediation&amp;query=%24.Version&amp;label=r-universe&amp;color=0b5d5e&amp;labelColor=49465f"></a>
+          <a href="https://github.com/Data-Wise/rmediation/releases/latest"><img alt="GitHub release" height="20" src="https://img.shields.io/github/v/release/Data-Wise/rmediation?label=GitHub&amp;color=0b5d5e&amp;labelColor=49465f"></a>
+          <a href="https://doi.org/10.3758/s13428-011-0076-x"><img alt="Paper" height="20" src="https://img.shields.io/badge/paper-BRM%202011-0b5d5e?labelColor=49465f"></a>
+          <a href="https://github.com/Data-Wise/rmediation/blob/main/LICENSE"><img alt="License" height="20" src="https://img.shields.io/badge/license-GPL--3-0b5d5e?labelColor=49465f"></a>
+          <a href="https://www.r-pkg.org/pkg/RMediation"><img alt="CRAN downloads" height="20" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcranlogs.r-pkg.org%2Fdownloads%2Ftotal%2Flast-month%2FRMediation&amp;query=%24%5B0%5D.downloads&amp;label=downloads%2Fmonth&amp;color=0b5d5e&amp;labelColor=49465f"></a>
+          </p>
+          <p class="package-badges"><strong>Health</strong><br>
+          <a href="https://lifecycle.r-lib.org/articles/stages.html"><img alt="Lifecycle" height="20" src="https://img.shields.io/badge/lifecycle-stable-brightgreen"></a>
+          <a href="https://www.repostatus.org/#active"><img alt="Repo status" height="20" src="https://www.repostatus.org/badges/latest/active.svg"></a>
+          <a href="https://cran.r-project.org/web/checks/check_results_RMediation.html"><img alt="CRAN checks" height="20" src="https://badges.cranchecks.info/worst/RMediation.svg"></a>
+          <a href="https://github.com/Data-Wise/rmediation/actions/workflows/R-CMD-check.yaml"><img alt="R-CMD-check" height="20" src="https://img.shields.io/github/actions/workflow/status/Data-Wise/rmediation/R-CMD-check.yaml?branch=main&amp;label=R-CMD-check"></a>
+          <a href="https://app.codecov.io/gh/Data-Wise/rmediation"><img alt="Codecov" height="20" src="https://codecov.io/gh/Data-Wise/rmediation/branch/main/graph/badge.svg"></a>
+          <a href="https://github.com/Data-Wise/rmediation/actions/workflows/pkgdown.yaml"><img alt="website" height="20" src="https://img.shields.io/github/actions/workflow/status/Data-Wise/rmediation/pkgdown.yaml?branch=main&amp;label=website"></a>
+          <a href="https://github.com/Data-Wise/rmediation/compare/main...dev"><img alt="Commits since release" height="20" src="https://img.shields.io/github/commits-since/Data-Wise/rmediation/latest/dev?label=dev%20since%20release"></a>
+          </p>
   links:
   - text: "Try It Online (Shiny apps)"
     href: https://data-wise.github.io/mediation-apps/
-  - text: "Source Code"
-    href: https://github.com/data-wise/rmediation
-  - text: "Report Issues"
-    href: https://github.com/data-wise/rmediation/issues
+  # pkgdown adds "Browse source code" and "Report a bug" from DESCRIPTION.
   - text: "Request Feature"
     href: https://github.com/data-wise/rmediation/issues/new
 
 logo:
   image: man/figures/logo.png
   align: right
-  width: 350px
+  width: 155px
 
 navbar:
   structure:
     left:  [home, start, methods, cookbook, guides, reference, project]
-    right: [search, github]
+    right: [search, github, lightswitch]
   components:
     home:
       icon: fas fa-home fa-lg
@@ -59,6 +84,8 @@ navbar:
         href: index.html#installation
       - text: "Which method should I use?"
         href: articles/methods-comparison.html
+      - text: "What changed since 1.6.1"
+        href: articles/changes-since-cran.html
       - text: "Try it online (Shiny apps)"
         href: https://data-wise.github.io/mediation-apps/
     methods:
@@ -71,13 +98,13 @@ navbar:
         href: articles/indirect-effects-lavaan.html
       - text: "Serial mediation with medfit"
         href: articles/serial-mediation-with-medfit.html
-      - text: "-------------"
+      - text: "─────────────"
       - text: "Hypothesis tests"
       - text: "Testing an indirect effect with MBCO"
         href: articles/mbco.html
       - text: "MBCO on medfit SEM models"
         href: articles/mbco-semfit.html
-      - text: "-------------"
+      - text: "─────────────"
       - text: "Sensitivity"
       - text: "Omitted-confounder sensitivity"
         href: articles/omitted-confounder-sensitivity.html
@@ -86,7 +113,7 @@ navbar:
       menu:
       - text: "All recipes"
         href: articles/cookbook.html
-      - text: "-------------"
+      - text: "─────────────"
       - text: "Recipes by task"
       - text: "CIs from estimates and distributions (1-6)"
         href: articles/cookbook.html#a-ci-for-ab-from-published-estimates
@@ -101,16 +128,11 @@ navbar:
     guides:
       text: Guides
       menu:
-      - text: "Quick Reference"
-        href: articles/refcard.html
-      - text: "-------------"
       - text: "Use and report"
       - text: "Reporting RMediation in a paper"
         href: articles/reporting.html
-      - text: "What changed since CRAN 1.6.1"
-        href: articles/changes-since-cran.html
-      - text: "-------------"
-      - text: "How it works"
+      - text: "─────────────"
+      - text: "Background"
       - text: "Technical notes"
         href: articles/technical-notes.html
     reference:
@@ -123,23 +145,15 @@ navbar:
     project:
       text: Project
       menu:
-      - text: "Release history"
-      - text: "Changelog (News)"
+      - text: "Changelog"
         href: news/index.html
-      - text: "Status and roadmap"
+      - text: "Roadmap"
         href: articles/roadmap.html
-      - text: "-------------"
-      - text: "Ecosystem"
-      - text: "Mediationverse ecosystem"
+      - text: "─────────────"
+      - text: "mediationverse"
         href: https://data-wise.github.io/mediationverse/articles/ecosystem.html
-      - text: "Package status dashboard"
-        href: https://github.com/data-wise/mediationverse/blob/main/STATUS.md
-      - text: "Mediationverse roadmap"
-        href: https://data-wise.github.io/mediationverse/articles/roadmap.html
-      - text: "Contributing guide"
+      - text: "Contributing"
         href: https://data-wise.github.io/mediationverse/articles/contributing.html
-      - text: "Ecosystem coordination"
-        href: https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md
     github:
       icon: fab fa-github fa-lg
       href: https://github.com/data-wise/rmediation
@@ -197,12 +211,11 @@ reference:
   - tidy.logLik
 
 articles:
-  - title: "Start here"
+  - title: "Start"
     contents:
       - '`articles/start-here`'
       - getting-started
-      - '`articles/refcard`'
-      - '`articles/cookbook`'
+      - '`articles/changes-since-cran`'
   - title: "Methods"
     desc: "Confidence intervals, hypothesis tests and sensitivity analysis"
     contents:
@@ -212,12 +225,17 @@ articles:
       - '`articles/mbco`'
       - '`articles/mbco-semfit`'
       - omitted-confounder-sensitivity
+  - title: "Cookbook"
+    contents:
+      - '`articles/cookbook`'
   - title: "Guides"
-    desc: "Reporting, upgrading and how the methods work"
+    desc: "Reporting and how the methods work"
     contents:
       - '`articles/reporting`'
-      - '`articles/changes-since-cran`'
       - '`articles/technical-notes`'
+  - title: "Reference"
+    contents:
+      - '`articles/refcard`'
   - title: "Project"
     contents:
       - '`articles/roadmap`'
@@ -234,10 +252,9 @@ authors:
 
 footer:
   structure:
-    left: [developed_by, built_with]
-    right: [package_version]
+    left: [developed_by]
+    right: [built_with]
   components:
-    package_version: "Version {version}"
     developed_by: |
       Developed by [Davood Tofighi](https://orcid.org/0000-0001-8523-7776)
     built_with: |

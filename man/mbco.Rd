@@ -44,8 +44,7 @@ invalid. Other medfit warnings propagate.
 For a product-zero null, \code{medfit::fit_sem()} with \code{a*b == 0} fits one branch
 per factor from clean starts and selects the smallest discrepancy. Pass that
 fitted null and the full fit to \code{mbco()}. medfit is optional: this route needs
-0.8.0 or later (GitHub/r-universe); existing \code{ci()} integration needs only
-0.2.0. No change to the CRAN dependency minimum is implied.
+0.8.0 or later, which is on CRAN.
 
 OpenMx comparisons require a finite nonnegative observed statistic and a
 positive degrees-of-freedom difference: supply the restricted model as h0

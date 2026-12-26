@@ -16,6 +16,7 @@
   H0 = FALSE,
   mu0 = NULL,
   Sigma0 = NULL,
+  df = NULL,
   ...
 )
 }
@@ -69,6 +70,11 @@ normal random variables that satisfy the null hypothesis
 the columns of the lower triangle variance--covariance matrix one
 underneath the other. If it is not provided, then \code{Sigma} is used
 instead.}
+
+\item{df}{degrees of freedom for \code{type="MC"}: one positive number (or \code{Inf}) for each
+element of \code{mu}, matched by name when both have names. Each coefficient is then drawn
+from a t distribution instead of a normal one. See \code{\link{ci}}. The default,
+\code{NULL}, gives normal draws.}
 
 \item{...}{additional arguments.}
 }
@@ -126,7 +132,7 @@ ci(c(b1 = .3, b2 = .4, b3 = .3), c(.01, 0, 0, .01, 0, .02),
 \references{
 Tofighi, D. and MacKinnon, D. P. (2011). RMediation: An R
 package for mediation analysis confidence intervals. \emph{Behavior
-Research Methods}, \bold{43}, 692--700. \doi{doi:10.3758/s13428-011-0076-x}
+Research Methods}, \bold{43}, 692--700. \doi{10.3758/s13428-011-0076-x}
 }
 \seealso{
 \code{\link{medci}} \code{\link{RMediation-package}}

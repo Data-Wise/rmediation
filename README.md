@@ -1,13 +1,21 @@
 # RMediation <img src="man/figures/logo.png" align="right" height="139" alt="RMediation website" />
 
 <!-- badges: start -->
-[![CRAN status](https://www.r-pkg.org/badges/version/RMediation)](https://CRAN.R-project.org/package=RMediation)
-[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
-[![R-CMD-check](https://github.com/data-wise/rmediation/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/data-wise/rmediation/actions/workflows/R-CMD-check.yaml)
-[![Website](https://github.com/data-wise/rmediation/actions/workflows/pkgdown.yaml/badge.svg)](https://data-wise.github.io/rmediation/)
-[![R-hub](https://github.com/data-wise/rmediation/actions/workflows/rhub.yaml/badge.svg)](https://github.com/data-wise/rmediation/actions/workflows/rhub.yaml)
-[![Codecov](https://codecov.io/gh/data-wise/rmediation/graph/badge.svg)](https://app.codecov.io/gh/data-wise/rmediation)
-[![r-universe](https://data-wise.r-universe.dev/badges/RMediation)](https://data-wise.r-universe.dev/RMediation)
+**Install and cite:**
+[![CRAN version](https://img.shields.io/cran/v/RMediation?label=CRAN&color=0b5d5e&labelColor=49465f)](https://CRAN.R-project.org/package=RMediation)
+[![r-universe version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdata-wise.r-universe.dev%2Fapi%2Fpackages%2FRMediation&query=%24.Version&label=r-universe&color=0b5d5e&labelColor=49465f)](https://data-wise.r-universe.dev/RMediation)
+[![GitHub release](https://img.shields.io/github/v/release/Data-Wise/rmediation?label=GitHub&color=0b5d5e&labelColor=49465f)](https://github.com/Data-Wise/rmediation/releases/latest)
+[![Paper](https://img.shields.io/badge/paper-BRM%202011-0b5d5e?labelColor=49465f)](https://doi.org/10.3758/s13428-011-0076-x)
+[![License](https://img.shields.io/badge/license-GPL--3-0b5d5e?labelColor=49465f)](https://github.com/Data-Wise/rmediation/blob/main/LICENSE)
+[![CRAN downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcranlogs.r-pkg.org%2Fdownloads%2Ftotal%2Flast-month%2FRMediation&query=%24%5B0%5D.downloads&label=downloads%2Fmonth&color=0b5d5e&labelColor=49465f)](https://www.r-pkg.org/pkg/RMediation)<br>
+**Health:**
+[![Lifecycle](https://img.shields.io/badge/lifecycle-stable-brightgreen)](https://lifecycle.r-lib.org/articles/stages.html)
+[![Repo status](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![CRAN checks](https://badges.cranchecks.info/worst/RMediation.svg)](https://cran.r-project.org/web/checks/check_results_RMediation.html)
+[![R-CMD-check](https://img.shields.io/github/actions/workflow/status/Data-Wise/rmediation/R-CMD-check.yaml?branch=main&label=R-CMD-check)](https://github.com/Data-Wise/rmediation/actions/workflows/R-CMD-check.yaml)
+[![Codecov](https://codecov.io/gh/Data-Wise/rmediation/branch/main/graph/badge.svg)](https://app.codecov.io/gh/Data-Wise/rmediation)
+[![website](https://img.shields.io/github/actions/workflow/status/Data-Wise/rmediation/pkgdown.yaml?branch=main&label=website)](https://github.com/Data-Wise/rmediation/actions/workflows/pkgdown.yaml)
+[![Commits since release](https://img.shields.io/github/commits-since/Data-Wise/rmediation/latest/dev?label=dev%20since%20release)](https://github.com/Data-Wise/rmediation/compare/main...dev)
 <!-- badges: end -->
 
 <div class="home-hero">
@@ -64,31 +72,30 @@ Traditional methods (e.g., Sobel test) assume the indirect effect *ab* follows a
 
 ## Installation
 
-### From CRAN (Stable)
+### From CRAN
 
 ```r
 install.packages("RMediation")
 ```
 
-### From GitHub (release 1.11.3)
+### From GitHub (release 1.12.0)
 
-CRAN serves RMediation 1.6.1. For the 1.11.3 GitHub release, use the tagged install commands below.
+GitHub carries 1.12.0, which adds t draws to the Monte Carlo intervals; CRAN serves 1.11.3. Use the tagged commands below to pin a release.
 
 ```r
 # Using pak (recommended)
-pak::pak("Data-Wise/rmediation@v1.11.3")
+pak::pak("Data-Wise/rmediation@v1.12.0")
 
 # Or using remotes
-remotes::install_github("Data-Wise/rmediation", ref = "v1.11.3")
+remotes::install_github("Data-Wise/rmediation", ref = "v1.12.0")
 ```
 
 For the development branch, use `@dev` or `ref = "dev"` instead.
 
-### From r-universe (development binaries)
+### From r-universe
 
-The development version is also published at the
-[Data-Wise r-universe](https://data-wise.r-universe.dev/RMediation) as a
-prebuilt binary (no compiler needed):
+The [Data-Wise r-universe](https://data-wise.r-universe.dev/RMediation) builds the
+package from the `main` branch, which holds the latest release:
 
 ```r
 install.packages(
@@ -257,7 +264,7 @@ the warning cannot tell this cause from a violation within the feasibility
 tolerance.
 
 Two medfit `SEMFit` objects support asymptotic comparisons with **medfit >=
-0.8.0** (GitHub/r-universe), without OpenMx:
+0.8.0** (on CRAN), without OpenMx:
 
 ```r
 d <- as.data.frame(RMediation::memory_exp)
@@ -321,7 +328,7 @@ The default screen keeps only admissible (positive-definite) grid points; use
 
 - [Quick Reference](https://data-wise.github.io/rmediation/articles/refcard.html): which function answers which question, and the classed conditions it can signal.
 - [Cookbook](https://data-wise.github.io/rmediation/articles/cookbook.html): short recipes that run as written.
-- [Status and Roadmap](https://data-wise.github.io/rmediation/articles/roadmap.html): what is settled, the CRAN hold and its criteria, and what could come next.
+- [Status and Roadmap](https://data-wise.github.io/rmediation/articles/roadmap.html): what is settled and what could come next.
 - [Technical Notes](https://data-wise.github.io/rmediation/articles/technical-notes.html): why the integrator, the exact CDF, point masses, the densities and the MBCO checks behave as they do.
 
 ## Part of the Mediationverse
@@ -334,7 +341,7 @@ The default screen keeps only admissible (positive-definite) grid points; use
 | [**medfit**](https://data-wise.github.io/medfit/) | Model fitting and coefficient extraction |
 | [**probmed**](https://data-wise.github.io/probmed/) | Probabilistic effect size (P_med) |
 | **RMediation** | Confidence intervals (DOP, Monte Carlo, MBCO) |
-| [**medrobust**](https://github.com/data-wise/medrobust) | Sensitivity analysis | [github](https://github.com/data-wise/medrobust) |
+| [**medrobust**](https://github.com/data-wise/medrobust) | Sensitivity analysis |
 | [**medsim**](https://github.com/Data-Wise/medsim) | Simulation infrastructure |
 
 Install the entire ecosystem:

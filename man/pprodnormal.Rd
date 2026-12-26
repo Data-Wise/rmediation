@@ -29,7 +29,8 @@ simulated sample)}
 
 \item{se.y}{standard error (deviation) of \eqn{y}}
 
-\item{rho}{correlation between \eqn{x} and \eqn{y}, where -1 <\code{rho} < 1.
+\item{rho}{correlation between \eqn{x} and \eqn{y}, where
+-1 <= \code{rho} <= 1.
 The default value is 0.}
 
 \item{lower.tail}{logical; if \code{TRUE} (default), the probability is
@@ -51,18 +52,14 @@ Generates percentiles (100 based quantiles) for the distribution of product
 of two normal random variables and the mediated effect
 }
 \details{
-This function returns the percentile (probability) and the
-associated error for the distribution of product of mediated effect (two
-normal random variables). To obtain a percentile using a specific method,
-the argument \code{type} should be specified. The default method is
+This function returns the percentile (probability) for the
+distribution of product of mediated effect (two normal random variables).
+To obtain a percentile using a specific method, the argument \code{type} should be specified. The default method is
 \code{type="dop"}, which is based on the method described by Meeker and
 Escobar (1994) to evaluate the CDF of the distribution of product of two
 normal random variables. \code{type="MC"} uses the Monte Carlo approach
-(Tofighi & MacKinnon, 2011). \code{type="all"} prints percentiles using all
-three options. For the method \code{type="dop"}, the error is the modulus
-of absolute error for the numerical integration (for more information see
-Meeker and Escobar, 1994). For \code{type="MC"}, the error refers to the
-Monte Carlo error.
+(Tofighi & MacKinnon, 2011). \code{type="all"} returns the results of
+both methods.
 }
 \examples{
 pprodnormal(q = 0, mu.x = .5, mu.y = .3, se.x = 1, se.y = 1, rho = 0, type = "all")

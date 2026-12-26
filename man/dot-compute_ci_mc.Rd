@@ -4,7 +4,7 @@
 \alias{.compute_ci_mc}
 \title{Internal: Compute CI using Monte Carlo method}
 \usage{
-.compute_ci_mc(object, alpha = 0.05, n.mc = 1e+05)
+.compute_ci_mc(object, alpha = 0.05, n.mc = 1e+05, df = NULL)
 }
 \arguments{
 \item{object}{ProductNormal object}
@@ -12,6 +12,8 @@
 \item{alpha}{Significance level (default: 0.05)}
 
 \item{n.mc}{Monte Carlo sample size (default: 1e5)}
+
+\item{df}{Degrees of freedom, one per variable, or NULL for normal draws}
 }
 \value{
 List with CI, Estimate, SE, MC.Error

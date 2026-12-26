@@ -4,7 +4,7 @@
 # Run from the package root:  Rscript scripts/check-ci-policy.R
 # Needs the `yaml` package. A missing workflow file or a workflow with no `on:` block is a violation, not a skip.
 
-expensive <- c("R-CMD-check.yaml", "semfit-mbco.yaml", "test-coverage.yaml", "pkgdown.yaml", "lint.yaml")
+expensive <- c("R-CMD-check.yaml", "cross-platform-check.yaml", "semfit-mbco.yaml", "test-coverage.yaml", "pkgdown.yaml", "lint.yaml")
 required_context <- "ubuntu-latest (release)" # the required status check on `main`
 max_timeout <- 60L # minutes; slowest observed leg is about 8 minutes of wall time
 
@@ -71,15 +71,11 @@ if ("R-CMD-check.yaml" %in% expensive && file.exists(".github/workflows/R-CMD-ch
   has_leg <- any(vapply(cfg, function(x) identical(x$os, "ubuntu-latest") && identical(as.character(x$r), "release"), NA))
   if (!has_leg) bad(sprintf("R-CMD-check.yaml: no matrix leg produces the required context '%s'", required_context))
 
-  # The R-devel leg installs hard dependencies only and runs with _R_CHECK_DEPENDS_ONLY_=true, so an unguarded
-  # use of a Suggests package in an example or test fails there. The job env must read the per-leg value.
-  dep <- function(x) if (is.null(x[["depends-only"]])) NA_character_ else as.character(x[["depends-only"]])
-  devel <- Filter(function(x) identical(as.character(x$r), "devel"), cfg)
-  if (!length(devel)) {
-    bad("R-CMD-check.yaml: no R-devel leg to run the depends-only check on")
-  } else if (!all(vapply(devel, function(x) identical(dep(x), "true"), NA))) {
-    bad("R-CMD-check.yaml: the R-devel leg must set depends-only: 'true'")
+  # The automatic GitHub check is only the required job: one leg, so no other platform starts on a PR or push.
+  if (length(cfg) != 1L) {
+    bad(sprintf("R-CMD-check.yaml: expected exactly one matrix leg (%s), found %d", required_context, length(cfg)))
   }
+  dep <- function(x) if (is.null(x[["depends-only"]])) NA_character_ else as.character(x[["depends-only"]])
   if (!all(vapply(cfg, function(x) dep(x) %in% c("true", "false"), NA))) {
     bad("R-CMD-check.yaml: every matrix leg must set depends-only to 'true' or 'false'")
   }
@@ -93,6 +89,31 @@ if ("R-CMD-check.yaml" %in% expensive && file.exists(".github/workflows/R-CMD-ch
   steps <- wf$jobs[[1]]$steps
   if (any(vapply(steps, function(x) grepl("verify-constraint-not-enforced.R", x$run %||% "", fixed = TRUE), NA))) {
     bad("R-CMD-check.yaml: the issue #84 gate must not be a step of the required job; use issue-84-gate.yaml")
+  }
+}
+
+# macOS, Windows and R-devel run on demand only (scripts/pre-release-matrix.sh dispatches them before a release).
+# The R-devel leg installs hard dependencies only and runs with _R_CHECK_DEPENDS_ONLY_=true, so an unguarded use of
+# a Suggests package in an example or test fails there. The job env must read the per-leg value.
+xf <- ".github/workflows/cross-platform-check.yaml"
+if (file.exists(xf)) {
+  xwf <- yaml::read_yaml(xf)
+  xon <- xwf[["on"]] %||% xwf[["TRUE"]]
+  if (!identical(names(xon), "workflow_dispatch")) {
+    bad("cross-platform-check.yaml: must be workflow_dispatch only (no push or pull_request trigger)")
+  }
+  xcfg <- xwf$jobs[[1]]$strategy$matrix$config
+  if (any(vapply(xcfg, function(x) identical(x$os, "ubuntu-latest") && identical(as.character(x$r), "release"), NA))) {
+    bad(sprintf("cross-platform-check.yaml: must not duplicate the required context '%s'", required_context))
+  }
+  xdev <- Filter(function(x) identical(as.character(x$r), "devel"), xcfg)
+  if (!length(xdev)) {
+    bad("cross-platform-check.yaml: no R-devel leg to run the depends-only check on")
+  } else if (!all(vapply(xdev, function(x) identical(as.character(x[["depends-only"]]), "true"), NA))) {
+    bad("cross-platform-check.yaml: the R-devel leg must set depends-only: 'true'")
+  }
+  if (!identical(xwf$jobs[[1]]$env[["_R_CHECK_DEPENDS_ONLY_"]], "${{ matrix.config.depends-only }}")) {
+    bad("cross-platform-check.yaml: job env _R_CHECK_DEPENDS_ONLY_ must be ${{ matrix.config.depends-only }}")
   }
 }
 
@@ -169,5 +190,5 @@ if (length(violations)) {
   cat("CI policy: FAILED\n")
   quit(status = 1L)
 }
-cat("  [PASS] no expensive workflow triggers on dev; main's required check still starts; the R-devel leg runs depends-only; the issue #84 gate is its own non-required workflow; risk-tier stays cheap\n")
+cat("  [PASS] no expensive workflow triggers on dev; main's required check still starts; the only automatic R-CMD-check leg is the required one; the on-demand cross-platform workflow runs R-devel depends-only; the issue #84 gate is its own non-required workflow; risk-tier stays cheap\n")
 cat("CI policy: PASSED\n")

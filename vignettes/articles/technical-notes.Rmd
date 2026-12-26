@@ -27,7 +27,7 @@ Two details look like bugs and are not. The truncation bound is derived from a t
 
 **The problem.** OpenMx silently drops an equality constraint whose Jacobian is exactly zero at the starting values (OpenMx/OpenMx#433). A product constraint `a*b == 0` started at `a = b = 0` is such a constraint: the null model is fitted without it, so the statistic is `0` with a status of 0.
 
-**What `mbco()` does.** After fitting, `mbco()` checks h0 for a violated constraint. It warns (`RMediation_constraint_violation`), refits h0 at a tighter feasibility tolerance, and uses the refit statistic. If the refit cannot repair the violation, the call stops (`RMediation_h0_refit_failed`) rather than return an understated number.
+**What `mbco()` does.** `mbco()` checks the fitted h0 for a violated constraint. If it finds one, it refits h0 at a tighter feasibility tolerance, uses the refit statistic, and warns (`RMediation_h0_refit`). If the refit cannot repair the violation, the call stops (`RMediation_h0_refit_failed`) rather than return an understated number.
 
 **Why the warning is named "not enforced".** When h0's fit equals h1's fit although a constraint was violated, `mbco()` signals `RMediation_constraint_not_enforced`. A fitted h0 keeps no starting values, so the function cannot tell a dropped constraint from a violation that OpenMx accepted within its feasibility tolerance (default 0.05). The name and the message say only what is observable: the constraint may not have been enforced.
 
@@ -86,7 +86,7 @@ c(pprodnormal = pprodnormal(0.1, 0.3, 0.5, 0, 0.1),
 
 ## 6. The densities
 
-**Rule.** `dprodnormal()` is the exact density of the product of two normals, and `dprodnormal3()` of three. For two normals with zero means the density is a Bessel `K0` expression; otherwise it is a one-dimensional integral (Rohatgi; Glen). The three-factor density is a one-dimensional integral of the two-factor density conditioned on the first factor. At exactly 0 the density is infinite for zero means, and `dprodnormal()` returns `Inf` there.
+**Rule.** `dprodnormal()` is the exact density of the product of two normals, and `dprodnormal3()` of three. For two normals with zero means the density is a Bessel `K0` expression; otherwise it is a one-dimensional integral (Rohatgi; Glen). The three-factor density is a one-dimensional integral of the two-factor density conditioned on the first factor. At exactly 0 the density is infinite whatever the means, and both functions return `Inf` there.
 
 **Reason.** A closed form exists only for the zero-mean case. The integral form is exact up to the integration tolerance. At ordinary scales it agrees with a finite difference of the CDF, as below. At very small standard errors a CDF difference is the noisier side (it divides the CDF's own absolute error by a tiny step), so the tests there use an independent oracle: direct quadrature of the conditioning integral, or, when one factor is nearly constant, the density of the remaining factors scaled by that factor's mean.
 
@@ -142,7 +142,7 @@ vapply(r, function(z) paste(names(z), collapse = ", "), character(1))
 |---|---|
 | bootstrap p-value and bounded drops | `tests/testthat/test-mbco-bounded-replicates.R` |
 | not-enforced warning | `tests/testthat/test-mbco-constraint-not-enforced.R` |
-| `scripts/verify-constraint-not-enforced.R` | known answer plus planted defect, per optimizer |
+| not-enforced warning, per optimizer: known answer plus planted defect | `scripts/verify-constraint-not-enforced.R` |
 | exact CDF, `\|rho\| = 1` | `tests/testthat/test-dop-meeker-article.R` |
 | zero standard error, point masses | `tests/testthat/test-zero-se-cdf.R`, `tests/testthat/test-prod3-pointmass.R` |
 | densities | `tests/testthat/test-dprodnormal.R`, `tests/testthat/test-dprodnormal3.R` |

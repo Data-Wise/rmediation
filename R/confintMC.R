@@ -1,14 +1,69 @@
+# Draws of the coefficients for the Monte Carlo intervals. Returns the normal draws and, when
+# `df` is given, the same draws with each column turned into a t distribution with its own
+# degrees of freedom (a Gaussian copula): the normal score keeps its probability, so the
+# correlation is that of the normal scores. Inf leaves a column normal.
+.mc_draws <- function(n.mc, mu, Sigma, df = NULL) {
+  normal <- matrix(MASS::mvrnorm(n.mc, mu, Sigma), nrow = n.mc)
+  draws <- normal
+  se <- sqrt(diag(as.matrix(Sigma)))
+  # A coefficient with zero variance is a constant.
+  for (j in which(is.finite(df) & se > 0)) {
+    z <- (normal[, j] - mu[[j]]) / se[[j]]
+    # Both tails go through the lower one, where pnorm() keeps its precision.
+    draws[, j] <- mu[[j]] - sign(z) * se[[j]] * stats::qt(stats::pnorm(-abs(z)), df[[j]])
+  }
+  list(normal = normal, draws = draws)
+}
+
+# Checks `df` and returns it in the order of `nms` (NULL stays NULL).
+.check_mc_df <- function(df, k, nms = NULL, type = "mc") {
+  if (is.null(df)) {
+    return(NULL)
+  }
+  if (!identical(tolower(type), "mc")) {
+    stop("`df` applies only to the Monte Carlo interval; use type = \"MC\".", call. = FALSE)
+  }
+  if (!is.numeric(df) || length(df) != k || anyNA(df) || any(df <= 0)) {
+    stop("`df` must have one positive number (or Inf) for each of the ", k, " coefficients.", call. = FALSE)
+  }
+  if (!is.null(names(df))) {
+    if (is.null(nms)) {
+      stop("`df` has names, but the coefficients have no names to match; give `df` without names, in their order.",
+        call. = FALSE
+      )
+    }
+    if (anyDuplicated(names(df)) || !setequal(names(df), nms)) {
+      stop("The names of `df` (", paste(names(df), collapse = ", "), ") must match the coefficients (",
+        paste(nms, collapse = ", "), ").",
+        call. = FALSE
+      )
+    }
+    df <- df[nms]
+  }
+  unname(df)
+}
+
+# For functions that have no t draws: `df` would otherwise vanish into `...`.
+.refuse_df <- function(fn, ...) {
+  if (!is.null(list(...)[["df"]])) {
+    stop("`", fn, "()` has no `df`; only the Monte Carlo intervals from ci() use t draws.", call. = FALSE)
+  }
+}
+
 confintMC <- function(mu, Sigma, quant = NULL, alpha = 0.05, type = "MC", plot = FALSE, plotCI = FALSE, n.mc = 1e5,
-                      H0 = FALSE, mu0, Sigma0, ...) {
+                      H0 = FALSE, mu0, Sigma0, df = NULL, ...) {
   q1 <- quant
   quant <- parse(text = sub("~", "", quant))
-  df <- data.frame(MASS::mvrnorm(n.mc, mu, Sigma))
-  colnames(df) <- names(mu)
-  quant.vec <- eval(quant, df) # MC Vector
+  sims <- .mc_draws(n.mc, mu, Sigma, df)
+  on_draws <- function(x) eval(quant, stats::setNames(data.frame(x), names(mu)))
+  quant.vec <- on_draws(sims$draws) # MC Vector
   CI <- quantile(quant.vec, c(alpha / 2, 1 - alpha / 2))
   names(CI) <- c(paste((alpha / 2 * 100), "%"), paste((1 - alpha / 2) * 100, "%"))
-  quantMean <- mean(quant.vec)
-  quantSE <- sd(quant.vec)
+  # Estimate and SE describe the estimator, so they come from the normal draws even when
+  # `df` is given: t draws have no variance for df <= 2.
+  normal.vec <- if (is.null(df)) quant.vec else on_draws(sims$normal)
+  quantMean <- mean(normal.vec)
+  quantSE <- sd(normal.vec)
   quantError <- quantSE / sqrt(n.mc)
   pMinH1 <- mean(quant.vec > 0)
   pMinH1 <- 2 * (min(pMinH1, 1 - pMinH1))

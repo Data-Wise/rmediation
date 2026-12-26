@@ -86,6 +86,9 @@ region:
 plot(res, r_za = 0.1, type = "region")
 ```
 
+In this example neither line appears: no grid point changes the sign of the effect, and
+every point is admissible.
+
 `as.data.frame(res)` returns the full grid for your own summaries.
 
 ## Reproducing the published example

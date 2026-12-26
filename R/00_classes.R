@@ -157,6 +157,36 @@ dist_quantile <- S7::new_generic("dist_quantile", "object")
 #' The type = "all" route preserves H0, mu0 and Sigma0 for its MC component;
 #' the asymptotic component remains the interval at the supplied estimates.
 #'
+#' @section Monte Carlo intervals with t draws:
+#' With \code{type = "MC"}, the argument \code{df} gives each coefficient its own degrees of
+#' freedom, and the coefficients are drawn from t distributions instead of normal ones:
+#' \code{ci(c(a = .5, b = .4), Sigma, quant = ~ a * b, df = c(a = 8, b = 12))}. Give one positive
+#' number per coefficient; \code{Inf} keeps that coefficient normal. Named values are matched by
+#' name, and need names on the estimates too; unnamed values follow the order of the estimates,
+#' or, for a lavaan fit, the order in which the coefficients first appear in \code{quant}.
+#' \code{df} works for numeric estimates, \code{\link{ProductNormal}} objects, medfit
+#' objects, and lavaan fits with a \code{quant} formula. The default, \code{NULL}, gives normal
+#' draws.
+#'
+#' It is meant for estimates whose standard errors have few degrees of freedom, such as
+#' estimates pooled over a few imputed datasets with Rubin's rules (Barnard & Rubin, 1999).
+#' For a single coefficient the interval is the usual t interval. For several, correlated
+#' normal scores with the correlation in \code{Sigma} are each converted to the t value with the
+#' same probability (a Gaussian copula). We know of no published study of this construction for
+#' indirect effects.
+#'
+#' When a factor is itself a sum, such as \code{b + theta3 * x} in a model with a
+#' treatment-by-mediator interaction, pass the sum as one coefficient, with its own variance and
+#' degrees of freedom. The separate terms have different degrees of freedom, and the result
+#' would depend on how the treatment is coded.
+#'
+#' \code{Estimate}, \code{SE} and the Monte Carlo error still describe normal draws, because a t
+#' distribution with 2 or fewer degrees of freedom has no variance. Only the interval, and
+#' \code{p} where it is returned, use the t draws.
+#'
+#' @references Barnard, J., & Rubin, D. B. (1999). Small-sample degrees of freedom with multiple
+#'   imputation. \emph{Biometrika}, \bold{86}(4), 948--955. \doi{10.1093/biomet/86.4.948}
+#'
 #' @examples
 #' pn <- ProductNormal(mu = c(0.5, 0.3), Sigma = diag(2) * 0.1)
 #' ci(pn)
@@ -360,8 +390,7 @@ S7::S4_register(MLOmittedConfounder)
 #' For a product-zero null, `medfit::fit_sem()` with `a*b == 0` fits one branch
 #' per factor from clean starts and selects the smallest discrepancy. Pass that
 #' fitted null and the full fit to `mbco()`. medfit is optional: this route needs
-#' 0.8.0 or later (GitHub/r-universe); existing `ci()` integration needs only
-#' 0.2.0. No change to the CRAN dependency minimum is implied.
+#' 0.8.0 or later, which is on CRAN.
 #'
 #' OpenMx comparisons require a finite nonnegative observed statistic and a
 #' positive degrees-of-freedom difference: supply the restricted model as h0

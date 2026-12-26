@@ -7,6 +7,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(RMediation)
 has_openmx <- requireNamespace("OpenMx", quietly = TRUE)
 has_medfit <- requireNamespace("medfit", quietly = TRUE)
+has_semfit <- has_medfit && utils::packageVersion("medfit") >= "0.9.0"
 ```
 
 Short, self-contained recipes. Each runs as written.
@@ -55,10 +56,19 @@ With `diagnostics = TRUE` the result carries the integration error and the node 
 set.seed(1)
 mu <- c(a = 0.5, b = 0.6)
 S <- diag(c(0.08, 0.04)^2)
-sapply(c(0.025, 0.975), function(p) qMC(p, mu = mu, Sigma = S, quant = ~ a * b))
+ci(mu, Sigma = S, quant = ~ a * b)[1:3]
 ```
 
-`quant` is a formula over the names of `mu`, so any function of the parameters works.
+`quant` is a formula over the names of `mu`, so any function of the parameters works. Recipe 12 gives single quantiles and probabilities instead.
+
+**Few degrees of freedom (new in 1.12.0; not in 1.11.3, the version on CRAN).** When the standard errors rest on few degrees of freedom, for example after pooling a few imputed datasets, give each coefficient its own `df`. The coefficients are then drawn from t distributions, which usually widens the interval:
+
+```{r mc-df}
+set.seed(1)
+ci(mu, Sigma = S, quant = ~ a * b, df = c(a = 8, b = 12))[[1]]
+```
+
+`Estimate` and `SE` still describe normal draws. We know of no published study of this construction for indirect effects; `?ci` describes it in the section "Monte Carlo intervals with t draws".
 
 ## 6. An object interface
 
@@ -137,9 +147,9 @@ The true indirect effect is `0.5 * 0.6 * 0.7 = 0.21`. See `vignette("serial-medi
 
 ## 10. Test a product null with two medfit SEM fits
 
-`mbco()` compares two fitted `SEMFit` objects asymptotically, with no OpenMx. It calls `anova()` and never refits. This route needs medfit 0.9.0 or later, so the chunk is shown, not run, on the site.
+`mbco()` compares two fitted `SEMFit` objects asymptotically, with no OpenMx. It calls `anova()` and never refits. The route needs medfit 0.8.0 or later; the call below passes `fixed_x`, which needs 0.9.0.
 
-```{r semfit, eval = FALSE}
+```{r semfit, eval = has_semfit}
 d <- as.data.frame(memory_exp)
 d$x <- as.numeric(d$x) - 1
 syntax <- paste("repetition ~ a1*x", "imagery ~ a2*x",
@@ -147,7 +157,7 @@ syntax <- paste("repetition ~ a1*x", "imagery ~ a2*x",
 full <- medfit::fit_sem(syntax, d, fixed_x = FALSE, meanstructure = NULL)
 null <- medfit::fit_sem(paste(syntax, "a1*b1 == 0", sep = "\n"), d,
                         fixed_x = FALSE, meanstructure = NULL)
-mbco(null, full) # statistic 0.0831, df 1 (the figure in the `?mbco` example)
+mbco(null, full)
 ```
 
 Bootstrap types and OpenMx fitting controls are not supported for `SEMFit` pairs.
@@ -215,7 +225,7 @@ The messages below are what the package returns today; each row says what to cha
 | `` `ci()` needs the estimates ... as its first argument, passed by position and not named `mu` `` | `ci()` is an S7 generic and dispatches on its first argument, so the estimates cannot be named `mu` | `ci(c(a = 1, b = 2), Sigma, quant = ~a*b)` |
 | `'Sigma' is not positive definite` | The covariance matrix you passed is not a valid covariance (for example a correlation above 1 in absolute value) | Check the matrix with `eigen(Sigma)$values`; all must be positive |
 | `The parameters names in formula 'quant' must match the parameters names provided in 'mu'` | The formula uses a name that `mu` does not have | Name every element of `mu` and use exactly those names in `quant` |
-| `'arg' should be one of "MC", "asymp", "all"` | `type = "dop"` was asked for a formula with more than two parameters, where only these types exist | Use `type = "MC"`, or `pprodnormal3()` for a product of exactly three normals |
+| `'arg' should be one of "MC", "asymp", "all"` | `type = "dop"` was asked for a formula, where only these types exist | Use `type = "MC"`. For the exact interval of a product, use `medci()` (two factors) or `ci()` on a `ProductNormal3` (three) |
 | `Assertion on 'alpha' failed: Element 1 is not <= 1` | `alpha` is the total tail probability, so it must lie strictly between 0 and 1 | `alpha = 0.05` gives a 95% interval |
 | `The density needs -1 < rho < 1` | At `abs(rho) = 1` the product is a function of one variable and has no bivariate density | Use `pprodnormal()`, which handles `abs(rho) = 1` as a closed form |
 | `'arg' should be one of "gauss", "hcubature"` | An unknown `method` for `pprodnormal3()` | Leave `method` at its default, `"gauss"` |

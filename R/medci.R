@@ -7,7 +7,8 @@
 #' @param mu.y mean of \eqn{y}
 #' @param se.x standard error (deviation) of \eqn{x}
 #' @param se.y  standard error (deviation) of \eqn{y}
-#' @param rho correlation between \eqn{x} and \eqn{y}, where -1 <\code{rho} < 1.
+#' @param rho correlation between \eqn{x} and \eqn{y}, where
+#'   -1 <= \code{rho} <= 1.
 #'   The default value is 0.
 #' @param alpha significance level for the confidence interval. The default
 #'   value is .05.
@@ -25,7 +26,8 @@
 #'   \code{FALSE}.
 #' @param n.mc Monte Carlo sample size when \code{type="MC"} (default: 1e5).
 #'   Larger values provide more precision but take longer to compute. For most
-#'   applications, 1e5 provides adequate precision (MC error < 0.05% of SE).
+#'   applications, 1e5 is enough: it reduces the sampling error of the simulated mean
+#'   to about 0.32% of SE.
 #' @param \dots additional arguments to be passed on to the function.
 #'
 #' @details  This function returns a confidence interval at significance level
@@ -47,17 +49,17 @@
 #'   \eqn{x} and \eqn{y}. The argument \code{type="all"} prints confidence intervals
 #'   using all available methods.
 #'
-#' @return A vector of lower confidence limit and upper confidence limit. When
-#'   \code{type} is \code{"prodclin"} (default), \code{"DOP"}, \code{"MC"} or
+#' @return When \code{type} is \code{"dop"} (default), \code{"MC"} or
 #'   \code{"asymp"}, \code{medci} returns a \link{list} that contains:
-#'   \item{CI}{a vector of lower and upper confidence limits (at significance
-#'   level \eqn{\alpha}),} \item{Estimate}{a point estimate of the quantity of
+#'   \item{95% CI}{a vector of lower and upper confidence limits; the name gives the
+#'   confidence level, \code{100 * (1 - alpha)},} \item{Estimate}{a point estimate of the quantity of
 #'   interest,} \item{SE}{standard error of the quantity of interest,}
-#'   \item{MC Error}{When \code{type="MC"}, standard error of the simulated mean,
+#'   \item{MC.Error}{When \code{type="MC"}, standard error of the simulated mean,
 #'   \code{SE / sqrt(n.mc)}.}
 #'   Note that when \code{type="all"}, \code{medci} returns a \link{list} of
-#'   \emph{four} objects, each of which a \link{list} that contains the results
-#'   produced by each method as described above.
+#'   three objects (\code{"Distribution of Product"}, \code{"Monte Carlo"} and
+#'   \code{"Asymptotic Normal"}), each of which is a \link{list} that contains the
+#'   results produced by that method as described above.
 #'
 #' @references Craig, C. C. (1936). On the frequency function of \eqn{xy}.
 #'   \emph{The Annals of Mathematical Statistics}, \bold{7}, 1--15.
@@ -72,7 +74,7 @@
 #'
 #'   Tofighi, D. and MacKinnon, D. P. (2011). RMediation: An R package for mediation analysis
 #'   confidence intervals. \emph{Behavior Research Methods}, \bold{43},
-#'   692--700. \doi{doi:10.3758/s13428-011-0076-x}
+#'   692--700. \doi{10.3758/s13428-011-0076-x}
 #'
 #' @author Davood Tofighi \email{dtofighi@@gmail.com}
 #'
@@ -109,6 +111,9 @@ medci <- function(
   n.mc = 1e5,
   ...
 ) {
+  if (!is.null(list(...)[["df"]])) {
+    stop("`medci()` has no `df`; use ci(c(a = , b = ), Sigma, quant = ~ a * b, type = \"MC\", df = ).", call. = FALSE)
+  }
   # Input validation
   checkmate::assert_number(mu.x, finite = TRUE)
   checkmate::assert_number(mu.y, finite = TRUE)

@@ -23,6 +23,7 @@ S7::method(show, ProductNormal3) <- function(object) {
 #' @return A numeric vector of CDF probabilities at \code{q}.
 #' @export
 S7::method(cdf, ProductNormal3) <- function(object, q, lower.tail = TRUE, tol = 1e-6, ...) {
+  .refuse_df("cdf", ...)
   checkmate::assert_numeric(q, finite = TRUE)
   checkmate::assert_flag(lower.tail)
   checkmate::assert_number(tol, lower = 0)
@@ -82,6 +83,7 @@ S7::method(cdf, ProductNormal3) <- function(object, q, lower.tail = TRUE, tol = 
 #' @return A numeric vector of quantiles at probabilities \code{p}.
 #' @export
 S7::method(dist_quantile, ProductNormal3) <- function(object, p, tol = 1e-4, ...) {
+  .refuse_df("dist_quantile", ...)
   checkmate::assert_numeric(p, lower = 0, upper = 1, finite = TRUE)
   checkmate::assert_number(tol, lower = 0)
   vapply(p, .qprodnormal3_one, FUN.VALUE = numeric(1),
@@ -131,11 +133,18 @@ S7::method(dist_quantile, ProductNormal3) <- function(object, p, tol = 1e-4, ...
 #' @return A named numeric vector with elements \code{lower} and \code{upper}.
 #' @export
 S7::method(confint, ProductNormal3) <- function(object, parm, level = 0.95, tol = 1e-5, ...) {
+  .refuse_df("confint", ...)
   .confint_productnormal3(object, level = level, tol = tol)
 }
 
 #' @return A named numeric vector with elements \code{lower} and \code{upper}.
 #' @export
 S7::method(ci, ProductNormal3) <- function(object, level = 0.95, tol = 1e-5, ...) {
+  if (!is.null(list(...)[["df"]])) {
+    stop("`df` applies only to the Monte Carlo interval, which ProductNormal3 does not have; use a ProductNormal ",
+      "object with three variables and type = \"MC\".",
+      call. = FALSE
+    )
+  }
   .confint_productnormal3(object, level = level, tol = tol)
 }

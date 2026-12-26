@@ -84,6 +84,10 @@
 #' @param type Type of CI method: "dop" (Distribution of Product),
 #'   "MC" (Monte Carlo), or "asymp" (asymptotic normal)
 #' @param n.mc Number of Monte Carlo samples (for type = "MC")
+#' @param df Degrees of freedom of the paths, for type = "MC" only: one value per path, in the
+#'   order a, b (or a, d1, d2, ..., b), or named by path. Each path is then drawn from a t
+#'   distribution instead of a normal one; see the section on t draws in [ci()]. The default,
+#'   `NULL`, gives normal draws.
 #' @param ... Additional arguments passed to underlying methods
 #'
 #' @return A list with components:
@@ -138,7 +142,7 @@
 #'
 #' @export
 ci_mediation_data <- function(object, level = 0.95, type = "dop",
-                              n.mc = 1e5, ...) {
+                              n.mc = 1e5, df = NULL, ...) {
   if (!requireNamespace("medfit", quietly = TRUE)) {
     stop("Package 'medfit' is required for this method.", call. = FALSE)
   }
@@ -151,13 +155,14 @@ ci_mediation_data <- function(object, level = 0.95, type = "dop",
   dimnames(Sigma_2x2) <- NULL
 
   pn <- ProductNormal(mu = c(object@a_path, object@b_path), Sigma = Sigma_2x2)
-  ci(pn, level = level, type = type, n.mc = n.mc, ...)
+  df <- .check_mc_df(df, 2L, c("a", "b"), type)
+  ci(pn, level = level, type = type, n.mc = n.mc, df = df, ...)
 }
 
 #' @rdname ci_mediation_data
 #' @export
 ci_serial_mediation_data <- function(object, level = 0.95, type = "MC",
-                                     n.mc = 1e5, ...) {
+                                     n.mc = 1e5, df = NULL, ...) {
   if (!requireNamespace("medfit", quietly = TRUE)) {
     stop("Package 'medfit' is required for this method.", call. = FALSE)
   }
@@ -186,8 +191,9 @@ ci_serial_mediation_data <- function(object, level = 0.95, type = "MC",
   # Defensive guard against a mean/covariance order mismatch: the mean vector
   # passed to mvrnorm must align row-for-row with Sigma.
   stopifnot(length(all_paths) == nrow(Sigma))
-  draws <- MASS::mvrnorm(n = n.mc, mu = all_paths, Sigma = Sigma)
-  products <- apply(draws, 1, prod)
+  df <- .check_mc_df(df, length(all_paths), c("a", d_labels, "b"), type)
+  sims <- .mc_draws(n.mc, all_paths, Sigma, df)
+  products <- apply(sims$draws, 1, prod)
   alpha <- 1 - level
   ci_bounds <- stats::quantile(products, probs = c(alpha / 2, 1 - alpha / 2))
 
@@ -196,7 +202,7 @@ ci_serial_mediation_data <- function(object, level = 0.95, type = "MC",
   list(
     CI = c(lower = unname(ci_bounds[1]), upper = unname(ci_bounds[2])),
     Estimate = prod(all_paths),
-    SE = stats::sd(products),
+    SE = stats::sd(if (is.null(df)) products else apply(sims$normal, 1, prod)),
     type = "MC (serial mediation)",
     level = level,
     n.mc = n.mc,

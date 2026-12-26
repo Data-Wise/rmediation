@@ -84,6 +84,27 @@ test_that("ci(lavaan, quant =) honors an explicit alpha over level", {
   expect_equal(unname(by_alpha[[1]]), unname(by_level[[1]]))
 })
 
+test_that("ci(lavaan, quant =) honors `type` and `n.mc`", {
+  fit <- .lav_fit()
+  q <- c("a", "b")
+  V <- unclass(lavaan::vcov(fit))[q, q]
+  mu <- lavaan::coef(fit)[q]
+  # the delta-method interval, computed by hand
+  se <- sqrt(sum(outer(rev(mu), rev(mu)) * V))
+  r <- ci(fit, quant = ~ a * b, type = "asymp")
+  expect_equal(unname(r[[1]]), unname(prod(mu)) + c(-1, 1) * stats::qnorm(.975) * se)
+  one <- function(...) {
+    set.seed(8)
+    ci(...)
+  }
+  expect_equal(one(fit, quant = ~ a * b, type = "MC", n.mc = 500), one(mu, V, quant = ~ a * b, n.mc = 500))
+  expect_length(one(fit, quant = ~ a * b, type = "all", n.mc = 500), 2L)
+  # no distribution-of-the-product interval for a formula: say so, use Monte Carlo
+  expect_warning(d <- one(fit, quant = ~ a * b, type = "dop"), "Monte Carlo interval instead of type = \"dop\"")
+  expect_no_warning(m <- one(fit, quant = ~ a * b))
+  expect_equal(d, m)
+})
+
 test_that("non-product `:=` uses Monte Carlo and warns when `type` was chosen", {
   fit <- .lav_fit("tot := a*b + c\n a_only := a")
   for (tp in c("dop", "asymp")) {

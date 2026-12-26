@@ -27,7 +27,7 @@ library(RMediation)
 
 ```{r medfit-missing, eval = !medfit_available, echo = FALSE, results = "asis"}
 cat(
-  "> **Note:** This vignette requires the `medfit` (>= 0.2.0) and `lavaan`",
+  "> **Note:** This vignette requires the `medfit` (>= 0.8.0) and `lavaan`",
   "packages, which are not installed in the current environment, so the code",
   "below is shown but not executed. Install medfit with",
   "`install.packages(\"medfit\")` to run these examples.\n"
