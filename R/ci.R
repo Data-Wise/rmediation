@@ -53,6 +53,10 @@
 #'   the columns of the lower triangle variance--covariance matrix one
 #'   underneath the other. If it is not provided, then \code{Sigma} is used
 #'   instead.
+#' @param df degrees of freedom for \code{type="MC"}: one positive number (or \code{Inf}) for each
+#'   element of \code{mu}, matched by name when both have names. Each coefficient is then drawn
+#'   from a t distribution instead of a normal one. See \code{\link{ci}}. The default,
+#'   \code{NULL}, gives normal draws.
 #' @param ... additional arguments.
 #' @return When \code{type} is \code{"MC"} or \code{"asymp"}, \code{ci} returns
 #'   a \link{list} that contains: \item{CI}{a vector of lower and upper
@@ -110,6 +114,7 @@
   H0 = FALSE,
   mu0 = NULL,
   Sigma0 = NULL,
+  df = NULL,
   ...
 ) {
   # Input validation
@@ -198,6 +203,11 @@
     Sigma <- covM1[name1, name1]
   }
 
+  df <- .check_mc_df(df, length(mu), names(mu), type)
+  if (!is.null(df) && H0) {
+    stop("`df` cannot be combined with H0 = TRUE; the null distribution is normal.", call. = FALSE)
+  }
+
   if (length(mu) * n.mc > .Machine$integer.max) {
     n.mc <- 1e6
     warning(paste("n.mc is too large. It is reset to", n.mc))
@@ -219,6 +229,7 @@
       H0 = H0,
       mu0 = mu0,
       Sigma0 = Sigma0,
+      df = df,
       ...
     )
   }

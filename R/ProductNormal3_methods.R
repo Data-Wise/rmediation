@@ -137,5 +137,11 @@ S7::method(confint, ProductNormal3) <- function(object, parm, level = 0.95, tol 
 #' @return A named numeric vector with elements \code{lower} and \code{upper}.
 #' @export
 S7::method(ci, ProductNormal3) <- function(object, level = 0.95, tol = 1e-5, ...) {
+  if (!is.null(list(...)[["df"]])) {
+    stop("`df` applies only to the Monte Carlo interval, which ProductNormal3 does not have; use a ProductNormal ",
+      "object with three variables and type = \"MC\".",
+      call. = FALSE
+    )
+  }
   .confint_productnormal3(object, level = level, tol = tol)
 }

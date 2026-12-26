@@ -1,3 +1,13 @@
+# RMediation (development version)
+
+## New features
+
+- `ci()`, `ci_mediation_data()` and `ci_serial_mediation_data()` take `df` for Monte Carlo intervals: one degrees-of-freedom
+  value per coefficient. Each coefficient is then drawn from a t distribution instead of a normal one, for estimates whose
+  standard errors have few degrees of freedom, such as estimates pooled over a few imputed datasets. The default is
+  unchanged: without `df`, every result is the same as before. `df` stops with an error where it does not apply (other
+  interval types, `H0 = TRUE`, a lavaan fit without `quant`, `medci()`, `ProductNormal3`); before, an unknown `df` was ignored. See `?ci`.
+
 # RMediation 1.11.3 (2026-11-30)
 
 A maintenance release. No function or result changes.

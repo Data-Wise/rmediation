@@ -80,27 +80,30 @@
 #' @param object ProductNormal object
 #' @param alpha Significance level (default: 0.05)
 #' @param n.mc Monte Carlo sample size (default: 1e5)
+#' @param df Degrees of freedom, one per variable, or NULL for normal draws
 #' @return List with CI, Estimate, SE, MC.Error
 #' @keywords internal
-.compute_ci_mc <- function(object, alpha = 0.05, n.mc = 1e5) {
+.compute_ci_mc <- function(object, alpha = 0.05, n.mc = 1e5, df = NULL) {
   mu <- object@mu
   Sigma <- object@Sigma
-
-  # Generate multivariate normal samples
-  samples <- MASS::mvrnorm(n = n.mc, mu = mu, Sigma = Sigma)
+  sims <- .mc_draws(n.mc, mu, Sigma, df)
 
   # Compute product
-  if (length(mu) == 2) {
-    # 2-variable case: simple product
-    ab <- samples[, 1] * samples[, 2]
-  } else {
-    # N-variable case: product across all variables
-    ab <- apply(samples, 1, prod)
+  product <- function(samples) {
+    if (length(mu) == 2) {
+      # 2-variable case: simple product
+      samples[, 1] * samples[, 2]
+    } else {
+      # N-variable case: product across all variables
+      apply(samples, 1, prod)
+    }
   }
+  ab <- product(sims$draws)
 
-  # Compute statistics
-  quantMean <- mean(ab)
-  quantSE <- sd(ab)
+  # Compute statistics; the mean and SE come from the normal draws (see confintMC())
+  normal <- if (is.null(df)) ab else product(sims$normal)
+  quantMean <- mean(normal)
+  quantSE <- sd(normal)
   quantError <- quantSE / sqrt(n.mc)
   CI <- quantile(ab, c(alpha / 2, 1 - alpha / 2))
   names(CI) <- NULL
