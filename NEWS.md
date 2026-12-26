@@ -1,4 +1,7 @@
-# RMediation (development version)
+# RMediation 1.12.2 (2026-12-26)
+
+One fix for wrong results: rerun `ci_mediation_data()` if you gave it a serial or an interaction fit, with any release
+since 1.5.0. All other results are the same as in 1.12.1.
 
 ## Bug fixes
 

@@ -66,3 +66,38 @@ test_that("other objects are refused by name", {
   expect_error(ci_serial_mediation_data(simple), "medfit::MediationData.*use `ci\\(\\)`")
   expect_error(ci_serial_mediation_data(fit_m), "`lm`")
 })
+
+# missingmed relies on the next two: it checks for `df` among the formals, and it reuses saved results.
+test_that("df is a named argument of the exported medfit functions", {
+  for (f in list(ci_mediation_data, ci_serial_mediation_data)) {
+    expect_true(all(c("object", "level", "type", "n.mc", "df") %in% names(formals(f))))
+  }
+})
+
+test_that("objects saved by another R session keep their class", {
+  skip_on_cran()
+  rds <- withr::local_tempfile(fileext = ".rds")
+  script <- withr::local_tempfile(fileext = ".R")
+  writeLines(c(
+    sprintf(".libPaths(%s)", paste(deparse(.libPaths()), collapse = "")),
+    "set.seed(4); n <- 100; X <- rbinom(n, 1, .5); M <- .5 * X + rnorm(n); M2 <- .4 * M + rnorm(n)",
+    "d <- data.frame(X, M, M2, Y = .4 * M + .3 * M2 + .25 * X * M + rnorm(n)); f <- lm(M ~ X, d)",
+    "ex <- function(...) suppressMessages(medfit::extract_mediation(f, ..., treatment = 'X'))",
+    "saveRDS(list(",
+    "  simple = ex(model_y = lm(Y ~ X + M, d), mediator = 'M'),",
+    "  serial = ex(model_y = lm(Y ~ X + M + M2, d), mediator = c('M', 'M2'),",
+    "    mediator_models = list(lm(M2 ~ X + M, d))),",
+    "  interaction = ex(model_y = lm(Y ~ X * M, d), mediator = 'M')",
+    sprintf("), %s)", deparse(rds))
+  ), script)
+  rscript <- file.path(R.home("bin"), "Rscript")
+  status <- system2(rscript, c("--no-init-file", shQuote(script)), stdout = FALSE, stderr = FALSE)
+  skip_if(status != 0, "could not run a second R session with medfit")
+  saved <- readRDS(rds)
+  expect_equal(ci_mediation_data(saved$simple, type = "asymp")$Estimate, saved$simple@a_path * saved$simple@b_path)
+  expect_equal(
+    ci_mediation_data(saved$serial, n.mc = 1000)$Estimate,
+    saved$serial@a_path * saved$serial@d_path * saved$serial@b_path
+  )
+  expect_error(ci_mediation_data(saved$interaction), "InteractionMediationData")
+})
