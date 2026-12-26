@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.0</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,12 +92,23 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.12.1" id="rmediation-1121-2026-12-26">RMediation 1.12.1 (2026-12-26)<a class="anchor" aria-label="anchor" href="#rmediation-1121-2026-12-26"></a></h2>
+<p>Two fixes for the <code>df</code> argument of 1.12.0. One kind of call that gave a wrong interval now stops with an error; all other results are the same as in 1.12.0.</p>
+<div class="section level3">
+<h3 id="bug-fixes-1-12-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-12-1"></a></h3>
+<ul><li>
+<code><a href="../reference/cdf.html">cdf()</a></code>, <code><a href="../reference/dist_quantile.html">dist_quantile()</a></code>, <code><a href="../reference/medci.html">medci()</a></code>, <code><a href="../reference/pMC.html">pMC()</a></code>, <code><a href="../reference/qMC.html">qMC()</a></code>, and <code><a href="../reference/ci.html">ci()</a></code> and <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> for a <code>ProductNormal3</code> no longer evaluate extra arguments when they check for <code>df</code>. In 1.12.0, a call with an empty extra argument (a trailing comma) or one that fails when evaluated stopped with an error; such arguments are ignored again, as in 1.11.3.</li>
+<li>
+<code><a href="../reference/ci.html">ci()</a></code> with a named <code>df</code> now stops when a value of <code>df</code> or a coefficient has no name, as in <code>df = c(a = 4, 2)</code>. Before, if both were partly named in the same way, <strong>the coefficient without a name was drawn from a normal distribution and its degrees of freedom were ignored</strong>, so the interval could be too narrow. A <code>df</code> without any names is unaffected.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.12.0" id="rmediation-1120-2026-12-26">RMediation 1.12.0 (2026-12-26)<a class="anchor" aria-label="anchor" href="#rmediation-1120-2026-12-26"></a></h2>
 <p>Monte Carlo intervals can use t draws. Without the new <code>df</code> argument, no result changes, except for a <code>lavaan</code> fit with a formula and an explicit <code>type</code> or <code>n.mc</code> (see Bug fixes).</p>
 <div class="section level3">
 <h3 id="new-features-1-12-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-12-0"></a></h3>
 <ul><li>
-<code><a href="../reference/ci.html">ci()</a></code>, <code><a href="../reference/ci_mediation_data.html">ci_mediation_data()</a></code> and <code><a href="../reference/ci_mediation_data.html">ci_serial_mediation_data()</a></code> take <code>df</code> for Monte Carlo intervals: one degrees-of-freedom value per coefficient. Each coefficient is then drawn from a t distribution instead of a normal one, for estimates whose standard errors have few degrees of freedom, such as estimates pooled over a few imputed datasets. The default is unchanged: without <code>df</code>, the draws are normal. <code>df</code> stops with an error where it does not apply (other interval types, <code>H0 = TRUE</code>, a lavaan fit without <code>quant</code>, <code><a href="../reference/medci.html">medci()</a></code>, <code>ProductNormal3</code>, <code><a href="../reference/cdf.html">cdf()</a></code>, <code><a href="../reference/dist_quantile.html">dist_quantile()</a></code>, <code><a href="../reference/pMC.html">pMC()</a></code>, <code><a href="../reference/qMC.html">qMC()</a></code>); before, an unknown <code>df</code> was ignored. See <code><a href="../reference/ci.html">?ci</a></code>.</li>
+<code><a href="../reference/ci.html">ci()</a></code>, <code><a href="../reference/ci_mediation_data.html">ci_mediation_data()</a></code> and <code><a href="../reference/ci_mediation_data.html">ci_serial_mediation_data()</a></code> take <code>df</code> for Monte Carlo intervals: one degrees-of-freedom value per coefficient. Each coefficient is then drawn from a t distribution instead of a normal one, for estimates whose standard errors have few degrees of freedom, such as estimates pooled over a few imputed datasets. The default is unchanged: without <code>df</code>, the draws are normal. <code>df</code> stops with an error where it does not apply (other interval types, <code>H0 = TRUE</code>, a lavaan fit without <code>quant</code>, <code><a href="../reference/medci.html">medci()</a></code>, <code><a href="../reference/ci.html">ci()</a></code> and <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> for a <code>ProductNormal3</code>, <code><a href="../reference/cdf.html">cdf()</a></code>, <code><a href="../reference/dist_quantile.html">dist_quantile()</a></code>, <code><a href="../reference/pMC.html">pMC()</a></code>, <code><a href="../reference/qMC.html">qMC()</a></code>); before, an unknown <code>df</code> was ignored. See <code><a href="../reference/ci.html">?ci</a></code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-1-12-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-12-0"></a></h3>

@@ -1,8 +1,8 @@
 # What Changed Since 1.6.1
 
 CRAN served RMediation 1.6.1 until 1.11.3 reached CRAN on 2026-12-01;
-releases 1.7.0 to 1.11.2, and so far 1.12.0, are on GitHub only (see
-[Reporting RMediation in a
+releases 1.7.0 to 1.11.2, and so far 1.12.0 and 1.12.1, are on GitHub
+only (see [Reporting RMediation in a
 Paper](https://data-wise.github.io/rmediation/articles/reporting.md) for
 how to install a tag). This page lists what can change a number you
 already have or break code you already wrote. The
@@ -174,6 +174,23 @@ and [`?ci`](https://data-wise.github.io/rmediation/reference/ci.md).
 
 `citation("RMediation")` now returns the 2011 article; it returned
 nothing before.
+
+## 9. Fixed in 1.12.1
+
+Matching a named `df` to the coefficients failed when both were only
+partly named, as in `mu = c(a = .4, .5)` with `df = c(a = 4, 2)`: the
+coefficient without a name was drawn from a normal distribution and its
+degrees of freedom were ignored.
+[`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) now
+stops and asks for a name for every value, or for a `df` without names.
+**If you used 1.12.0 with a partly named `df`, rerun that interval.**
+Fully named and unnamed `df` give the same results as in 1.12.0.
+
+The functions that refuse `df`, such as
+[`cdf()`](https://data-wise.github.io/rmediation/reference/cdf.md) and
+[`medci()`](https://data-wise.github.io/rmediation/reference/medci.md),
+no longer evaluate your other extra arguments, so a trailing comma in a
+call works again, as in 1.11.3.
 
 ## Which version to cite
 

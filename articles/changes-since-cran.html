@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.0</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -141,9 +141,10 @@
     
     
 <p>CRAN served RMediation 1.6.1 until 1.11.3 reached CRAN on 2026-12-01;
-releases 1.7.0 to 1.11.2, and so far 1.12.0, are on GitHub only (see <a href="reporting.html">Reporting RMediation in a Paper</a> for how to
-install a tag). This page lists what can change a number you already
-have or break code you already wrote. The <a href="../news/index.html">News</a> page has every change by version;
+releases 1.7.0 to 1.11.2, and so far 1.12.0 and 1.12.1, are on GitHub
+only (see <a href="reporting.html">Reporting RMediation in a Paper</a>
+for how to install a tag). This page lists what can change a number you
+already have or break code you already wrote. The <a href="../news/index.html">News</a> page has every change by version;
 this page does not repeat the bug fixes that only affect rare
 inputs.</p>
 <div class="section level2">
@@ -421,6 +422,21 @@ See recipe 5 of the <a href="cookbook.html">Cookbook</a> and
 <code><a href="../reference/ci.html">?ci</a></code>.</p>
 <p><code>citation("RMediation")</code> now returns the 2011 article; it
 returned nothing before.</p>
+</div>
+<div class="section level2">
+<h2 id="fixed-in-1-12-1">9. Fixed in 1.12.1<a class="anchor" aria-label="anchor" href="#fixed-in-1-12-1"></a>
+</h2>
+<p>Matching a named <code>df</code> to the coefficients failed when both
+were only partly named, as in <code>mu = c(a = .4, .5)</code> with
+<code>df = c(a = 4, 2)</code>: the coefficient without a name was drawn
+from a normal distribution and its degrees of freedom were ignored.
+<code><a href="../reference/ci.html">ci()</a></code> now stops and asks for a name for every value, or for
+a <code>df</code> without names. <strong>If you used 1.12.0 with a
+partly named <code>df</code>, rerun that interval.</strong> Fully named
+and unnamed <code>df</code> give the same results as in 1.12.0.</p>
+<p>The functions that refuse <code>df</code>, such as <code><a href="../reference/cdf.html">cdf()</a></code>
+and <code><a href="../reference/medci.html">medci()</a></code>, no longer evaluate your other extra arguments,
+so a trailing comma in a call works again, as in 1.11.3.</p>
 </div>
 <div class="section level2">
 <h2 id="which-version-to-cite">Which version to cite<a class="anchor" aria-label="anchor" href="#which-version-to-cite"></a>

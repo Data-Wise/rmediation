@@ -1,5 +1,31 @@
 # Changelog
 
+## RMediation 1.12.1 (2026-12-26)
+
+Two fixes for the `df` argument of 1.12.0. One kind of call that gave a
+wrong interval now stops with an error; all other results are the same
+as in 1.12.0.
+
+### Bug fixes
+
+- [`cdf()`](https://data-wise.github.io/rmediation/reference/cdf.md),
+  [`dist_quantile()`](https://data-wise.github.io/rmediation/reference/dist_quantile.md),
+  [`medci()`](https://data-wise.github.io/rmediation/reference/medci.md),
+  [`pMC()`](https://data-wise.github.io/rmediation/reference/pMC.md),
+  [`qMC()`](https://data-wise.github.io/rmediation/reference/qMC.md),
+  and [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md)
+  and [`confint()`](https://rdrr.io/r/stats/confint.html) for a
+  `ProductNormal3` no longer evaluate extra arguments when they check
+  for `df`. In 1.12.0, a call with an empty extra argument (a trailing
+  comma) or one that fails when evaluated stopped with an error; such
+  arguments are ignored again, as in 1.11.3.
+- [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) with
+  a named `df` now stops when a value of `df` or a coefficient has no
+  name, as in `df = c(a = 4, 2)`. Before, if both were partly named in
+  the same way, **the coefficient without a name was drawn from a normal
+  distribution and its degrees of freedom were ignored**, so the
+  interval could be too narrow. A `df` without any names is unaffected.
+
 ## RMediation 1.12.0 (2026-12-26)
 
 Monte Carlo intervals can use t draws. Without the new `df` argument, no
@@ -20,6 +46,8 @@ result changes, except for a `lavaan` fit with a formula and an explicit
   normal. `df` stops with an error where it does not apply (other
   interval types, `H0 = TRUE`, a lavaan fit without `quant`,
   [`medci()`](https://data-wise.github.io/rmediation/reference/medci.md),
+  [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) and
+  [`confint()`](https://rdrr.io/r/stats/confint.html) for a
   `ProductNormal3`,
   [`cdf()`](https://data-wise.github.io/rmediation/reference/cdf.md),
   [`dist_quantile()`](https://data-wise.github.io/rmediation/reference/dist_quantile.md),
