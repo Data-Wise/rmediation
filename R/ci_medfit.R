@@ -79,7 +79,8 @@
 #' Computes confidence intervals for the indirect effect from a medfit
 #' MediationData object using RMediation's methods (DOP, Monte Carlo, etc.).
 #'
-#' @param object A MediationData object from the medfit package
+#' @param object A `MediationData` object from the medfit package, or a `SerialMediationData` object, which
+#'   `ci_mediation_data()` passes on to `ci_serial_mediation_data()`. Other classes stop with an error.
 #' @param level Confidence level (default 0.95 for 95% CI)
 #' @param type Type of CI method: "dop" (Distribution of Product),
 #'   "MC" (Monte Carlo), or "asymp" (asymptotic normal)
@@ -147,6 +148,25 @@ ci_mediation_data <- function(object, level = 0.95, type = "dop",
     stop("Package 'medfit' is required for this method.", call. = FALSE)
   }
 
+  # Other medfit classes also have `a` and `b`, so reading those from any object gave a wrong effect.
+  if (S7::S7_inherits(object, medfit::SerialMediationData)) {
+    if (missing(type)) type <- "MC"
+    return(ci_serial_mediation_data(object, level = level, type = type, n.mc = n.mc, df = df, ...))
+  }
+  if (inherits(object, "medfit::InteractionMediationData")) {
+    stop("`ci_mediation_data()` does not support a medfit InteractionMediationData: a * b would leave the ",
+      "treatment-by-mediator interaction out of the indirect effect. With your object as `fit`, use\n",
+      "  k <- c(\"a\", \"b\", \"theta3\")\n",
+      "  ci(fit@estimates[k], fit@vcov[k, k], quant = ~ a * (b + theta3))",
+      call. = FALSE
+    )
+  }
+  if (!S7::S7_inherits(object, medfit::MediationData)) {
+    stop("`ci_mediation_data()` needs a medfit MediationData or SerialMediationData, not `", class(object)[1], "`.",
+      call. = FALSE
+    )
+  }
+
   # Locate the a- and b-paths by name and build the full 2x2 covariance.
   Sigma_2x2 <- .extract_path_vcov(object, c("a", "b"))
 
@@ -165,6 +185,13 @@ ci_serial_mediation_data <- function(object, level = 0.95, type = "MC",
                                      n.mc = 1e5, df = NULL, ...) {
   if (!requireNamespace("medfit", quietly = TRUE)) {
     stop("Package 'medfit' is required for this method.", call. = FALSE)
+  }
+
+  if (!S7::S7_inherits(object, medfit::SerialMediationData)) {
+    stop("`ci_serial_mediation_data()` needs a medfit SerialMediationData, not `", class(object)[1],
+      "`; use `ci()`, which picks the method for the class.",
+      call. = FALSE
+    )
   }
 
   checkmate::assert_count(n.mc, positive = TRUE)
