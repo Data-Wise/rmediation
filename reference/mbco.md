@@ -77,11 +77,8 @@ For a product-zero null,
 [`medfit::fit_sem()`](https://data-wise.github.io/medfit/reference/fit_sem.html)
 with `a*b == 0` fits one branch per factor from clean starts and selects
 the smallest discrepancy. Pass that fitted null and the full fit to
-`mbco()`. medfit is optional: this route needs 0.8.0 or later
-(GitHub/r-universe); existing
-[`ci()`](https://data-wise.github.io/rmediation/reference/ci.md)
-integration needs only 0.2.0. No change to the CRAN dependency minimum
-is implied.
+`mbco()`. medfit is optional: this route needs 0.8.0 or later, which is
+on CRAN.
 
 OpenMx comparisons require a finite nonnegative observed statistic and a
 positive degrees-of-freedom difference: supply the restricted model as
@@ -233,10 +230,10 @@ if (requireNamespace("medfit", quietly = TRUE) &&
 #> P-value: 0.7731 
 #> Significance: ns (not significant)
 #> Provenance:
-#>   Packages: RMediation 1.11.3, medfit 0.20.0, R 4.6.2 
+#>   Packages: RMediation 1.12.0, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-11-30 20:01:48 UTC 
+#>   Run at: 2026-12-26 21:15:41 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 if (FALSE) { # \dontrun{
 data(memory_exp)

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Inter-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/Fira_Code-0.5.0/font.css" rel="stylesheet">
@@ -24,11 +24,11 @@
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.3</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,7 @@
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started</a></li>
     <li><a class="dropdown-item" href="../index.html#installation">Install</a></li>
     <li><a class="dropdown-item" href="../articles/methods-comparison.html">Which method should I use?</a></li>
+    <li><a class="dropdown-item" href="../articles/changes-since-cran.html">What changed since 1.6.1</a></li>
     <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediation-apps/">Try it online (Shiny apps)</a></li>
   </ul>
 </li>
@@ -55,11 +56,11 @@
     <li><a class="dropdown-item" href="../articles/methods-comparison.html">CI methods comparison (DOP, MC, delta)</a></li>
     <li><a class="dropdown-item" href="../articles/indirect-effects-lavaan.html">Indirect effects in a lavaan model</a></li>
     <li><a class="dropdown-item" href="../articles/serial-mediation-with-medfit.html">Serial mediation with medfit</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
     <li><h6 class="dropdown-header" data-toc-skip>Hypothesis tests</h6></li>
     <li><a class="dropdown-item" href="../articles/mbco.html">Testing an indirect effect with MBCO</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-semfit.html">MBCO on medfit SEM models</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
     <li><h6 class="dropdown-header" data-toc-skip>Sensitivity</h6></li>
     <li><a class="dropdown-item" href="../articles/omitted-confounder-sensitivity.html">Omitted-confounder sensitivity</a></li>
   </ul>
@@ -68,7 +69,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-cookbook" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Cookbook</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-cookbook">
 <li><a class="dropdown-item" href="../articles/cookbook.html">All recipes</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
     <li><h6 class="dropdown-header" data-toc-skip>Recipes by task</h6></li>
     <li><a class="dropdown-item" href="../articles/cookbook.html#a-ci-for-ab-from-published-estimates">CIs from estimates and distributions (1-6)</a></li>
     <li><a class="dropdown-item" href="../articles/cookbook.html#test-ab-0-with-openmx">MBCO tests (7-8, 10)</a></li>
@@ -80,13 +81,10 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
-<li><a class="dropdown-item" href="../articles/refcard.html">Quick Reference</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Use and report</h6></li>
+<li><h6 class="dropdown-header" data-toc-skip>Use and report</h6></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting RMediation in a paper</a></li>
-    <li><a class="dropdown-item" href="../articles/changes-since-cran.html">What changed since CRAN 1.6.1</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>How it works</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
     <li><a class="dropdown-item" href="../articles/technical-notes.html">Technical notes</a></li>
   </ul>
 </li>
@@ -100,16 +98,11 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-project">
-<li><h6 class="dropdown-header" data-toc-skip>Release history</h6></li>
-    <li><a class="dropdown-item" href="../news/index.html">Changelog (News)</a></li>
-    <li><a class="dropdown-item" href="../articles/roadmap.html">Status and roadmap</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Ecosystem</h6></li>
-    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/ecosystem.html">Mediationverse ecosystem</a></li>
-    <li><a class="external-link dropdown-item" href="https://github.com/data-wise/mediationverse/blob/main/STATUS.md">Package status dashboard</a></li>
-    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/roadmap.html">Mediationverse roadmap</a></li>
-    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/contributing.html">Contributing guide</a></li>
-    <li><a class="external-link dropdown-item" href="https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md">Ecosystem coordination</a></li>
+<li><a class="dropdown-item" href="../news/index.html">Changelog</a></li>
+    <li><a class="dropdown-item" href="../articles/roadmap.html">Roadmap</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/ecosystem.html">mediationverse</a></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/contributing.html">Contributing</a></li>
   </ul>
 </li>
       </ul>
@@ -118,6 +111,14 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/data-wise/rmediation" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -139,9 +140,9 @@
 
     
     
-<p>What is settled for RMediation, what is on hold, and what could come
-next. This page states only decisions already made; the last section
-lists candidates, not commitments. For the ecosystem view, see the <a href="https://data-wise.github.io/mediationverse/articles/roadmap.html" class="external-link">mediationverse
+<p>What is settled for RMediation and what could come next. This page
+states only decisions already made; the last section lists candidates,
+not commitments. For the ecosystem view, see the <a href="https://data-wise.github.io/mediationverse/articles/roadmap.html" class="external-link">mediationverse
 roadmap</a> and the <a href="https://github.com/data-wise/mediationverse/blob/main/STATUS.md" class="external-link">package
 status dashboard</a>.</p>
 <div class="section level2">
@@ -149,27 +150,26 @@ status dashboard</a>.</p>
 </h2>
 <ul>
 <li>
-<strong>CRAN</strong> serves 1.6.1.</li>
+<strong>CRAN</strong> serves 1.11.3 (published 2026-12-01). GitHub
+is one release ahead, at 1.12.0.</li>
 <li>
-<strong>GitHub</strong> carries the later releases (1.10.0 through
-1.11.3 are full releases; 1.9.0 and earlier are pre-releases); the
-latest release is 1.11.3, and changes made after it are listed under
-“development version” on the News page. Install with
-<code>pak::pak("Data-Wise/rmediation")</code>; the <a href="https://github.com/Data-Wise/rmediation#installation" class="external-link">README</a>
+<strong>GitHub</strong> carries the releases from 1.5.0 on (1.10.0
+through 1.12.0 are full releases; 1.7.0 to 1.9.0 are pre-releases);
+changes made after 1.12.0 are listed under “development version” on the
+News page. Install with <code>pak::pak("Data-Wise/rmediation")</code>;
+the <a href="https://github.com/Data-Wise/rmediation#installation" class="external-link">README</a>
 lists the tagged install commands.</li>
 <li>The <a href="../news/index.html">News</a> page lists every change by
 version.</li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="cran-submission-is-on-hold">CRAN submission is on hold<a class="anchor" aria-label="anchor" href="#cran-submission-is-on-hold"></a>
+<h2 id="cran">CRAN<a class="anchor" aria-label="anchor" href="#cran"></a>
 </h2>
-<p>No CRAN submission is planned until a medfit release that provides
-<code>fixed_x</code> and observed mean structure is on CRAN. CRAN serves
-medfit 0.3.2. When that happens, the <code>Suggests</code> entry for
-medfit rises to <code>medfit &gt;= 0.8.0</code>. A later CRAN candidate
-must also remove or finish the SEMFit route described below, so its
-version will be later than 1.11.3.</p>
+<p>CRAN has served 1.11.3 since 2026-12-01. It also serves medfit
+0.21.3, and the <code>Suggests</code> entry for medfit requires
+<code>medfit &gt;= 0.8.0</code>, the version the SEMFit route below
+needs.</p>
 </div>
 <div class="section level2">
 <h2 id="the-semfit-route-for-mbco">The SEMFit route for <code>mbco()</code><a class="anchor" aria-label="anchor" href="#the-semfit-route-for-mbco"></a>
@@ -225,9 +225,6 @@ deprecation period first.</li>
 </h2>
 <p>These are open items, not promises and not dated.</p>
 <ul>
-<li>A CRAN submission, once the criteria above are met. Issue <a href="https://github.com/Data-Wise/rmediation/issues/88" class="external-link">#88</a>, on
-releasing the defenses for OpenMx#433, was closed on 2026-11-04; the
-CRAN decision itself is unchanged.</li>
 <li>Recording the RMediation version in the packages and manuscripts
 that call it, once a breaking change or a submission makes that
 necessary.</li>
@@ -242,11 +239,11 @@ Reference</a>.</li>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a> Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
+  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a></p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Version {version}</p>
+  <p>Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
 </div>
 
     </footer>

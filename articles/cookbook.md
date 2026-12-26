@@ -76,13 +76,40 @@ for cross-checking only (see the technical notes).
 set.seed(1)
 mu <- c(a = 0.5, b = 0.6)
 S <- diag(c(0.08, 0.04)^2)
-sapply(c(0.025, 0.975), function(p) qMC(p, mu = mu, Sigma = S, quant = ~ a * b))
-#>      2.5%     97.5% 
-#> 0.2009892 0.4051981
+ci(mu, Sigma = S, quant = ~ a * b)[1:3]
+#> [[1]]
+#>     2.5 %    97.5 % 
+#> 0.2009892 0.4060384 
+#> 
+#> $Estimate
+#> [1] 0.300077
+#> 
+#> $SE
+#> [1] 0.05220838
 ```
 
 `quant` is a formula over the names of `mu`, so any function of the
-parameters works.
+parameters works. Recipe 12 gives single quantiles and probabilities
+instead.
+
+**Few degrees of freedom (new in 1.12.0; not in 1.11.3, the version on
+CRAN).** When the standard errors rest on few degrees of freedom, for
+example after pooling a few imputed datasets, give each coefficient its
+own `df`. The coefficients are then drawn from t distributions, which
+usually widens the interval:
+
+``` r
+
+set.seed(1)
+ci(mu, Sigma = S, quant = ~ a * b, df = c(a = 8, b = 12))[[1]]
+#>     2.5 %    97.5 % 
+#> 0.1841816 0.4234664
+```
+
+`Estimate` and `SE` still describe normal draws. We know of no published
+study of this construction for indirect effects;
+[`?ci`](https://data-wise.github.io/rmediation/reference/ci.md)
+describes it in the section “Monte Carlo intervals with t draws”.
 
 ## 6. An object interface
 
@@ -130,10 +157,10 @@ mbco_product_null(full, paths = c("a1", "b1"), type = "asymp")
 #> Significance: ns (not significant)
 #> Note: product null; binding single-path null: b1 = 0.
 #> Provenance:
-#>   Packages: RMediation 1.11.3, OpenMx 2.22.11, medfit 0.20.0, R 4.6.2 
+#>   Packages: RMediation 1.12.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-11-30 20:02:02 UTC 
+#>   Run at: 2026-12-26 21:15:53 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 
@@ -205,8 +232,8 @@ for the lavaan route.
 [`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md)
 compares two fitted `SEMFit` objects asymptotically, with no OpenMx. It
 calls [`anova()`](https://rdrr.io/r/stats/anova.html) and never refits.
-This route needs medfit 0.9.0 or later, so the chunk is shown, not run,
-on the site.
+The route needs medfit 0.8.0 or later; the call below passes `fixed_x`,
+which needs 0.9.0.
 
 ``` r
 
@@ -217,7 +244,20 @@ syntax <- paste("repetition ~ a1*x", "imagery ~ a2*x",
 full <- medfit::fit_sem(syntax, d, fixed_x = FALSE, meanstructure = NULL)
 null <- medfit::fit_sem(paste(syntax, "a1*b1 == 0", sep = "\n"), d,
                         fixed_x = FALSE, meanstructure = NULL)
-mbco(null, full) # statistic 0.0831, df 1 (the figure in the `?mbco` example)
+mbco(null, full)
+#> MBCO Test Result
+#> ================
+#> Test type: asymp 
+#> Chi-squared statistic: 0.0831 
+#> Degrees of freedom: 1 
+#> P-value: 0.7731 
+#> Significance: ns (not significant)
+#> Provenance:
+#>   Packages: RMediation 1.12.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
+#>   Test: type = asymp
+#>   RNG: Mersenne-Twister / Inversion / Rejection 
+#>   Run at: 2026-12-26 21:15:57 UTC 
+#>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 
 Bootstrap types and OpenMx fitting controls are not supported for
@@ -324,7 +364,7 @@ what to change.
 | `` `ci()` needs the estimates ... as its first argument, passed by position and not named `mu` `` | [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) is an S7 generic and dispatches on its first argument, so the estimates cannot be named `mu` | `ci(c(a = 1, b = 2), Sigma, quant = ~a*b)` |
 | `'Sigma' is not positive definite` | The covariance matrix you passed is not a valid covariance (for example a correlation above 1 in absolute value) | Check the matrix with `eigen(Sigma)$values`; all must be positive |
 | `The parameters names in formula 'quant' must match the parameters names provided in 'mu'` | The formula uses a name that `mu` does not have | Name every element of `mu` and use exactly those names in `quant` |
-| `'arg' should be one of "MC", "asymp", "all"` | `type = "dop"` was asked for a formula with more than two parameters, where only these types exist | Use `type = "MC"`, or [`pprodnormal3()`](https://data-wise.github.io/rmediation/reference/pprodnormal3.md) for a product of exactly three normals |
+| `'arg' should be one of "MC", "asymp", "all"` | `type = "dop"` was asked for a formula, where only these types exist | Use `type = "MC"`. For the exact interval of a product, use [`medci()`](https://data-wise.github.io/rmediation/reference/medci.md) (two factors) or [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) on a `ProductNormal3` (three) |
 | `Assertion on 'alpha' failed: Element 1 is not <= 1` | `alpha` is the total tail probability, so it must lie strictly between 0 and 1 | `alpha = 0.05` gives a 95% interval |
 | `The density needs -1 < rho < 1` | At `abs(rho) = 1` the product is a function of one variable and has no bivariate density | Use [`pprodnormal()`](https://data-wise.github.io/rmediation/reference/pprodnormal.md), which handles `abs(rho) = 1` as a closed form |
 | `'arg' should be one of "gauss", "hcubature"` | An unknown `method` for [`pprodnormal3()`](https://data-wise.github.io/rmediation/reference/pprodnormal3.md) | Leave `method` at its default, `"gauss"` |

@@ -8,9 +8,11 @@ full help page.
 | I want to… | Use | Notes |
 |----|----|----|
 | a CI for `a*b` from estimates and standard errors | `medci(mu.x, mu.y, se.x, se.y, rho, type = "dop")` | `"dop"` is exact; `"MC"` samples; `"asymp"` is the delta method |
-| a CI for any function of fitted parameters | [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) with a medfit `MediationData` / `SerialMediationData` object | [`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md), [`ci_serial_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md) |
+| a CI for any function of estimates, from their values and covariance | `ci(c(a = .5, b = .6), Sigma, quant = ~ a*b)` | Monte Carlo by default; `type = "asymp"` is the delta method |
+| the same, when the standard errors have few degrees of freedom | add `df = c(a = 8, b = 12)` with `type = "MC"` | t draws; **new in 1.12.0**, not in 1.11.3, the version on CRAN; see [Cookbook](https://data-wise.github.io/rmediation/articles/cookbook.md), recipe 5 |
+| a CI for the indirect effect in a medfit object | [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) with a `MediationData` / `SerialMediationData` object | [`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md), [`ci_serial_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md) |
 | a CI for each `:=` in a `lavaan` fit | `ci(fit)` | the route depends on the form of the `:=`; see “Defined parameters” below |
-| a CI for a function of several parameters from a mean and covariance | [`qMC()`](https://data-wise.github.io/rmediation/reference/qMC.md), [`pMC()`](https://data-wise.github.io/rmediation/reference/pMC.md) with `quant = ~ a*b` | Monte Carlo; `p` and `q` are scalars |
+| a quantile or probability for any function of estimates | [`qMC()`](https://data-wise.github.io/rmediation/reference/qMC.md), [`pMC()`](https://data-wise.github.io/rmediation/reference/pMC.md) with `quant = ~ a*b` | Monte Carlo; `p` and `q` are scalars |
 | the CDF, quantile or density of `a*b` | [`pprodnormal()`](https://data-wise.github.io/rmediation/reference/pprodnormal.md), [`qprodnormal()`](https://data-wise.github.io/rmediation/reference/qprodnormal.md), [`dprodnormal()`](https://data-wise.github.io/rmediation/reference/dprodnormal.md) | two normals |
 | the CDF, quantile or density of `a1*a2*b` | [`pprodnormal3()`](https://data-wise.github.io/rmediation/reference/pprodnormal3.md), [`qprodnormal3()`](https://data-wise.github.io/rmediation/reference/qprodnormal3.md), [`dprodnormal3()`](https://data-wise.github.io/rmediation/reference/dprodnormal3.md) | three normals; pass `mean` and `cov`; since 1.11.0 [`pprodnormal3()`](https://data-wise.github.io/rmediation/reference/pprodnormal3.md) takes a vector of `q` and `lower.tail`, and [`qprodnormal3()`](https://data-wise.github.io/rmediation/reference/qprodnormal3.md) is new |
 | test `H0: a*b = 0` with OpenMx | `mbco_product_null(h1, paths = c("a", "b"))` | exact: fixes one path at 0 per branch |
@@ -33,6 +35,9 @@ full help page.
 | `"asymp"`      | chi-squared                              | one fit pair  |
 | `"semi"`       | semiparametric bootstrap, `R` replicates | `R` fit pairs |
 | `"parametric"` | parametric bootstrap, `R` replicates     | `R` fit pairs |
+
+The default `R = 10` only shows that the call runs. Set `R` yourself, in
+the hundreds or more, for a p-value you will report.
 
 ## Defined parameters in `ci(<lavaan>)`
 
@@ -80,9 +85,13 @@ the new name; the interval itself did not change (#123).
 
 | Class | Kind | Meaning |
 |----|----|----|
-| `RMediation_constraint_violation` | warning | a constraint of h0 is violated at the fitted solution |
+| `RMediation_h0_refit` | warning | a constraint of h0 was violated, so h0 was refit at a tighter tolerance; see `@refit` |
+| `RMediation_constraint_violation` | warning | a constraint of h1 is violated at the fitted solution; h1 is not refit |
+| `RMediation_constraint_branch` | warning | h0 may sit on the wrong branch of a product null; use [`mbco_product_null()`](https://data-wise.github.io/rmediation/reference/mbco_product_null.md) |
+| `RMediation_fit_nonconverged` | warning | h0 or h1 did not converge |
 | `RMediation_constraint_not_enforced` | warning | h0 fit equals h1 fit although a constraint was violated; the constraint may not have been enforced (OpenMx#433 or a violation inside the feasibility tolerance) |
 | `RMediation_h0_refit_failed` | error | a violated h0 could not be repaired by the refit |
+| `RMediation_h1_nonconverged` | error | the full model given to [`mbco_product_null()`](https://data-wise.github.io/rmediation/reference/mbco_product_null.md) did not converge |
 | `RMediation_bootstrap_too_many_dropped` | error | more than 5% of bootstrap replicates did not converge |
 | `RMediation_bootstrap_infeasible` | error | a replicate’s constraint violation could not be repaired |
 

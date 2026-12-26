@@ -86,9 +86,12 @@ Sigma3 <- diag(c(0.01, 0.01, 0.01)) # independent paths
 # Create the distribution object and compute 95% CI
 pn3 <- ProductNormal3(mu = mu3, Sigma = Sigma3)
 ci(pn3, level = 0.95)
+#>      lower      upper 
+#> 0.04797581 0.21980280
 
 # Direct CDF query: P(a1*a2*b <= 0)
 pprodnormal3(q = 0, mean = mu3, cov = Sigma3)
+#> [1] 3.195689e-05
 ```
 
 ### Using S7 Classes
@@ -106,8 +109,19 @@ pn <- ProductNormal(
 # Compute confidence interval
 ci_result <- ci(pn, level = 0.95)
 
-show(pn) # Use show instead of print
+print(pn)
+#> ProductNormal Distribution
+#> Number of variables: 2 
+#> Means: 0.5, 0.3 
+#> Covariance matrix:
+#>       [,1]  [,2]
+#> [1,] 0.010 0.002
+#> [2,] 0.002 0.010
 str(ci_result) # Use str to show structure
+#> List of 3
+#>  $ CI      : num [1:2] 0.043 0.293
+#>  $ Estimate: num 0.152
+#>  $ SE      : num 0.0641
 ```
 
 ## Available Methods
@@ -159,7 +173,7 @@ parameter (`:=`), named by its label:
 ``` r
 
 library(lavaan)
-#> This is lavaan 0.7-3
+#> This is lavaan 0.7-4
 #> lavaan is FREE software! Please report any bugs.
 
 # Define a simple mediation model
@@ -232,14 +246,23 @@ give the details.
 
 ## Validation and Error Handling
 
-The package includes robust validation for inputs:
+Invalid input stops with a message that names the problem. Two examples,
+a negative standard error and a formula that uses a name the estimates
+do not have:
 
 ``` r
 
-# These would throw helpful error messages:
-# medci(mu.x = 0.5, mu.y = 0.6, se.x = -0.1, se.y = 0.04)  # Invalid negative SE
-# ci(mu = c(0.5), Sigma = matrix(1), quant = ~ b1)  # Dimension mismatch
+medci(mu.x = 0.5, mu.y = 0.6, se.x = -0.1, se.y = 0.04)
+#> Error in `medci()`:
+#> ! Assertion on 'se.x' failed: Element 1 is not >= 0.
+ci(c(a = 0.5, b = 0.6), Sigma = diag(c(0.08, 0.04)^2), quant = ~ a * d)
+#> Error in `.ci_core()`:
+#> ! The parameters names in formula 'quant' must match the parameters names provided in 'mu' .
 ```
+
+The
+[Cookbook](https://data-wise.github.io/rmediation/articles/cookbook.html)
+lists the common messages and what to change.
 
 ## Conclusion
 

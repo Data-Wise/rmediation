@@ -104,6 +104,9 @@ plot(res, r_za = 0.1, type = "region")
 and confounder-outcome
 correlations](omitted-confounder-sensitivity_files/figure-html/plot-1.png)
 
+In this example neither line appears: no grid point changes the sign of
+the effect, and every point is admissible.
+
 `as.data.frame(res)` returns the full grid for your own summaries.
 
 ## Reproducing the published example

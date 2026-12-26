@@ -29,6 +29,7 @@ will be displayed as well.
   H0 = FALSE,
   mu0 = NULL,
   Sigma0 = NULL,
+  df = NULL,
   ...
 )
 ```
@@ -110,6 +111,15 @@ will be displayed as well.
   columns of the lower triangle variance–covariance matrix one
   underneath the other. If it is not provided, then `Sigma` is used
   instead.
+
+- df:
+
+  degrees of freedom for `type="MC"`: one positive number (or `Inf`) for
+  each element of `mu`, matched by name when both have names. Each
+  coefficient is then drawn from a t distribution instead of a normal
+  one. See
+  [`ci`](https://data-wise.github.io/rmediation/reference/ci.md). The
+  default, `NULL`, gives normal draws.
 
 - ...:
 
@@ -200,7 +210,7 @@ ci(
 #> 
 #> attr(,"quant")
 #> ~b1 * b2 * b3 * b4
-#> <environment: 0x63d800c2da88>
+#> <environment: 0x561d96cc6268>
 #> 
 #> $Asymptotic
 #> $Asymptotic$`95% CI`
@@ -215,7 +225,7 @@ ci(
 #> 
 #> attr(,"quant")
 #> ~b1 * b2 * b3 * b4
-#> <environment: 0x63d800c2da88>
+#> <environment: 0x561d96cc6268>
 #> 
 # An Example of Conservative Null Sampling Distribution
 ci(c(b1 = .3, b2 = .4, b3 = .3), c(.01, 0, 0, .01, 0, .02),
@@ -242,7 +252,7 @@ ci(c(b1 = .3, b2 = .4, b3 = .3), c(.01, 0, 0, .01, 0, .02),
 #> 
 #> attr(,"quant")
 #> ~b1 * b2 * b3
-#> <environment: 0x63d800c2da88>
+#> <environment: 0x561d96cc6268>
 #> 
 #> [[2]]
 #> [[2]]$CI
@@ -288,7 +298,7 @@ ci(c(b1 = .3, b2 = .4, b3 = .3), c(.01, 0, 0, .01, 0, .02),
 #> 
 #> attr(,"quant")
 #> ~b1 * b2 * b3
-#> <environment: 0x63d800c2da88>
+#> <environment: 0x561d96cc6268>
 #> 
 #> [[2]]
 #> [[2]]$CI

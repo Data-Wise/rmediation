@@ -1,8 +1,7 @@
-# What Changed Since CRAN 1.6.1
+# What Changed Since 1.6.1
 
-CRAN serves RMediation 1.6.1. Releases 1.7.0 to 1.11.3 are on GitHub
-only (see [Status and
-Roadmap](https://data-wise.github.io/rmediation/articles/roadmap.md) and
+CRAN served RMediation 1.6.1 until 1.11.3 reached CRAN on 2026-12-01;
+releases 1.7.0 to 1.11.2, and so far 1.12.0, are on GitHub only (see
 [Reporting RMediation in a
 Paper](https://data-wise.github.io/rmediation/articles/reporting.md) for
 how to install a tag). This page lists what can change a number you
@@ -55,9 +54,8 @@ names(ci(c(a = 0.5, b = 0.6), diag(c(0.08, 0.04)^2), ~ a * b, type = "asymp"))
 - **[`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md)
   is stricter** (1.8.0). It checks the constraints of `h0` and `h1` at
   the fitted solution and signals classed conditions
-  (`RMediation_constraint_violation`,
-  `RMediation_constraint_not_enforced`, `RMediation_h0_refit_failed` and
-  others; the [Quick
+  (`RMediation_h0_refit`, `RMediation_constraint_not_enforced`,
+  `RMediation_h0_refit_failed` and others; the [Quick
   Reference](https://data-wise.github.io/rmediation/articles/refcard.md)
   lists them). `type = "parametric"` now checks every bootstrap
   replicate like `type = "semi"` does, and stops with
@@ -139,14 +137,6 @@ fixes bugs only.
   [`?ci`](https://data-wise.github.io/rmediation/reference/ci.md) lists
   the numeric-form arguments.
 
-## Which version to cite
-
-Report the tag you ran, not `dev`: [Reporting RMediation in a
-Paper](https://data-wise.github.io/rmediation/articles/reporting.md)
-lists what to record, and the [Quick
-Reference](https://data-wise.github.io/rmediation/articles/refcard.md)
-has the one-page summary of functions and result shapes.
-
 ## 6. New in 1.11.2
 
 RMediation installs and loads with S7 1.0.0, including after upgrading
@@ -163,3 +153,32 @@ route needs it, and medfit 0.21.3 is on CRAN), the package build no
 longer picks up local assistant folders, and the site has a “Where to
 start” page. See the
 [News](https://data-wise.github.io/rmediation/news/index.md) page.
+
+## 8. New in 1.12.0
+
+[`ci()`](https://data-wise.github.io/rmediation/reference/ci.md),
+[`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+and
+[`ci_serial_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+take `df` for Monte Carlo intervals, so each coefficient can be drawn
+from a t distribution with its own degrees of freedom. Without `df`,
+results are the same as in 1.11.3, with one exception:
+[`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) on a
+lavaan fit with a `quant` formula ignored `type` and `n.mc` and always
+gave a Monte Carlo interval; it now uses them, so `type = "asymp"` gives
+the asymptotic interval. Where `df` does not apply, for example with
+another interval type, it now stops with an error; earlier versions
+ignored it silently. See recipe 5 of the
+[Cookbook](https://data-wise.github.io/rmediation/articles/cookbook.md)
+and [`?ci`](https://data-wise.github.io/rmediation/reference/ci.md).
+
+`citation("RMediation")` now returns the 2011 article; it returned
+nothing before.
+
+## Which version to cite
+
+Report the tag you ran, not `dev`: [Reporting RMediation in a
+Paper](https://data-wise.github.io/rmediation/articles/reporting.md)
+lists what to record, and the [Quick
+Reference](https://data-wise.github.io/rmediation/articles/refcard.md)
+has the one-page summary of functions and result shapes.

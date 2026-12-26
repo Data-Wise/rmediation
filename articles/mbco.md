@@ -39,9 +39,11 @@ land on the wrong branch (see below).
 | Two medfit `SEMFit` fits | `mbco(h0, h1)` | `"asymp"` only | chi-squared, no OpenMx, no refit |
 | A product null with OpenMx | `mbco_product_null(full, paths = c("a", "b"))` | any OpenMx `type` | one single-path null per path; the result of the largest p-value |
 
-The bootstrap types cost `R` fit pairs; `"asymp"` costs one. The
-`SEMFit` route needs medfit 0.8.0 or later, supports no bootstrap and no
-OpenMx fitting controls, and is shown in [Cookbook recipe
+The bootstrap types cost `R` fit pairs; `"asymp"` costs one. The default
+`R = 10` only shows that the call runs: set `R` yourself, in the
+hundreds or more, for a p-value you will report. The `SEMFit` route
+needs medfit 0.8.0 or later, supports no bootstrap and no OpenMx fitting
+controls, and is shown in [Cookbook recipe
 10](https://data-wise.github.io/rmediation/articles/cookbook.md).
 
 ## A worked example
@@ -86,10 +88,10 @@ res
 #> Significance: ns (not significant)
 #> Note: product null; binding single-path null: b1 = 0.
 #> Provenance:
-#>   Packages: RMediation 1.11.3, OpenMx 2.22.11, medfit 0.20.0, R 4.6.2 
+#>   Packages: RMediation 1.12.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-11-30 20:02:23 UTC 
+#>   Run at: 2026-12-26 21:16:13 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 
@@ -117,10 +119,10 @@ mbco(h0, full, type = "asymp")
 #> P-value: 0.7731 
 #> Significance: ns (not significant)
 #> Provenance:
-#>   Packages: RMediation 1.11.3, OpenMx 2.22.11, medfit 0.20.0, R 4.6.2 
+#>   Packages: RMediation 1.12.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-11-30 20:02:24 UTC 
+#>   Run at: 2026-12-26 21:16:13 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 
@@ -169,9 +171,13 @@ and report the seed with the result.
 
 | Class | Kind | What to do |
 |----|----|----|
-| `RMediation_constraint_violation` | warning | A constraint of `h0` is violated at the fitted solution. [`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md) refits at a tighter tolerance and uses that statistic; read `@refit`. |
+| `RMediation_h0_refit` | warning | A constraint of `h0` was violated at the fitted solution, so [`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md) refit `h0` at a tighter tolerance and used that statistic; read `@refit`. |
+| `RMediation_constraint_violation` | warning | A constraint of `h1` is violated. [`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md) does not refit `h1`: refit it yourself at a tighter feasibility tolerance. |
+| `RMediation_constraint_branch` | warning | `h0` may sit on the wrong branch of a product null. For a product null, use [`mbco_product_null()`](https://data-wise.github.io/rmediation/reference/mbco_product_null.md). |
+| `RMediation_fit_nonconverged` | warning | `h0` or `h1` did not converge, so the statistic may be unreliable. Refit it until it converges. |
 | `RMediation_constraint_not_enforced` | warning | `h0` fit equals `h1` fit although a constraint was violated. OpenMx may have silently dropped the constraint ([OpenMx#433](https://github.com/OpenMx/OpenMx/issues/433)); for a product null, use [`mbco_product_null()`](https://data-wise.github.io/rmediation/reference/mbco_product_null.md). |
 | `RMediation_h0_refit_failed` | error | The refit could not repair `h0`. No statistic is returned from a fit known to be invalid. |
+| `RMediation_h1_nonconverged` | error | [`mbco_product_null()`](https://data-wise.github.io/rmediation/reference/mbco_product_null.md) needs a full model that converged. Refit `h1`. |
 | `RMediation_bootstrap_too_many_dropped` | error | More than 5% of replicates did not converge. Check the model, or raise `R`. |
 | `RMediation_bootstrap_infeasible` | error | A replicate’s constraint violation could not be repaired. |
 

@@ -129,10 +129,10 @@ for (i in seq_along(param_sets)) {
 
 ### Distribution of Product (DOP)
 
-- **Best for:** Small samples where normality assumptions may not hold;
-  two- and three-variable products
-- **Advantages:** Exact method for product of two or three normals
-  (`ProductNormal3`), maintains Type I error rates
+- **Best for:** Products of two or three coefficients. It treats the
+  estimates as normally distributed, but not their product
+- **Advantages:** Exact for the product of two or three normals
+  (`ProductNormal3`), with no simulation error
 - **Disadvantages:** Limited to products of two or three variables; use
   MC for more complex functions
 
@@ -159,7 +159,8 @@ str(result_dop)
 
 - **Best for:** Complex models with multiple mediators
 - **Advantages:** Flexible, works with complex functions of parameters
-- **Disadvantages:** Requires large sample sizes for stability
+- **Disadvantages:** Limits vary slightly from run to run; use many
+  draws (`n.mc`) and set a seed
 
 ``` r
 
@@ -221,19 +222,30 @@ pn <- ProductNormal(
 
 # Compute cumulative distribution function
 cat("CDF at 0.1:", cdf(pn, q = 0.1), "\n")
+#> CDF at 0.1: 6.282996e-05
 cat("CDF at 0.3:", cdf(pn, q = 0.3), "\n")
+#> CDF at 0.3: 0.5087414
 
 # Compute quantiles
-cat("2.5% quantile:", quantile(pn, p = 0.025), "\n")
-cat("97.5% quantile:", quantile(pn, p = 0.975), "\n")
+cat("2.5% quantile:", dist_quantile(pn, p = 0.025), "\n")
+#> 2.5% quantile: 0.2010806
+cat("97.5% quantile:", dist_quantile(pn, p = 0.975), "\n")
+#> 97.5% quantile: 0.405362
 
 # Compute confidence interval
 ci_result <- ci(pn, level = 0.95)
-cat("95% Confidence Interval:", ci_result, "\n")
+cat("95% Confidence Interval:", ci_result$CI, "\n")
+#> 95% Confidence Interval: 0.2010806 0.405362
 
-# Print and summary methods
-show(pn) # Use show instead of print
-summary(pn) # This should work as it's a different S7 method
+# Print the object
+print(pn)
+#> ProductNormal Distribution
+#> Number of variables: 2 
+#> Means: 0.5, 0.6 
+#> Covariance matrix:
+#>        [,1]   [,2]
+#> [1,] 0.0064 0.0000
+#> [2,] 0.0000 0.0016
 ```
 
 ## Practical Recommendations

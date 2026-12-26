@@ -53,10 +53,10 @@ res
 #> P-value: 0.7731 
 #> Significance: ns (not significant)
 #> Provenance:
-#>   Packages: RMediation 1.11.3, medfit 0.20.0, R 4.6.2 
+#>   Packages: RMediation 1.12.0, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-11-30 20:02:20 UTC 
+#>   Run at: 2026-12-26 21:16:10 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 
@@ -100,6 +100,4 @@ p-value. The OpenMx route has a dedicated test for this null,
 described in [Testing an Indirect Effect with
 MBCO](https://data-wise.github.io/rmediation/articles/mbco.md). The
 SEMFit route is described in [Status and
-Roadmap](https://data-wise.github.io/rmediation/articles/roadmap.md);
-the CRAN question is on hold until a medfit release with the features it
-needs is on CRAN.
+Roadmap](https://data-wise.github.io/rmediation/articles/roadmap.md).

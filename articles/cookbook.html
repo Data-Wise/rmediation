@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Inter-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/Fira_Code-0.5.0/font.css" rel="stylesheet">
@@ -24,11 +24,11 @@
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.3</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,7 @@
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting Started</a></li>
     <li><a class="dropdown-item" href="../index.html#installation">Install</a></li>
     <li><a class="dropdown-item" href="../articles/methods-comparison.html">Which method should I use?</a></li>
+    <li><a class="dropdown-item" href="../articles/changes-since-cran.html">What changed since 1.6.1</a></li>
     <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediation-apps/">Try it online (Shiny apps)</a></li>
   </ul>
 </li>
@@ -55,11 +56,11 @@
     <li><a class="dropdown-item" href="../articles/methods-comparison.html">CI methods comparison (DOP, MC, delta)</a></li>
     <li><a class="dropdown-item" href="../articles/indirect-effects-lavaan.html">Indirect effects in a lavaan model</a></li>
     <li><a class="dropdown-item" href="../articles/serial-mediation-with-medfit.html">Serial mediation with medfit</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
     <li><h6 class="dropdown-header" data-toc-skip>Hypothesis tests</h6></li>
     <li><a class="dropdown-item" href="../articles/mbco.html">Testing an indirect effect with MBCO</a></li>
     <li><a class="dropdown-item" href="../articles/mbco-semfit.html">MBCO on medfit SEM models</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
     <li><h6 class="dropdown-header" data-toc-skip>Sensitivity</h6></li>
     <li><a class="dropdown-item" href="../articles/omitted-confounder-sensitivity.html">Omitted-confounder sensitivity</a></li>
   </ul>
@@ -68,7 +69,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-cookbook" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Cookbook</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-cookbook">
 <li><a class="dropdown-item" href="../articles/cookbook.html">All recipes</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
     <li><h6 class="dropdown-header" data-toc-skip>Recipes by task</h6></li>
     <li><a class="dropdown-item" href="../articles/cookbook.html#a-ci-for-ab-from-published-estimates">CIs from estimates and distributions (1-6)</a></li>
     <li><a class="dropdown-item" href="../articles/cookbook.html#test-ab-0-with-openmx">MBCO tests (7-8, 10)</a></li>
@@ -80,13 +81,10 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
-<li><a class="dropdown-item" href="../articles/refcard.html">Quick Reference</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Use and report</h6></li>
+<li><h6 class="dropdown-header" data-toc-skip>Use and report</h6></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting RMediation in a paper</a></li>
-    <li><a class="dropdown-item" href="../articles/changes-since-cran.html">What changed since CRAN 1.6.1</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>How it works</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
     <li><a class="dropdown-item" href="../articles/technical-notes.html">Technical notes</a></li>
   </ul>
 </li>
@@ -100,16 +98,11 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-project">
-<li><h6 class="dropdown-header" data-toc-skip>Release history</h6></li>
-    <li><a class="dropdown-item" href="../news/index.html">Changelog (News)</a></li>
-    <li><a class="dropdown-item" href="../articles/roadmap.html">Status and roadmap</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Ecosystem</h6></li>
-    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/ecosystem.html">Mediationverse ecosystem</a></li>
-    <li><a class="external-link dropdown-item" href="https://github.com/data-wise/mediationverse/blob/main/STATUS.md">Package status dashboard</a></li>
-    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/roadmap.html">Mediationverse roadmap</a></li>
-    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/contributing.html">Contributing guide</a></li>
-    <li><a class="external-link dropdown-item" href="https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md">Ecosystem coordination</a></li>
+<li><a class="dropdown-item" href="../news/index.html">Changelog</a></li>
+    <li><a class="dropdown-item" href="../articles/roadmap.html">Roadmap</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/ecosystem.html">mediationverse</a></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/contributing.html">Contributing</a></li>
   </ul>
 </li>
       </ul>
@@ -118,6 +111,14 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/data-wise/rmediation" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -209,16 +210,38 @@ cross-checking only (see the technical notes).</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">0.5</span>, b <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span>
 <span><span class="va">S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.08</span>, <span class="fl">0.04</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.025</span>, <span class="fl">0.975</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="../reference/qMC.html">qMC</a></span><span class="op">(</span><span class="va">p</span>, mu <span class="op">=</span> <span class="va">mu</span>, Sigma <span class="op">=</span> <span class="va">S</span>, quant <span class="op">=</span> <span class="op">~</span> <span class="va">a</span> <span class="op">*</span> <span class="va">b</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      2.5%     97.5% </span></span>
-<span><span class="co">#&gt; 0.2009892 0.4051981</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/ci.html">ci</a></span><span class="op">(</span><span class="va">mu</span>, Sigma <span class="op">=</span> <span class="va">S</span>, quant <span class="op">=</span> <span class="op">~</span> <span class="va">a</span> <span class="op">*</span> <span class="va">b</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [[1]]</span></span>
+<span><span class="co">#&gt;     2.5 %    97.5 % </span></span>
+<span><span class="co">#&gt; 0.2009892 0.4060384 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $Estimate</span></span>
+<span><span class="co">#&gt; [1] 0.300077</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $SE</span></span>
+<span><span class="co">#&gt; [1] 0.05220838</span></span></code></pre></div>
 <p><code>quant</code> is a formula over the names of <code>mu</code>, so
-any function of the parameters works.</p>
+any function of the parameters works. Recipe 12 gives single quantiles
+and probabilities instead.</p>
+<p><strong>Few degrees of freedom (new in 1.12.0; not in 1.11.3, the
+version on CRAN).</strong> When the standard errors rest on few degrees
+of freedom, for example after pooling a few imputed datasets, give each
+coefficient its own <code>df</code>. The coefficients are then drawn
+from t distributions, which usually widens the interval:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ci.html">ci</a></span><span class="op">(</span><span class="va">mu</span>, Sigma <span class="op">=</span> <span class="va">S</span>, quant <span class="op">=</span> <span class="op">~</span> <span class="va">a</span> <span class="op">*</span> <span class="va">b</span>, df <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">8</span>, b <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     2.5 %    97.5 % </span></span>
+<span><span class="co">#&gt; 0.1841816 0.4234664</span></span></code></pre></div>
+<p><code>Estimate</code> and <code>SE</code> still describe normal
+draws. We know of no published study of this construction for indirect
+effects; <code><a href="../reference/ci.html">?ci</a></code> describes it in the section “Monte Carlo
+intervals with t draws”.</p>
 </div>
 <div class="section level2">
 <h2 id="an-object-interface">6. An object interface<a class="anchor" aria-label="anchor" href="#an-object-interface"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ProductNormal.html">ProductNormal</a></span><span class="op">(</span>mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.6</span><span class="op">)</span>, Sigma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.08</span>, <span class="fl">0.04</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ci.html">ci</a></span><span class="op">(</span><span class="va">pn</span><span class="op">)</span><span class="op">$</span><span class="va">CI</span></span>
 <span><span class="co">#&gt; [1] 0.2010806 0.4053620</span></span>
@@ -231,7 +254,7 @@ any function of the parameters works.</p>
 <p>Fit the full model, then let <code><a href="../reference/mbco_product_null.html">mbco_product_null()</a></code> fix one
 path at zero per branch. This is exact; a single constraint
 <code>a*b == 0</code> is not (see the technical notes).</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">memory_exp</span><span class="op">)</span> <span class="co"># mxData() rejects tibbles</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
 <span><span class="va">manifests</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"repetition"</span>, <span class="st">"imagery"</span>, <span class="st">"recall"</span><span class="op">)</span></span>
@@ -258,10 +281,10 @@ path at zero per branch. This is exact; a single constraint
 <span><span class="co">#&gt; Significance: ns (not significant)</span></span>
 <span><span class="co">#&gt; Note: product null; binding single-path null: b1 = 0.</span></span>
 <span><span class="co">#&gt; Provenance:</span></span>
-<span><span class="co">#&gt;   Packages: RMediation 1.11.3, OpenMx 2.22.11, medfit 0.20.0, R 4.6.2 </span></span>
+<span><span class="co">#&gt;   Packages: RMediation 1.12.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 </span></span>
 <span><span class="co">#&gt;   Test: type = asymp</span></span>
 <span><span class="co">#&gt;   RNG: Mersenne-Twister / Inversion / Rejection </span></span>
-<span><span class="co">#&gt;   Run at: 2026-11-30 20:02:02 UTC </span></span>
+<span><span class="co">#&gt;   Run at: 2026-12-26 21:15:53 UTC </span></span>
 <span><span class="co">#&gt;   Seed: not recorded (call set.seed() yourself and report it)</span></span></code></pre></div>
 <p>The note under the result names the binding branch, the single-path
 null with the largest p-value.</p>
@@ -269,7 +292,7 @@ null with the largest p-value.</p>
 <div class="section level2">
 <h2 id="read-the-dropped-replicate-count">8. Read the dropped-replicate count<a class="anchor" aria-label="anchor" href="#read-the-dropped-replicate-count"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">null_b1</span> <span class="op">&lt;-</span> <span class="fu">OpenMx</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/OpenMx/man/mxModel.html" class="external-link">mxModel</a></span><span class="op">(</span><span class="va">model</span>, name <span class="op">=</span> <span class="st">"b1_eq0"</span>, <span class="fu">OpenMx</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/OpenMx/man/mxConstraint.html" class="external-link">mxConstraint</a></span><span class="op">(</span><span class="va">b1</span> <span class="op">==</span> <span class="fl">0</span>, name <span class="op">=</span> <span class="st">"c"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/capture.output.html" class="external-link">capture.output</a></span><span class="op">(</span></span>
 <span>  <span class="va">h0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="fu">OpenMx</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/OpenMx/man/mxTryHard.html" class="external-link">mxTryHard</a></span><span class="op">(</span><span class="va">null_b1</span>, checkHess <span class="op">=</span> <span class="cn">FALSE</span>, silent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
@@ -297,7 +320,7 @@ with the result.</p>
 <p>medfit extracts the path estimates and their covariance;
 <code><a href="../reference/ci.html">ci()</a></code> turns them into an interval. medfit is optional
 (<code>Suggests</code>).</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">7</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">800</span></span>
 <span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
@@ -324,9 +347,9 @@ route.</p>
 </h2>
 <p><code><a href="../reference/mbco.html">mbco()</a></code> compares two fitted <code>SEMFit</code> objects
 asymptotically, with no OpenMx. It calls <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> and never
-refits. This route needs medfit 0.9.0 or later, so the chunk is shown,
-not run, on the site.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+refits. The route needs medfit 0.8.0 or later; the call below passes
+<code>fixed_x</code>, which needs 0.9.0.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">memory_exp</span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
 <span><span class="va">syntax</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"repetition ~ a1*x"</span>, <span class="st">"imagery ~ a2*x"</span>,</span>
@@ -334,7 +357,20 @@ not run, on the site.</p>
 <span><span class="va">full</span> <span class="op">&lt;-</span> <span class="fu">medfit</span><span class="fu">::</span><span class="fu"><a href="https://data-wise.github.io/medfit/reference/fit_sem.html" class="external-link">fit_sem</a></span><span class="op">(</span><span class="va">syntax</span>, <span class="va">d</span>, fixed_x <span class="op">=</span> <span class="cn">FALSE</span>, meanstructure <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span><span class="va">null</span> <span class="op">&lt;-</span> <span class="fu">medfit</span><span class="fu">::</span><span class="fu"><a href="https://data-wise.github.io/medfit/reference/fit_sem.html" class="external-link">fit_sem</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">syntax</span>, <span class="st">"a1*b1 == 0"</span>, sep <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span>, <span class="va">d</span>,</span>
 <span>                        fixed_x <span class="op">=</span> <span class="cn">FALSE</span>, meanstructure <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/mbco.html">mbco</a></span><span class="op">(</span><span class="va">null</span>, <span class="va">full</span><span class="op">)</span> <span class="co"># statistic 0.0831, df 1 (the figure in the `?mbco` example)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/mbco.html">mbco</a></span><span class="op">(</span><span class="va">null</span>, <span class="va">full</span><span class="op">)</span></span>
+<span><span class="co">#&gt; MBCO Test Result</span></span>
+<span><span class="co">#&gt; ================</span></span>
+<span><span class="co">#&gt; Test type: asymp </span></span>
+<span><span class="co">#&gt; Chi-squared statistic: 0.0831 </span></span>
+<span><span class="co">#&gt; Degrees of freedom: 1 </span></span>
+<span><span class="co">#&gt; P-value: 0.7731 </span></span>
+<span><span class="co">#&gt; Significance: ns (not significant)</span></span>
+<span><span class="co">#&gt; Provenance:</span></span>
+<span><span class="co">#&gt;   Packages: RMediation 1.12.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 </span></span>
+<span><span class="co">#&gt;   Test: type = asymp</span></span>
+<span><span class="co">#&gt;   RNG: Mersenne-Twister / Inversion / Rejection </span></span>
+<span><span class="co">#&gt;   Run at: 2026-12-26 21:15:57 UTC </span></span>
+<span><span class="co">#&gt;   Seed: not recorded (call set.seed() yourself and report it)</span></span></code></pre></div>
 <p>Bootstrap types and OpenMx fitting controls are not supported for
 <code>SEMFit</code> pairs.</p>
 </div>
@@ -342,7 +378,7 @@ not run, on the site.</p>
 <h2 id="how-much-could-an-omitted-confounder-change-a-two-level-indirect-effect">11. How much could an omitted confounder change a two-level indirect
 effect?<a class="anchor" aria-label="anchor" href="#how-much-could-an-omitted-confounder-change-a-two-level-indirect-effect"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">.3</span>, <span class="fl">.2</span>, <span class="fl">.3</span>, <span class="fl">1</span>, <span class="fl">.4</span>, <span class="fl">.2</span>, <span class="fl">.4</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ml_omitted_confounder.html">ml_omitted_confounder</a></span><span class="op">(</span></span>
 <span>  between <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">0.3</span>, b <span class="op">=</span> <span class="fl">0.4</span>, cor <span class="op">=</span> <span class="va">R</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -365,7 +401,7 @@ outcome, at the stated correlation with the treatment. See
 distribution of a function given the estimates and their covariance.
 Unlike <code><a href="../reference/qprodnormal.html">qprodnormal()</a></code> they accept any formula, and
 <code>p</code> must be a single value.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">est</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>b1 <span class="op">=</span> <span class="fl">0.5</span>, b2 <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span>
 <span><span class="va">vcv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.08</span>, <span class="fl">0.04</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
@@ -385,7 +421,7 @@ directly<a class="anchor" aria-label="anchor" href="#quantiles-of-a-distribution
 <p><code><a href="../reference/dist_quantile.html">dist_quantile()</a></code> returns the quantiles of a
 <code>ProductNormal</code> object, one per element of <code>p</code>
 (<code>type = "MC"</code> simulates instead).</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ProductNormal.html">ProductNormal</a></span><span class="op">(</span>mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.6</span><span class="op">)</span>, Sigma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.08</span>, <span class="fl">0.04</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/dist_quantile.html">dist_quantile</a></span><span class="op">(</span><span class="va">pn</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>lower <span class="op">=</span> <span class="fl">0.025</span>, upper <span class="op">=</span> <span class="fl">0.975</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     lower     upper </span></span>
@@ -393,7 +429,7 @@ directly<a class="anchor" aria-label="anchor" href="#quantiles-of-a-distribution
 <p>For a medfit serial object, <code><a href="../reference/ci_mediation_data.html">ci_serial_mediation_data()</a></code>
 is what <code><a href="../reference/ci.html">ci()</a></code> dispatches to, so the two give the same
 interval (<code>mu</code> is the object from recipe 9).</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ci_mediation_data.html">ci_serial_mediation_data</a></span><span class="op">(</span><span class="va">mu</span>, level <span class="op">=</span> <span class="fl">0.95</span>, type <span class="op">=</span> <span class="st">"MC"</span><span class="op">)</span><span class="op">$</span><span class="va">CI</span></span>
 <span><span class="co">#&gt;     lower     upper </span></span>
@@ -406,7 +442,7 @@ interval (<code>mu</code> is the object from recipe 9).</p>
 </h2>
 <p><code><a href="../reference/tidy.html">tidy()</a></code> turns a <code>logLik</code> into a one-row data
 frame with the estimate and its degrees of freedom.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tidy.html">tidy</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;            term  estimate df</span></span>
 <span><span class="co">#&gt; 1 logLikelihood -80.01471  3</span></span></code></pre></div>
@@ -453,10 +489,11 @@ positive</td>
 <tr class="even">
 <td><code>'arg' should be one of "MC", "asymp", "all"</code></td>
 <td>
-<code>type = "dop"</code> was asked for a formula with more than two
-parameters, where only these types exist</td>
-<td>Use <code>type = "MC"</code>, or <code><a href="../reference/pprodnormal3.html">pprodnormal3()</a></code> for a
-product of exactly three normals</td>
+<code>type = "dop"</code> was asked for a formula, where only these
+types exist</td>
+<td>Use <code>type = "MC"</code>. For the exact interval of a product,
+use <code><a href="../reference/medci.html">medci()</a></code> (two factors) or <code><a href="../reference/ci.html">ci()</a></code> on a
+<code>ProductNormal3</code> (three)</td>
 </tr>
 <tr class="odd">
 <td><code>Assertion on 'alpha' failed: Element 1 is not &lt;= 1</code></td>
@@ -495,11 +532,11 @@ Model with ci()</a>.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a> Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
+  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a></p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Version {version}</p>
+  <p>Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
 </div>
 
     </footer>

@@ -41,11 +41,11 @@ with a status of 0.
 
 **What
 [`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md)
-does.** After fitting,
+does.**
 [`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md)
-checks h0 for a violated constraint. It warns
-(`RMediation_constraint_violation`), refits h0 at a tighter feasibility
-tolerance, and uses the refit statistic. If the refit cannot repair the
+checks the fitted h0 for a violated constraint. If it finds one, it
+refits h0 at a tighter feasibility tolerance, uses the refit statistic,
+and warns (`RMediation_h0_refit`). If the refit cannot repair the
 violation, the call stops (`RMediation_h0_refit_failed`) rather than
 return an understated number.
 
@@ -175,9 +175,7 @@ of three. For two normals with zero means the density is a Bessel `K0`
 expression; otherwise it is a one-dimensional integral (Rohatgi; Glen).
 The three-factor density is a one-dimensional integral of the two-factor
 density conditioned on the first factor. At exactly 0 the density is
-infinite for zero means, and
-[`dprodnormal()`](https://data-wise.github.io/rmediation/reference/dprodnormal.md)
-returns `Inf` there.
+infinite whatever the means, and both functions return `Inf` there.
 
 **Reason.** A closed form exists only for the zero-mean case. The
 integral form is exact up to the integration tolerance. At ordinary
@@ -277,7 +275,7 @@ function name (for example `log`) is not substituted inside a call like
 |----|----|
 | bootstrap p-value and bounded drops | `tests/testthat/test-mbco-bounded-replicates.R` |
 | not-enforced warning | `tests/testthat/test-mbco-constraint-not-enforced.R` |
-| `scripts/verify-constraint-not-enforced.R` | known answer plus planted defect, per optimizer |
+| not-enforced warning, per optimizer: known answer plus planted defect | `scripts/verify-constraint-not-enforced.R` |
 | exact CDF, `\|rho\| = 1` | `tests/testthat/test-dop-meeker-article.R` |
 | zero standard error, point masses | `tests/testthat/test-zero-se-cdf.R`, `tests/testthat/test-prod3-pointmass.R` |
 | densities | `tests/testthat/test-dprodnormal.R`, `tests/testthat/test-dprodnormal3.R` |

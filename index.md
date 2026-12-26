@@ -82,34 +82,34 @@ non-normality:
 
 ## Installation
 
-### From CRAN (Stable)
+### From CRAN
 
 ``` r
 
 install.packages("RMediation")
 ```
 
-### From GitHub (release 1.11.3)
+### From GitHub (release 1.12.0)
 
-CRAN serves RMediation 1.6.1. For the 1.11.3 GitHub release, use the
-tagged install commands below.
+GitHub carries 1.12.0, which adds t draws to the Monte Carlo intervals;
+CRAN serves 1.11.3. Use the tagged commands below to pin a release.
 
 ``` r
 
 # Using pak (recommended)
-pak::pak("Data-Wise/rmediation@v1.11.3")
+pak::pak("Data-Wise/rmediation@v1.12.0")
 
 # Or using remotes
-remotes::install_github("Data-Wise/rmediation", ref = "v1.11.3")
+remotes::install_github("Data-Wise/rmediation", ref = "v1.12.0")
 ```
 
 For the development branch, use `@dev` or `ref = "dev"` instead.
 
-### From r-universe (development binaries)
+### From r-universe
 
-The development version is also published at the [Data-Wise
-r-universe](https://data-wise.r-universe.dev/RMediation) as a prebuilt
-binary (no compiler needed):
+The [Data-Wise r-universe](https://data-wise.r-universe.dev/RMediation)
+builds the package from the `main` branch, which holds the latest
+release:
 
 ``` r
 
@@ -300,7 +300,7 @@ violated, it refits `h0` and warns with class
 from a violation within the feasibility tolerance.
 
 Two medfit `SEMFit` objects support asymptotic comparisons with **medfit
-\>= 0.8.0** (GitHub/r-universe), without OpenMx:
+\>= 0.8.0** (on CRAN), without OpenMx:
 
 ``` r
 
@@ -374,8 +374,7 @@ points; use `screen = "none"` to reproduce the published tables.
   short recipes that run as written.
 - [Status and
   Roadmap](https://data-wise.github.io/rmediation/articles/roadmap.html):
-  what is settled, the CRAN hold and its criteria, and what could come
-  next.
+  what is settled and what could come next.
 - [Technical
   Notes](https://data-wise.github.io/rmediation/articles/technical-notes.html):
   why the integrator, the exact CDF, point masses, the densities and the

@@ -44,7 +44,7 @@ qprodnormal(
 
 - rho:
 
-  correlation between \\x\\ and \\y\\, where -1 \<`rho` \< 1. The
+  correlation between \\x\\ and \\y\\, where -1 \<= `rho` \<= 1. The
   default value is 0.
 
 - lower.tail:
@@ -70,18 +70,15 @@ or `"MC"`; for `type="all"` a list of two such vectors
 
 ## Details
 
-This function returns a quantile and the associated error (accuracy)
-corresponding the requested percentile (probability) `p` of the
-distribution of product of mediated effect (product of two normal random
-variables). To obtain a quantile using a specific method, the argument
-`type` should be specified. The default method is `type="dop"`, which
-uses the method described by Meeker and Escobar (1994) to evaluate the
-CDF of the distribution of product of two normal variables. `type="MC"`
-uses the Monte Carlo approach (Tofighi & MacKinnon, 2011). `type="all"`
-prints quantiles using all three options. For the method `type="dop"`,
-the error is the modulus of absolute error for the numerical integration
-(for more information see Meeker and Escobar, 1994). For `type="MC"`,
-the error refers to the Monte Carlo error.
+This function returns a quantile corresponding to the requested
+percentile (probability) `p` of the distribution of product of mediated
+effect (product of two normal random variables). To obtain a quantile
+using a specific method, the argument `type` should be specified. The
+default method is `type="dop"`, which uses the method described by
+Meeker and Escobar (1994) to evaluate the CDF of the distribution of
+product of two normal variables. `type="MC"` uses the Monte Carlo
+approach (Tofighi & MacKinnon, 2011). `type="all"` returns the results
+of both methods.
 
 ## References
 

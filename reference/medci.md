@@ -41,7 +41,7 @@ medci(
 
 - rho:
 
-  correlation between \\x\\ and \\y\\, where -1 \<`rho` \< 1. The
+  correlation between \\x\\ and \\y\\, where -1 \<= `rho` \<= 1. The
   default value is 0.
 
 - alpha:
@@ -74,8 +74,8 @@ medci(
 
   Monte Carlo sample size when `type="MC"` (default: 1e5). Larger values
   provide more precision but take longer to compute. For most
-  applications, 1e5 provides adequate precision (MC error \< 0.05% of
-  SE).
+  applications, 1e5 is enough: it reduces the sampling error of the
+  simulated mean to about 0.32% of SE.
 
 - ...:
 
@@ -83,14 +83,13 @@ medci(
 
 ## Value
 
-A vector of lower confidence limit and upper confidence limit. When
-`type` is `"prodclin"` (default), `"DOP"`, `"MC"` or `"asymp"`, `medci`
-returns a [list](https://rdrr.io/r/base/list.html) that contains:
+When `type` is `"dop"` (default), `"MC"` or `"asymp"`, `medci` returns a
+[list](https://rdrr.io/r/base/list.html) that contains:
 
-- CI:
+- 95% CI:
 
-  a vector of lower and upper confidence limits (at significance level
-  \\\alpha\\),
+  a vector of lower and upper confidence limits; the name gives the
+  confidence level, `100 * (1 - alpha)`,
 
 - Estimate:
 
@@ -100,15 +99,17 @@ returns a [list](https://rdrr.io/r/base/list.html) that contains:
 
   standard error of the quantity of interest,
 
-- MC Error:
+- MC.Error:
 
   When `type="MC"`, standard error of the simulated mean,
   `SE / sqrt(n.mc)`.
 
 Note that when `type="all"`, `medci` returns a
-[list](https://rdrr.io/r/base/list.html) of *four* objects, each of
-which a [list](https://rdrr.io/r/base/list.html) that contains the
-results produced by each method as described above.
+[list](https://rdrr.io/r/base/list.html) of three objects
+(`"Distribution of Product"`, `"Monte Carlo"` and
+`"Asymptotic Normal"`), each of which is a
+[list](https://rdrr.io/r/base/list.html) that contains the results
+produced by that method as described above.
 
 ## Details
 

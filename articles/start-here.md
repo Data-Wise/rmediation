@@ -6,11 +6,11 @@ page to open next. **Time:** two minutes.
 
 ## 1. Install
 
-CRAN serves RMediation 1.6.1. The latest release is 1.11.3, on GitHub:
+RMediation 1.11.3 is on CRAN:
 
 ``` r
 
-pak::pak("Data-Wise/rmediation@v1.11.3")
+install.packages("RMediation")
 ```
 
 The [README](https://github.com/Data-Wise/rmediation#installation) has
@@ -51,11 +51,11 @@ runs all three on one example.
   [Cookbook](https://data-wise.github.io/rmediation/articles/cookbook.md).
 - Which function answers which question: [Quick
   Reference](https://data-wise.github.io/rmediation/articles/refcard.md).
-- Moving from the CRAN version: [What changed since CRAN
+- Moving from 1.6.1 or earlier: [What changed since
   1.6.1](https://data-wise.github.io/rmediation/articles/changes-since-cran.md).
 - Writing it up: [Reporting RMediation in a
   paper](https://data-wise.github.io/rmediation/articles/reporting.md).
 - Why the numbers behave as they do: [Technical
   Notes](https://data-wise.github.io/rmediation/articles/technical-notes.md).
-- What is settled, on hold, and possible: [Status and
+- What is settled and what could come next: [Status and
   Roadmap](https://data-wise.github.io/rmediation/articles/roadmap.md).

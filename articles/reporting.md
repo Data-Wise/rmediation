@@ -7,18 +7,18 @@ checklist, not a set of rules about what is statistically right.
 
 ## 1. Pin the version
 
-CRAN serves RMediation 1.6.1. Later releases are on GitHub only and are
-not on CRAN. Report which you used, and install the exact tag so a
-reader can too:
+CRAN serves RMediation 1.11.3 (since 2026-12-01); releases 1.7.0 to
+1.11.2, and so far 1.12.0, are on GitHub only. Report which version you
+used, and install the exact tag so a reader can too:
 
 ``` r
 
-pak::pak("Data-Wise/rmediation@v1.11.3")
+pak::pak("Data-Wise/rmediation@v1.12.0")
 # or
-remotes::install_github("Data-Wise/rmediation", ref = "v1.11.3")
+remotes::install_github("Data-Wise/rmediation", ref = "v1.12.0")
 ```
 
-Replace `v1.11.3` with the tag you ran. The [Releases
+Replace `v1.12.0` with the tag you ran. The [Releases
 page](https://github.com/Data-Wise/rmediation/releases) lists the tags.
 Do not cite `dev` or an untagged install: it moves.
 
@@ -27,7 +27,7 @@ Record what R reports for your session:
 ``` r
 
 as.character(packageVersion("RMediation"))
-#> [1] "1.11.3"
+#> [1] "1.12.0"
 ```
 
 [`sessionInfo()`](https://rdrr.io/r/utils/sessionInfo.html) goes in a
@@ -96,17 +96,18 @@ MBCO](https://data-wise.github.io/rmediation/articles/mbco.md).
 ## 5. A methods sentence to adapt
 
 > Confidence intervals for indirect effects were computed with the R
-> package RMediation (version *x.y.z*, installed from the GitHub tag
-> *vX.Y.Z*) using the *distribution of the product / Monte Carlo (n =*
-> N*, seed =* S*)* method at the *95%* level. Likelihood-ratio tests
-> used
+> package RMediation (version \[x.y.z\], from \[CRAN or the GitHub
+> tag\]) using the \[distribution of the product / Monte Carlo (n =
+> \[N\], seed = \[S\])\] method at the \[95%\] level. Likelihood-ratio
+> tests used
 > [`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md)
-> with *type* and, for the bootstrap, *R* = *R* replicates (seed = *S*),
-> with OpenMx *version*.
+> with type = \[type\] and, for the bootstrap, R = \[R\] replicates
+> (seed = \[S\]), with OpenMx \[version\].
 
-Cite the method papers listed under
-[Citation](https://github.com/Data-Wise/rmediation#citation) in the
-README, and `citation("RMediation")` for the package itself.
+Cite the package paper and the paper for each method you used. All are
+listed under
+[Citation](https://data-wise.github.io/rmediation/index.html#citation)
+on the home page.
 
 ## 6. Reporting a problem
 

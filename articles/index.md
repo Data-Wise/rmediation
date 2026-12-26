@@ -1,6 +1,6 @@
 # Articles
 
-### Start here
+### Start
 
 - [Where to
   Start](https://data-wise.github.io/rmediation/articles/start-here.md):
@@ -11,11 +11,8 @@
 - [Getting Started with
   RMediation](https://data-wise.github.io/rmediation/articles/getting-started.md):
 
-- [RMediation Quick
-  Reference](https://data-wise.github.io/rmediation/articles/refcard.md):
-
-- [RMediation
-  Cookbook](https://data-wise.github.io/rmediation/articles/cookbook.md):
+- [What Changed Since
+  1.6.1](https://data-wise.github.io/rmediation/articles/changes-since-cran.md):
 
 ### Methods
 
@@ -34,16 +31,24 @@ Confidence intervals, hypothesis tests and sensitivity analysis
 - [Sensitivity to an Omitted Confounder in Multilevel
   Mediation](https://data-wise.github.io/rmediation/articles/omitted-confounder-sensitivity.md):
 
+### Cookbook
+
+- [RMediation
+  Cookbook](https://data-wise.github.io/rmediation/articles/cookbook.md):
+
 ### Guides
 
-Reporting, upgrading and how the methods work
+Reporting and how the methods work
 
 - [Reporting RMediation in a
   Paper](https://data-wise.github.io/rmediation/articles/reporting.md):
-- [What Changed Since CRAN
-  1.6.1](https://data-wise.github.io/rmediation/articles/changes-since-cran.md):
 - [RMediation Technical
   Notes](https://data-wise.github.io/rmediation/articles/technical-notes.md):
+
+### Reference
+
+- [RMediation Quick
+  Reference](https://data-wise.github.io/rmediation/articles/refcard.md):
 
 ### Project
 

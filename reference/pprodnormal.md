@@ -45,7 +45,7 @@ pprodnormal(
 
 - rho:
 
-  correlation between \\x\\ and \\y\\, where -1 \<`rho` \< 1. The
+  correlation between \\x\\ and \\y\\, where -1 \<= `rho` \<= 1. The
   default value is 0.
 
 - lower.tail:
@@ -71,18 +71,14 @@ A numeric vector of probabilities, one per element of `q`, for
 
 ## Details
 
-This function returns the percentile (probability) and the associated
-error for the distribution of product of mediated effect (two normal
-random variables). To obtain a percentile using a specific method, the
-argument `type` should be specified. The default method is `type="dop"`,
-which is based on the method described by Meeker and Escobar (1994) to
-evaluate the CDF of the distribution of product of two normal random
-variables. `type="MC"` uses the Monte Carlo approach (Tofighi &
-MacKinnon, 2011). `type="all"` prints percentiles using all three
-options. For the method `type="dop"`, the error is the modulus of
-absolute error for the numerical integration (for more information see
-Meeker and Escobar, 1994). For `type="MC"`, the error refers to the
-Monte Carlo error.
+This function returns the percentile (probability) for the distribution
+of product of mediated effect (two normal random variables). To obtain a
+percentile using a specific method, the argument `type` should be
+specified. The default method is `type="dop"`, which is based on the
+method described by Meeker and Escobar (1994) to evaluate the CDF of the
+distribution of product of two normal random variables. `type="MC"` uses
+the Monte Carlo approach (Tofighi & MacKinnon, 2011). `type="all"`
+returns the results of both methods.
 
 ## References
 

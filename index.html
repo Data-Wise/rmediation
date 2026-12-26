@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" sizes="any" href="favicon.ico">
 <link rel="manifest" href="site.webmanifest">
-<script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="lightswitch.js"></script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Inter-0.5.0/font.css" rel="stylesheet">
 <link href="deps/Fira_Code-0.5.0/font.css" rel="stylesheet">
@@ -29,11 +29,11 @@
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.11.3</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,7 @@
     <li><a class="dropdown-item" href="articles/getting-started.html">Getting Started</a></li>
     <li><a class="dropdown-item" href="index.html#installation">Install</a></li>
     <li><a class="dropdown-item" href="articles/methods-comparison.html">Which method should I use?</a></li>
+    <li><a class="dropdown-item" href="articles/changes-since-cran.html">What changed since 1.6.1</a></li>
     <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediation-apps/">Try it online (Shiny apps)</a></li>
   </ul>
 </li>
@@ -60,11 +61,11 @@
     <li><a class="dropdown-item" href="articles/methods-comparison.html">CI methods comparison (DOP, MC, delta)</a></li>
     <li><a class="dropdown-item" href="articles/indirect-effects-lavaan.html">Indirect effects in a lavaan model</a></li>
     <li><a class="dropdown-item" href="articles/serial-mediation-with-medfit.html">Serial mediation with medfit</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
     <li><h6 class="dropdown-header" data-toc-skip>Hypothesis tests</h6></li>
     <li><a class="dropdown-item" href="articles/mbco.html">Testing an indirect effect with MBCO</a></li>
     <li><a class="dropdown-item" href="articles/mbco-semfit.html">MBCO on medfit SEM models</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
     <li><h6 class="dropdown-header" data-toc-skip>Sensitivity</h6></li>
     <li><a class="dropdown-item" href="articles/omitted-confounder-sensitivity.html">Omitted-confounder sensitivity</a></li>
   </ul>
@@ -73,7 +74,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-cookbook" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Cookbook</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-cookbook">
 <li><a class="dropdown-item" href="articles/cookbook.html">All recipes</a></li>
-    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
     <li><h6 class="dropdown-header" data-toc-skip>Recipes by task</h6></li>
     <li><a class="dropdown-item" href="articles/cookbook.html#a-ci-for-ab-from-published-estimates">CIs from estimates and distributions (1-6)</a></li>
     <li><a class="dropdown-item" href="articles/cookbook.html#test-ab-0-with-openmx">MBCO tests (7-8, 10)</a></li>
@@ -85,13 +86,10 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
-<li><a class="dropdown-item" href="articles/refcard.html">Quick Reference</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Use and report</h6></li>
+<li><h6 class="dropdown-header" data-toc-skip>Use and report</h6></li>
     <li><a class="dropdown-item" href="articles/reporting.html">Reporting RMediation in a paper</a></li>
-    <li><a class="dropdown-item" href="articles/changes-since-cran.html">What changed since CRAN 1.6.1</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>How it works</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Background</h6></li>
     <li><a class="dropdown-item" href="articles/technical-notes.html">Technical notes</a></li>
   </ul>
 </li>
@@ -105,16 +103,11 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-project" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Project</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-project">
-<li><h6 class="dropdown-header" data-toc-skip>Release history</h6></li>
-    <li><a class="dropdown-item" href="news/index.html">Changelog (News)</a></li>
-    <li><a class="dropdown-item" href="articles/roadmap.html">Status and roadmap</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Ecosystem</h6></li>
-    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/ecosystem.html">Mediationverse ecosystem</a></li>
-    <li><a class="external-link dropdown-item" href="https://github.com/data-wise/mediationverse/blob/main/STATUS.md">Package status dashboard</a></li>
-    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/roadmap.html">Mediationverse roadmap</a></li>
-    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/contributing.html">Contributing guide</a></li>
-    <li><a class="external-link dropdown-item" href="https://github.com/data-wise/medfit/blob/main/planning/ECOSYSTEM.md">Ecosystem coordination</a></li>
+<li><a class="dropdown-item" href="news/index.html">Changelog</a></li>
+    <li><a class="dropdown-item" href="articles/roadmap.html">Roadmap</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>─────────────</h6></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/ecosystem.html">mediationverse</a></li>
+    <li><a class="external-link dropdown-item" href="https://data-wise.github.io/mediationverse/articles/contributing.html">Contributing</a></li>
   </ul>
 </li>
       </ul>
@@ -123,6 +116,14 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/data-wise/rmediation" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -220,27 +221,27 @@
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="section level3">
-<h3 id="from-cran-stable">From CRAN (Stable)<a class="anchor" aria-label="anchor" href="#from-cran-stable"></a>
+<h3 id="from-cran">From CRAN<a class="anchor" aria-label="anchor" href="#from-cran"></a>
 </h3>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"RMediation"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="from-github-release-1113">From GitHub (release 1.11.3)<a class="anchor" aria-label="anchor" href="#from-github-release-1113"></a>
+<h3 id="from-github-release-1120">From GitHub (release 1.12.0)<a class="anchor" aria-label="anchor" href="#from-github-release-1120"></a>
 </h3>
-<p>CRAN serves RMediation 1.6.1. For the 1.11.3 GitHub release, use the tagged install commands below.</p>
+<p>GitHub carries 1.12.0, which adds t draws to the Monte Carlo intervals; CRAN serves 1.11.3. Use the tagged commands below to pin a release.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Using pak (recommended)</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"Data-Wise/rmediation@v1.11.3"</span><span class="op">)</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"Data-Wise/rmediation@v1.12.0"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Or using remotes</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Data-Wise/rmediation"</span>, ref <span class="op">=</span> <span class="st">"v1.11.3"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Data-Wise/rmediation"</span>, ref <span class="op">=</span> <span class="st">"v1.12.0"</span><span class="op">)</span></span></code></pre></div>
 <p>For the development branch, use <code>@dev</code> or <code>ref = "dev"</code> instead.</p>
 </div>
 <div class="section level3">
-<h3 id="from-r-universe-development-binaries">From r-universe (development binaries)<a class="anchor" aria-label="anchor" href="#from-r-universe-development-binaries"></a>
+<h3 id="from-r-universe">From r-universe<a class="anchor" aria-label="anchor" href="#from-r-universe"></a>
 </h3>
-<p>The development version is also published at the <a href="https://data-wise.r-universe.dev/RMediation" class="external-link">Data-Wise r-universe</a> as a prebuilt binary (no compiler needed):</p>
+<p>The <a href="https://data-wise.r-universe.dev/RMediation" class="external-link">Data-Wise r-universe</a> builds the package from the <code>main</code> branch, which holds the latest release:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
 <span>  <span class="st">"RMediation"</span>,</span>
@@ -378,7 +379,7 @@
 </h3>
 <p><code>mbco(h0, h1)</code> compares a fitted restricted model (<code>h0</code>) with its full model (<code>h1</code>). OpenMx models support asymptotic and bootstrap tests; see <code><a href="reference/mbco.html">?mbco</a></code> for clean-start product-null construction and bootstrap arguments.</p>
 <p>For a product null (<code>a*b = 0</code>), use <code><a href="reference/mbco_product_null.html">mbco_product_null()</a></code> rather than one nonlinear constraint. A single constraint can land on the wrong branch, and OpenMx can silently drop an equality constraint whose Jacobian is zero at the starting values (<a href="https://github.com/OpenMx/OpenMx/issues/433" class="external-link">OpenMx/OpenMx#433</a>). When <code><a href="reference/mbco.html">mbco()</a></code> finds that <code>h0</code> came back identical to <code>h1</code> although its constraint was violated, it refits <code>h0</code> and warns with class <code>RMediation_constraint_not_enforced</code>; the warning cannot tell this cause from a violation within the feasibility tolerance.</p>
-<p>Two medfit <code>SEMFit</code> objects support asymptotic comparisons with <strong>medfit &gt;= 0.8.0</strong> (GitHub/r-universe), without OpenMx:</p>
+<p>Two medfit <code>SEMFit</code> objects support asymptotic comparisons with <strong>medfit &gt;= 0.8.0</strong> (on CRAN), without OpenMx:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">RMediation</span><span class="fu">::</span><span class="va"><a href="reference/memory_exp.html">memory_exp</a></span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
@@ -494,7 +495,7 @@
 <li>
 <a href="https://data-wise.github.io/rmediation/articles/cookbook.html">Cookbook</a>: short recipes that run as written.</li>
 <li>
-<a href="https://data-wise.github.io/rmediation/articles/roadmap.html">Status and Roadmap</a>: what is settled, the CRAN hold and its criteria, and what could come next.</li>
+<a href="https://data-wise.github.io/rmediation/articles/roadmap.html">Status and Roadmap</a>: what is settled and what could come next.</li>
 <li>
 <a href="https://data-wise.github.io/rmediation/articles/technical-notes.html">Technical Notes</a>: why the integrator, the exact CDF, point masses, the densities and the MBCO checks behave as they do.</li>
 </ul>
@@ -585,15 +586,30 @@ https://doi.org/10.3389/fpsyg.2019.02989</code></pre>
 <p>GPL-3</p>
 </div>
 </div>
-  </main><aside class="col-md-3"><div class="links">
+  </main><aside class="col-md-3"><div class="package">
+<h2 data-toc-skip>Package</h2>
+<ul class="list-unstyled">
+<li>
+<div class="package-links">
+<p><a href="news/index.html">Release notes</a> <a href="#installation">Installation</a> <a href="reference/index.html">Function reference</a></p>
+</div>
+<p class="package-badges">
+<strong>Install and cite</strong><br><a href="https://CRAN.R-project.org/package=RMediation" class="external-link"><img alt="CRAN version" height="20" src="https://img.shields.io/cran/v/RMediation?label=CRAN&amp;color=0b5d5e&amp;labelColor=49465f"></a> <a href="https://data-wise.r-universe.dev/RMediation" class="external-link"><img alt="r-universe version" height="20" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdata-wise.r-universe.dev%2Fapi%2Fpackages%2FRMediation&amp;query=%24.Version&amp;label=r-universe&amp;color=0b5d5e&amp;labelColor=49465f"></a> <a href="https://github.com/Data-Wise/rmediation/releases/latest" class="external-link"><img alt="GitHub release" height="20" src="https://img.shields.io/github/v/release/Data-Wise/rmediation?label=GitHub&amp;color=0b5d5e&amp;labelColor=49465f"></a> <a href="https://doi.org/10.3758/s13428-011-0076-x" class="external-link"><img alt="Paper" height="20" src="https://img.shields.io/badge/paper-BRM%202011-0b5d5e?labelColor=49465f"></a> <a href="https://github.com/Data-Wise/rmediation/blob/main/LICENSE" class="external-link"><img alt="License" height="20" src="https://img.shields.io/badge/license-GPL--3-0b5d5e?labelColor=49465f"></a> <a href="https://www.r-pkg.org/pkg/RMediation" class="external-link"><img alt="CRAN downloads" height="20" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcranlogs.r-pkg.org%2Fdownloads%2Ftotal%2Flast-month%2FRMediation&amp;query=%24%5B0%5D.downloads&amp;label=downloads%2Fmonth&amp;color=0b5d5e&amp;labelColor=49465f"></a>
+</p>
+<p class="package-badges">
+<strong>Health</strong><br><a href="https://lifecycle.r-lib.org/articles/stages.html" class="external-link"><img alt="Lifecycle" height="20" src="https://img.shields.io/badge/lifecycle-stable-brightgreen"></a> <a href="https://www.repostatus.org/#active" class="external-link"><img alt="Repo status" height="20" src="https://www.repostatus.org/badges/latest/active.svg"></a> <a href="https://cran.r-project.org/web/checks/check_results_RMediation.html" class="external-link"><img alt="CRAN checks" height="20" src="https://badges.cranchecks.info/worst/RMediation.svg"></a> <a href="https://github.com/Data-Wise/rmediation/actions/workflows/R-CMD-check.yaml" class="external-link"><img alt="R-CMD-check" height="20" src="https://img.shields.io/github/actions/workflow/status/Data-Wise/rmediation/R-CMD-check.yaml?branch=main&amp;label=R-CMD-check"></a> <a href="https://app.codecov.io/gh/Data-Wise/rmediation" class="external-link"><img alt="Codecov" height="20" src="https://codecov.io/gh/Data-Wise/rmediation/branch/main/graph/badge.svg"></a> <a href="https://github.com/Data-Wise/rmediation/actions/workflows/pkgdown.yaml" class="external-link"><img alt="website" height="20" src="https://img.shields.io/github/actions/workflow/status/Data-Wise/rmediation/pkgdown.yaml?branch=main&amp;label=website"></a> <a href="https://github.com/Data-Wise/rmediation/compare/main...dev" class="external-link"><img alt="Commits since release" height="20" src="https://img.shields.io/github/commits-since/Data-Wise/rmediation/latest/dev?label=dev%20since%20release"></a>
+</p>
+</li>
+</ul>
+</div>
+
+<div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
 <li><a href="https://cloud.r-project.org/package=RMediation" class="external-link">View on CRAN</a></li>
 <li><a href="https://github.com/data-wise/rmediation/" class="external-link">Browse source code</a></li>
 <li><a href="https://github.com/data-wise/rmediation/issues" class="external-link">Report a bug</a></li>
 <li><a href="https://data-wise.github.io/mediation-apps/" class="external-link">Try It Online (Shiny apps)</a></li>
-<li><a href="https://github.com/data-wise/rmediation" class="external-link">Source Code</a></li>
-<li><a href="https://github.com/data-wise/rmediation/issues" class="external-link">Report Issues</a></li>
 <li><a href="https://github.com/data-wise/rmediation/issues/new" class="external-link">Request Feature</a></li>
 </ul>
 </div>
@@ -621,18 +637,16 @@ https://doi.org/10.3389/fpsyg.2019.02989</code></pre>
 </ul>
 </div>
 
-
-
   </aside>
 </div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a> Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
+  <p>Developed by <a href="https://orcid.org/0000-0001-8523-7776" class="external-link">Davood Tofighi</a></p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Version {version}</p>
+  <p>Built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a></p>
 </div>
 
     </footer>
