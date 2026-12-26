@@ -97,8 +97,8 @@ for (i in seq_along(param_sets)) {
 
 ### Distribution of Product (DOP)
 
-- **Best for:** Small samples where normality assumptions may not hold; two- and three-variable products
-- **Advantages:** Exact method for product of two or three normals (`ProductNormal3`), maintains Type I error rates
+- **Best for:** Products of two or three coefficients. It treats the estimates as normally distributed, but not their product
+- **Advantages:** Exact for the product of two or three normals (`ProductNormal3`), with no simulation error
 - **Disadvantages:** Limited to products of two or three variables; use MC for more complex functions
 
 ```{r dop-example}
@@ -118,7 +118,7 @@ str(result_dop)
 
 - **Best for:** Complex models with multiple mediators
 - **Advantages:** Flexible, works with complex functions of parameters
-- **Disadvantages:** Requires large sample sizes for stability
+- **Disadvantages:** Limits vary slightly from run to run; use many draws (`n.mc`) and set a seed
 
 ```{r mc-example}
 # Example using MC method
@@ -157,7 +157,7 @@ str(result_asymp)
 
 The modern S7 implementation provides method-specific functionality:
 
-```{r s7-example, eval = FALSE}
+```{r s7-example}
 # Create a ProductNormal object (represents distribution of product)
 pn <- ProductNormal(
   mu = c(0.5, 0.6), # Means of the two variables
@@ -169,16 +169,15 @@ cat("CDF at 0.1:", cdf(pn, q = 0.1), "\n")
 cat("CDF at 0.3:", cdf(pn, q = 0.3), "\n")
 
 # Compute quantiles
-cat("2.5% quantile:", quantile(pn, p = 0.025), "\n")
-cat("97.5% quantile:", quantile(pn, p = 0.975), "\n")
+cat("2.5% quantile:", dist_quantile(pn, p = 0.025), "\n")
+cat("97.5% quantile:", dist_quantile(pn, p = 0.975), "\n")
 
 # Compute confidence interval
 ci_result <- ci(pn, level = 0.95)
-cat("95% Confidence Interval:", ci_result, "\n")
+cat("95% Confidence Interval:", ci_result$CI, "\n")
 
-# Print and summary methods
-show(pn) # Use show instead of print
-summary(pn) # This should work as it's a different S7 method
+# Print the object
+print(pn)
 ```
 
 ## Practical Recommendations

@@ -39,7 +39,7 @@ names(ci(c(a = 0.5, b = 0.6), diag(c(0.08, 0.04)^2), ~ a * b, type = "asymp"))
 
 - **`medci_prototype()` is removed** (1.8.0). It shipped in 1.6.1 as an exported prototype that nothing in the package called. Use `medci()`, or `ci()` on a `ProductNormal`; they return the same intervals.
 - **`pprodnormal3()` rejects an invalid covariance** (1.8.0): one that is not finite and positive semidefinite, including negative variances at very different scales. It used to clamp negative variances to zero.
-- **`mbco()` is stricter** (1.8.0). It checks the constraints of `h0` and `h1` at the fitted solution and signals classed conditions (`RMediation_constraint_violation`, `RMediation_constraint_not_enforced`, `RMediation_h0_refit_failed` and others; the [Quick Reference](refcard.html) lists them). `type = "parametric"` now checks every bootstrap replicate like `type = "semi"` does, and stops with `RMediation_bootstrap_infeasible` when it cannot repair one, where it used to let a bad replicate into the null distribution. Equal-df and reversed model pairs are rejected.
+- **`mbco()` is stricter** (1.8.0). It checks the constraints of `h0` and `h1` at the fitted solution and signals classed conditions (`RMediation_h0_refit`, `RMediation_constraint_not_enforced`, `RMediation_h0_refit_failed` and others; the [Quick Reference](refcard.html) lists them). `type = "parametric"` now checks every bootstrap replicate like `type = "semi"` does, and stops with `RMediation_bootstrap_infeasible` when it cannot repair one, where it used to let a bad replicate into the null distribution. Equal-df and reversed model pairs are rejected.
 - **Defined parameters in `ci(<lavaan>)`** used to stop the whole call on a `:=` that uses another `:=`, and on a product of three or more coefficients under most `type` values. They now return a result (1.10.0); see below.
 
 ## 3. New since 1.6.1
@@ -85,10 +85,6 @@ See the 1.11.1 entry on the [News](../news/index.html) page. It fixes bugs only.
 - `dist_quantile()` on a `ProductNormal` accepts a vector of probabilities.
 - `ci(mu = ..., Sigma = ...)` stops with a message saying to pass the estimates by position; `?ci` lists the numeric-form arguments.
 
-## Which version to cite
-
-Report the tag you ran, not `dev`: [Reporting RMediation in a Paper](reporting.html) lists what to record, and the [Quick Reference](refcard.html) has the one-page summary of functions and result shapes.
-
 ## 6. New in 1.11.2
 
 RMediation installs and loads with S7 1.0.0, including after upgrading S7 from 0.2.2. See the [News](../news/index.html) page for the compatibility fix.
@@ -96,3 +92,7 @@ RMediation installs and loads with S7 1.0.0, including after upgrading S7 from 0
 ## 7. New in 1.11.3
 
 A maintenance release: no function changes and no result changes. `Suggests` now asks for medfit 0.8.0 or later (the SEMFit `mbco()` route needs it, and medfit 0.21.3 is on CRAN), the package build no longer picks up local assistant folders, and the site has a "Where to start" page. See the [News](../news/index.html) page.
+
+## Which version to cite
+
+Report the tag you ran, not `dev`: [Reporting RMediation in a Paper](reporting.html) lists what to record, and the [Quick Reference](refcard.html) has the one-page summary of functions and result shapes.

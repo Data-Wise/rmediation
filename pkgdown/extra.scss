@@ -213,3 +213,9 @@ html[data-bs-theme="dark"] .template-home .home-hero { background: var(--yz-pane
 .template-home p.package-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0 0.35rem; }
 .template-home p.package-badges strong { flex: 0 0 100%; font-size: 0.8rem; color: var(--yz-muted); }
 .template-home p.package-badges br { display: none; }
+
+/* Package-local: a long display formula (the SE in ?medci) scrolls inside the page instead of widening it on a phone. */
+#main mjx-container[display="true"] { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+/* Package-local: seven menus, search and the theme switch need 1093px, so the switch was cut off just above the
+   collapse point (992px). Narrow the search box there. */
+@media (min-width: 992px) and (max-width: 1099.98px) { .navbar #search-input { width: 8rem; } }

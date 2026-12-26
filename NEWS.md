@@ -8,6 +8,10 @@
   unchanged: without `df`, every result is the same as before. `df` stops with an error where it does not apply (other
   interval types, `H0 = TRUE`, a lavaan fit without `quant`, `medci()`, `ProductNormal3`); before, an unknown `df` was ignored. See `?ci`.
 
+## Bug fixes
+
+- `citation("RMediation")` returned nothing because `inst/CITATION` was malformed; it now returns the 2011 article, with its DOI.
+
 # RMediation 1.11.3 (2026-11-30)
 
 A maintenance release. No function or result changes.
