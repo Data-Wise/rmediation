@@ -7,7 +7,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(RMediation)
 ```
 
-CRAN served RMediation 1.6.1 until 1.11.3 reached CRAN on 2026-12-01; releases 1.7.0 to 1.11.2 were on GitHub only (see [Reporting RMediation in a Paper](reporting.html) for how to install a tag). This page lists what can change a number you already have or break code you already wrote. The [News](../news/index.html) page has every change by version; this page does not repeat the bug fixes that only affect rare inputs.
+CRAN served RMediation 1.6.1 until 1.11.3 reached CRAN on 2026-12-01; releases 1.7.0 to 1.11.2, and so far 1.12.0, are on GitHub only (see [Reporting RMediation in a Paper](reporting.html) for how to install a tag). This page lists what can change a number you already have or break code you already wrote. The [News](../news/index.html) page has every change by version; this page does not repeat the bug fixes that only affect rare inputs.
 
 ## 1. Results that changed
 
@@ -92,6 +92,12 @@ RMediation installs and loads with S7 1.0.0, including after upgrading S7 from 0
 ## 7. New in 1.11.3
 
 A maintenance release: no function changes and no result changes. `Suggests` now asks for medfit 0.8.0 or later (the SEMFit `mbco()` route needs it, and medfit 0.21.3 is on CRAN), the package build no longer picks up local assistant folders, and the site has a "Where to start" page. See the [News](../news/index.html) page.
+
+## 8. New in 1.12.0
+
+`ci()`, `ci_mediation_data()` and `ci_serial_mediation_data()` take `df` for Monte Carlo intervals, so each coefficient can be drawn from a t distribution with its own degrees of freedom. Without `df`, every result is the same as in 1.11.3. Where `df` does not apply, for example with another interval type, it now stops with an error; earlier versions ignored it silently. See recipe 5 of the [Cookbook](cookbook.html) and `?ci`.
+
+`citation("RMediation")` now returns the 2011 article; it returned nothing before.
 
 ## Which version to cite
 

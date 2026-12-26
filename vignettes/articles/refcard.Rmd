@@ -15,7 +15,7 @@ One page: which function answers which question. Each row links to the full help
 |---|---|---|
 | a CI for `a*b` from estimates and standard errors | `medci(mu.x, mu.y, se.x, se.y, rho, type = "dop")` | `"dop"` is exact; `"MC"` samples; `"asymp"` is the delta method |
 | a CI for any function of estimates, from their values and covariance | `ci(c(a = .5, b = .6), Sigma, quant = ~ a*b)` | Monte Carlo by default; `type = "asymp"` is the delta method |
-| the same, when the standard errors have few degrees of freedom | add `df = c(a = 8, b = 12)` with `type = "MC"` | t draws; **development version only**, not in 1.11.3 or on CRAN; see [Cookbook](cookbook.html), recipe 5 |
+| the same, when the standard errors have few degrees of freedom | add `df = c(a = 8, b = 12)` with `type = "MC"` | t draws; **new in 1.12.0**, not in 1.11.3, the version on CRAN; see [Cookbook](cookbook.html), recipe 5 |
 | a CI for the indirect effect in a medfit object | `ci()` with a `MediationData` / `SerialMediationData` object | `ci_mediation_data()`, `ci_serial_mediation_data()` |
 | a CI for each `:=` in a `lavaan` fit | `ci(fit)` | the route depends on the form of the `:=`; see "Defined parameters" below |
 | a quantile or probability for any function of estimates | `qMC()`, `pMC()` with `quant = ~ a*b` | Monte Carlo; `p` and `q` are scalars |

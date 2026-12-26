@@ -78,16 +78,16 @@ Traditional methods (e.g., Sobel test) assume the indirect effect *ab* follows a
 install.packages("RMediation")
 ```
 
-### From GitHub (release 1.11.3)
+### From GitHub (release 1.12.0)
 
-CRAN and GitHub carry the same release, 1.11.3 (on CRAN since 2026-12-01). Use the tagged commands below to pin it.
+GitHub carries 1.12.0, which adds t draws to the Monte Carlo intervals; CRAN serves 1.11.3. Use the tagged commands below to pin a release.
 
 ```r
 # Using pak (recommended)
-pak::pak("Data-Wise/rmediation@v1.11.3")
+pak::pak("Data-Wise/rmediation@v1.12.0")
 
 # Or using remotes
-remotes::install_github("Data-Wise/rmediation", ref = "v1.11.3")
+remotes::install_github("Data-Wise/rmediation", ref = "v1.12.0")
 ```
 
 For the development branch, use `@dev` or `ref = "dev"` instead.

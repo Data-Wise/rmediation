@@ -61,7 +61,7 @@ ci(mu, Sigma = S, quant = ~ a * b)[1:3]
 
 `quant` is a formula over the names of `mu`, so any function of the parameters works. Recipe 12 gives single quantiles and probabilities instead.
 
-**Few degrees of freedom (development version only; not in 1.11.3 or on CRAN).** When the standard errors rest on few degrees of freedom, for example after pooling a few imputed datasets, give each coefficient its own `df`. The coefficients are then drawn from t distributions, which usually widens the interval:
+**Few degrees of freedom (new in 1.12.0; not in 1.11.3, the version on CRAN).** When the standard errors rest on few degrees of freedom, for example after pooling a few imputed datasets, give each coefficient its own `df`. The coefficients are then drawn from t distributions, which usually widens the interval:
 
 ```{r mc-df}
 set.seed(1)
