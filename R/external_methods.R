@@ -157,6 +157,12 @@ S7::method(ci, S7::class_any) <- function(object, level = 0.95, type = "dop", n.
     return(do.call(.ci_core, c(list(mu = object, alpha = alpha), args)))
   }
 
+  if (!is.null(args[["df"]])) {
+    stop("`df` needs a formula for lavaan fits: ci(fit, quant = ~ a * b, type = \"MC\", df = c(a = 8, b = 12)).",
+      call. = FALSE
+    )
+  }
+
   # New behavior: Auto-detect defined parameters
   est <- lavaan::parameterEstimates(object)
   defined <- est[est$op == ":=", ]

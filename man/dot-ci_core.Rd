@@ -16,6 +16,7 @@
   H0 = FALSE,
   mu0 = NULL,
   Sigma0 = NULL,
+  df = NULL,
   ...
 )
 }
@@ -69,6 +70,11 @@ normal random variables that satisfy the null hypothesis
 the columns of the lower triangle variance--covariance matrix one
 underneath the other. If it is not provided, then \code{Sigma} is used
 instead.}
+
+\item{df}{degrees of freedom for \code{type="MC"}: one positive number (or \code{Inf}) for each
+element of \code{mu}, matched by name when both have names. Each coefficient is then drawn
+from a t distribution instead of a normal one. See \code{\link{ci}}. The default,
+\code{NULL}, gives normal draws.}
 
 \item{...}{additional arguments.}
 }
