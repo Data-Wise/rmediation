@@ -5,7 +5,11 @@
 - `ci()` and `ci_mediation_data()` accept a medfit fit with a treatment-by-mediator interaction (`InteractionMediationData`).
   `effect = "nie"`, the default, is the indirect effect `a * (b + theta3)`, and `effect = "pie"` is `a * b`, both for a
   treatment change from 0 to 1. The default interval uses the distribution of the product; `"MC"` and `"asymp"` are also
-  available. The direct and total effects are not available yet.
+  available.
+- For such a fit, `effect = "nde"` is the natural direct effect and `effect = "total"` the total effect. They are not
+  products of two paths, so they have only the Monte Carlo interval, and other types stop. The means of the covariates
+  count as fixed. Both need linear models and a medfit later than 0.28.0; with an older one they stop, and `"nie"` and
+  `"pie"` still work.
 - A medfit fit with a link other than the identity, such as a logistic outcome model, gives a warning of class
   `rmediation_link_scale_warning`: the effect is a product of coefficients on the link scale. The numbers do not change.
   medfit has to record the link; it does not for a lavaan model with an ordered outcome, for example.

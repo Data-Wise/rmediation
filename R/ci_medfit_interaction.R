@@ -4,11 +4,12 @@
 # Effects for a treatment change from 0 to 1, with t = theta3:
 #   nie = a * (b + t)   and   pie = a * b
 # (a, b + t) is bivariate normal, so both are products of two normals and the ProductNormal routines apply.
+# nde and total also need the mean of the mediator at treatment 0; see .ci_reference_mean_effect().
 .ci_interaction_mediation_data <- function(object, level = 0.95, type = NULL, n.mc = 1e5, df = NULL,
                                            effect = "nie", ...) {
   .refuse_extra_arguments(...)
   effect <- .check_interaction_effect(effect)
-  type <- .check_interaction_type(type)
+  type <- .check_interaction_type(type, effect)
   checkmate::assert_number(level, lower = 0, upper = 1)
   if (level <= 0 || level >= 1) {
     stop("`level` must be between 0 and 1.", call. = FALSE)
@@ -19,6 +20,9 @@
   }
   if (!is.null(df)) {
     stop("`df` is not supported for a medfit InteractionMediationData; leave it `NULL`.", call. = FALSE)
+  }
+  if (effect %in% c("nde", "total")) {
+    return(.ci_reference_mean_effect(object, effect, level, n.mc))
   }
 
   k <- c("a", "b", "theta3")
@@ -51,12 +55,96 @@
   out
 }
 
+# With t = theta3 and m_ref the mean of the mediator at treatment 0, a weighted sum of coefficients plus a constant:
+#   nde = c_prime + t * m_ref   and   total = nde + a * (b + t)
+# Neither is a product of two normals, so the interval is Monte Carlo only.
+.ci_reference_mean_effect <- function(object, effect, level, n.mc) {
+  ref <- .reference_mean(object, effect)
+  w <- ref$weights
+  paths <- c("a", "b", "theta3", "c_prime")
+  k <- c(paths, names(w))
+  est <- .extract_path_estimates(object, k)
+  # Checked before the reduction to m_ref: the terms of m_ref can cancel, which makes their rounding look large.
+  V <- .symmetric_vcov(.extract_path_vcov(object, k))
+  .check_agreement(est[1:4], c(object@a_path, object@b_path, object@interaction, object@c_prime), paths)
+
+  # Rows give a, b, theta3, c_prime and m_ref as sums of the coefficients.
+  L <- rbind(diag(1, 4, length(k)), c(0, 0, 0, 0, w))
+  mu <- as.numeric(L %*% est) + c(0, 0, 0, 0, ref$constant)
+  Sigma <- L %*% V %*% t(L)
+  # A variance of m_ref that is only rounding is 0.
+  if (abs(Sigma[5, 5]) <= 64 * .Machine$double.eps * sum(abs(V) * abs(outer(L[5, ], L[5, ])))) {
+    Sigma[5, ] <- Sigma[, 5] <- 0
+  }
+
+  value <- function(x) {
+    nde <- x[, 4] + x[, 3] * x[, 5]
+    if (effect == "total") nde + x[, 1] * (x[, 2] + x[, 3]) else nde
+  }
+  m_terms <- c(w * est[-(1:4)], ref$constant)
+  terms <- c(est[4], est[3] * m_terms, if (effect == "total") est[1] * est[2:3])
+  estimate <- S7::prop(object, if (effect == "total") "total_effect" else "nde")
+  .check_agreement(value(t(mu)), estimate, effect, size = max(abs(terms)))
+
+  # mvrnorm() loses small variances next to very large ones, so draw on the scale of the standard errors.
+  s <- sqrt(pmax(diag(Sigma), 0))
+  s[s == 0] <- 1
+  draws <- value(sweep(.mc_draws(n.mc, mu / s, Sigma / outer(s, s))$draws, 2, s, "*"))
+  limits <- stats::quantile(draws, c((1 - level) / 2, (1 + level) / 2), names = FALSE)
+  SE <- stats::sd(draws)
+  list(
+    CI = c(lower = limits[1], upper = limits[2]),
+    Estimate = estimate,
+    SE = SE,
+    effect = effect,
+    type = "MC",
+    level = level,
+    n.mc = n.mc,
+    MC.Error = SE / sqrt(n.mc)
+  )
+}
+
+# medfit's mediator_reference_mean(), or NULL for a medfit without it.
+.reference_mean_accessor <- function() {
+  name <- "mediator_reference_mean"
+  if (name %in% getNamespaceExports("medfit")) getExportedValue("medfit", name)
+}
+
+# m_ref as a list of `weights`, named by coefficient, and a `constant`; an error when medfit does not give it.
+.reference_mean <- function(object, effect) {
+  start <- paste0("There is no interval for effect = \"", effect, "\" here: ")
+  delta <- "medfit has a delta-method interval: confint(fit, parm = \"effects\")."
+  other <- setdiff(.recorded_links(object), "identity")
+  if (length(other)) {
+    stop(start, "it needs linear models, and this fit has a model with a ", paste(other, collapse = " and a "),
+      " link. ", delta,
+      call. = FALSE
+    )
+  }
+  accessor <- .reference_mean_accessor()
+  if (is.null(accessor)) {
+    stop(start, "it needs a medfit later than 0.28.0, which gives the mean of the mediator at treatment 0. ",
+      "Your ", delta,
+      call. = FALSE
+    )
+  }
+  ref <- accessor(object)
+  if (is.null(ref)) {
+    stop(start, "medfit does not give the mean of the mediator at treatment 0 for this fit. The usual reasons are a ",
+      "model that is not linear, standardized estimates, a fit whose data or estimates were changed, or one made by ",
+      "an older medfit. Please refit the model or extract it again, unstandardized, with a current medfit.",
+      call. = FALSE
+    )
+  }
+  ref
+}
+
 # Robust covariance matrices (lavaan's MLR, sandwich) are symmetric only up to rounding, by more than isSymmetric()
 # allows by default. The tolerance is on the correlation scale, so it does not depend on the units of the variables.
 .symmetric_vcov <- function(V) {
   V <- unname(V)
   if (!all(is.finite(V)) || any(abs(V - t(V)) > 1e-8 * sqrt(outer(abs(diag(V)), abs(diag(V)))))) {
-    stop("The covariance matrix of a, b and theta3 must be finite and symmetric.", call. = FALSE)
+    stop("The covariance matrix of the coefficients must be finite and symmetric.", call. = FALSE)
   }
   (V + t(V)) / 2
 }
@@ -74,18 +162,18 @@
 
 .check_interaction_effect <- function(effect) {
   if (!checkmate::test_string(effect) || !effect %in% c("nie", "pie", "nde", "total")) {
-    stop("`effect` must be \"nie\" or \"pie\".", call. = FALSE)
-  }
-  if (effect %in% c("nde", "total")) {
-    stop("There is no interval for effect = \"", effect, "\" yet: it needs the mean of the mediator at treatment 0, ",
-      "which medfit does not give. medfit has a delta-method interval: confint(fit, parm = \"effects\").",
-      call. = FALSE
-    )
+    stop("`effect` must be \"nie\", \"pie\", \"nde\" or \"total\".", call. = FALSE)
   }
   effect
 }
 
-.check_interaction_type <- function(type) {
+.check_interaction_type <- function(type, effect) {
+  if (effect %in% c("nde", "total")) {
+    if (!is.null(type) && !(checkmate::test_string(type) && tolower(type) == "mc")) {
+      stop("effect = \"", effect, "\" is not a product of two paths, so it has only `type` = \"MC\".", call. = FALSE)
+    }
+    return("MC")
+  }
   if (is.null(type)) {
     return("dop")
   }
@@ -108,8 +196,9 @@
 }
 
 # A coefficient that disagrees with medfit's own value means that a name points to something else.
-.check_agreement <- function(ours, medfit_value, labels) {
-  ok <- abs(ours - medfit_value) <= 1e-8 * pmax(1, abs(medfit_value))
+# The tolerance is relative to `size`; for a sum, that is its largest term.
+.check_agreement <- function(ours, medfit_value, labels, size = abs(medfit_value)) {
+  ok <- abs(ours - medfit_value) <= 1e-8 * pmax(1, size)
   if (length(ok) != length(labels) || !all(ok %in% TRUE)) {
     stop("The coefficients of this medfit object do not agree with its own value of: ",
       paste(labels[!ok %in% TRUE], collapse = ", "), ". Please refit the model.",

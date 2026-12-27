@@ -98,7 +98,8 @@
 #'
 #' @description
 #' Computes confidence intervals for the indirect effect from a medfit
-#' fit using RMediation's methods (DOP, Monte Carlo, etc.). `ci()` gives the same result.
+#' fit using RMediation's methods (DOP, Monte Carlo, etc.). For a fit with a treatment-by-mediator interaction, the
+#' direct and total effects are also available. `ci()` gives the same result.
 #'
 #' @param object A `MediationData`, `SerialMediationData` or `InteractionMediationData` object from the medfit
 #'   package. `ci_mediation_data()` passes a serial fit on to `ci_serial_mediation_data()`. Other classes stop with an
@@ -106,24 +107,26 @@
 #' @param level Confidence level (default 0.95 for 95% CI)
 #' @param type Type of CI method: "dop" (Distribution of Product),
 #'   "MC" (Monte Carlo), or "asymp" (asymptotic normal). A serial fit has only the Monte Carlo interval, which
-#'   is its default; another type gives a warning.
+#'   is its default; another type gives a warning. The effects `"nde"` and `"total"` of an interaction fit also have
+#'   only `"MC"`, which is their default; another type is an error.
 #' @param n.mc Number of Monte Carlo samples (for type = "MC")
 #' @param df Degrees of freedom of the paths, for type = "MC" only: one value per path, in the
 #'   order a, b (or a, d1, d2, ..., b), or named by path. Each path is then drawn from a t
 #'   distribution instead of a normal one; see the section on t draws in [ci()]. The default,
 #'   `NULL`, gives normal draws. For an interaction fit only `NULL` is allowed.
 #' @param effect The effect to compute. An interaction fit has `"nie"`, the indirect effect `a * (b + theta3)`, and
-#'   `"pie"`, the pure indirect effect `a * b`. Other fits have only `"nie"`.
+#'   `"pie"`, the pure indirect effect `a * b`. With a medfit later than 0.28.0 it also has `"nde"`, the natural direct
+#'   effect, and `"total"`, the total effect. Other fits have only `"nie"`.
 #' @param ... Additional arguments passed to underlying methods. An interaction fit accepts none.
 #'
 #' @return A list with components:
 #'   \item{CI}{The confidence interval (lower, upper)}
 #'   \item{Estimate}{Point estimate of the effect. For a simple fit it is the mean of the product, `a * b` plus the
 #'     covariance of a and b (simulated for `type = "MC"`). For a serial fit it is the product of all paths, and for an
-#'     interaction fit medfit's `nie` or `pie`.}
+#'     interaction fit medfit's own value of the effect.}
 #'   \item{SE}{Standard error of the effect}
 #'   \item{MC.Error}{For `type = "MC"` with a simple or interaction fit: the simulation standard error of the mean of
-#'     the simulated products. For an interaction fit `Estimate` is not that mean.}
+#'     the simulated effects. For an interaction fit `Estimate` is not that mean.}
 #'   For a simple fit, `type = "all"` gives a list with one such list for each method.
 #'
 #'   A serial fit also has `type`, `level`, `n.mc` and `k`, the number of paths between mediators; it has no `MC.Error`,
@@ -144,14 +147,22 @@
 #'
 #' With a treatment-by-mediator interaction `theta3`, the effects are those of medfit for a treatment change from 0
 #' to 1. `Estimate` is medfit's own value. For `"asymp"` the interval is centered on the mean of the product
-#' instead, so with correlated paths `Estimate` is not its midpoint. The direct and total effects are not available
-#' yet; medfit has a delta-method interval for them, `confint(fit, parm = "effects")`.
+#' instead, so with correlated paths `Estimate` is not its midpoint.
+#'
+#' The natural direct effect is `c_prime + theta3 * m_ref`, where `m_ref` is the mean of the mediator at treatment 0,
+#' and the total effect is `"nde"` plus `"nie"`. They are not products of two paths, so they have only the Monte Carlo
+#' interval. Each draw takes all coefficients together, and the total effect uses the same draw for both of its parts.
+#' The means of the covariates, and of an offset, count as fixed, as in medfit's standard errors by default.
+#'
+#' Both effects need linear models and a medfit later than 0.28.0, which gives `m_ref`; without it they stop. medfit
+#' has a delta-method interval for them, `confint(fit, parm = "effects")`.
 #'
 #' ## Outcomes that are not linear
 #'
 #' When a model of the fit has a link other than the identity, such as a logistic outcome model, the effect is a
 #' product of coefficients on the link scale and not a change in the mean of the outcome. A warning of class
-#' `rmediation_link_scale_warning` says so. The numbers do not depend on it. The warning can only use what medfit
+#' `rmediation_link_scale_warning` says so. The numbers do not depend on it. The effects `"nde"` and `"total"` stop
+#' instead. The warning can only use what medfit
 #' records:
 #'
 #' - A serial fit from medfit 0.21.3 does not record its link, and gives no warning.
@@ -170,7 +181,7 @@
 #'   for most applications.
 #'
 #' - **"MC"**: Monte Carlo simulation. Samples from the joint distribution
-#'   of a and b to estimate the CI. Use `n.mc` to control precision.
+#'   of a and b to estimate the CI, or of all coefficients of `"nde"` and `"total"`. Use `n.mc` to control precision.
 #'
 #' - **"asymp"**: Normal approximation with the mean and standard deviation of the product of two normals, so it is
 #'   centered on a*b plus the covariance of a and b. It is close to the delta method but not the same; for that, use
@@ -197,6 +208,11 @@
 #'
 #' # Compute CI using Monte Carlo
 #' ci(med_data, type = "MC", n.mc = 10000)
+#'
+#' # With a treatment-by-mediator interaction: the natural direct effect
+#' fit_xm <- lm(Y ~ X * M + C, data = mydata)
+#' int_data <- extract_mediation(fit_m, model_y = fit_xm, treatment = "X", mediator = "M")
+#' ci(int_data, effect = "nde")
 #' }
 #'
 #' @seealso
@@ -217,6 +233,7 @@ ci_mediation_data <- function(object, level = 0.95, type = "dop",
     return(ci_serial_mediation_data(object, level = level, type = type, n.mc = n.mc, df = df, effect = effect, ...))
   }
   if (inherits(object, "medfit::InteractionMediationData")) {
+    if (missing(type)) type <- NULL # the default depends on the effect
     return(.ci_interaction_mediation_data(object,
       level = level, type = type, n.mc = n.mc, df = df, effect = effect, ...
     ))
