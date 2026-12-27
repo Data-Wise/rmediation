@@ -141,7 +141,8 @@
   # Extract parameters
   se.x <- sqrt(Sigma[1, 1])
   se.y <- sqrt(Sigma[2, 2])
-  rho <- .cov_to_rho(Sigma[1, 2], se.x, se.y)
+  # A factor without variance has no correlation (0 / 0); its covariance is 0, so 0 gives the right moments.
+  rho <- if (se.x == 0 || se.y == 0) 0 else .cov_to_rho(Sigma[1, 2], se.x, se.y)
   mu.x <- mu[1]
   mu.y <- mu[2]
 

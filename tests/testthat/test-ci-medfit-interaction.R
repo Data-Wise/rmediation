@@ -70,6 +70,54 @@ test_that("every type gives medfit's estimate and the documented elements", {
   expect_equal(mc$CI, ci(correlated)$CI, tolerance = .03)
 })
 
+test_that("the asymp interval has the mean and SD of the product, not the estimate or the dop interval", {
+  m <- fit@estimates[k]
+  for (effect in c("nie", "pie")) {
+    nie <- effect == "nie"
+    # Moments of a * f by hand, with f = b + theta3 or f = b
+    f <- m[["b"]] + if (nie) m[["theta3"]] else 0
+    var_a <- S[1, 1]
+    var_f <- S[2, 2] + if (nie) S[3, 3] + 2 * S[2, 3] else 0
+    cov_af <- S[1, 2] + if (nie) S[1, 3] else 0
+    center <- m[["a"]] * f + cov_af
+    se <- sqrt(m[["a"]]^2 * var_f + f^2 * var_a + 2 * m[["a"]] * f * cov_af + var_a * var_f + cov_af^2)
+    r <- ci(correlated, type = "asymp", effect = effect, level = .9)
+    expect_equal(r$SE, se, tolerance = 1e-10)
+    expect_equal(r$CI, c(lower = center - stats::qnorm(.95) * se, upper = center + stats::qnorm(.95) * se),
+      tolerance = 1e-10
+    )
+    # The two wrong intervals this test is for are far enough away to fail it.
+    expect_gt(abs(center - r$Estimate), .005)
+    expect_gt(max(abs(r$CI - ci(correlated, effect = effect, level = .9)$CI)), .005)
+  }
+})
+
+test_that("the effects are contrasts of fitted means from 0 to 1, also for a treatment coded 0 and 2", {
+  d2 <- transform(d, X = 2 * X)
+  m2 <- stats::lm(M ~ X + C, d2)
+  y2 <- stats::lm(Y ~ X * M + C, d2)
+  f2 <- extract(y2, m = m2)
+  med <- function(x) stats::predict(m2, data.frame(X = x, C = 0))
+  out <- function(x, x_m) stats::predict(y2, data.frame(X = x, M = med(x_m), C = 0))
+  effect <- function(x, to) unname(out(x, to) - out(x, 0))
+  expect_equal(ci(f2)$Estimate, effect(1, 1))
+  expect_equal(ci(f2, effect = "pie")$Estimate, effect(0, 1))
+  # As the help says: half of the effect between the groups is another number for nie, and the same for pie.
+  e <- f2@estimates
+  expect_equal(effect(2, 2) / 2, e[["a"]] * (e[["b"]] + 2 * e[["theta3"]]))
+  expect_gt(abs(effect(2, 2) / 2 - ci(f2)$Estimate), .01)
+  expect_equal(effect(0, 2) / 2, ci(f2, effect = "pie")$Estimate)
+})
+
+test_that("the result of each kind of fit has the elements in the help", {
+  one <- c("CI", "Estimate", "SE")
+  expect_named(ci(simple, type = "MC", n.mc = 100), c(one, "MC.Error"))
+  expect_named(ci(simple, type = "dop"), one)
+  expect_length(ci(simple, type = "all", n.mc = 100), 3)
+  expect_warning(r <- ci(serial, type = "all", n.mc = 100), "only a Monte Carlo interval")
+  expect_named(r, c(one, "type", "level", "n.mc", "k"))
+})
+
 test_that("type ignores case, prodclin means dop, and dop is the default", {
   dop <- ci(fit, type = "dop")
   for (r in list(ci(fit), ci(fit, type = "DOP"), ci(fit, type = "prodclin"), ci_mediation_data(fit))) {
@@ -174,12 +222,62 @@ test_that("fits of other designs and engines agree with medfit", {
   }
 })
 
+test_that("a covariance matrix that is symmetric only up to rounding works, and one that is not stops", {
+  shift <- function(size) {
+    f <- correlated
+    V <- f@vcov
+    V["a", "b"] <- V["a", "b"] + size * sqrt(V["a", "a"] * V["b", "b"])
+    S7::props(f, check = FALSE) <- list(vcov = V)
+    f
+  }
+  for (effect in c("nie", "pie")) {
+    expect_false(isSymmetric(shift(1e-11)@vcov[k, k]))
+    expect_equal(ci(shift(1e-11), effect = effect), ci(correlated, effect = effect), tolerance = 1e-8)
+    expect_error(ci(shift(1e-6), effect = effect), "must be finite and symmetric")
+  }
+})
+
+test_that("a robust covariance matrix of a mediator far from 0 works", {
+  skip_if_not_installed("lavaan")
+  for (seed in 1:3) {
+    set.seed(seed)
+    x <- rbinom(300, 1, .5)
+    m <- 120 + 5 * x + rnorm(300, 0, 10)
+    d3 <- data.frame(X = x, M = m, Y = .3 * m + .2 * x + .1 * x * m + rnorm(300))
+    d3$XM <- d3$X * d3$M
+    model <- "M ~ a*X\n Y ~ b*M + cp*X + theta3*XM"
+    # lavaan warns that the variances differ by a factor of more than 1000
+    robust <- suppressWarnings(lavaan::sem(model, d3, estimator = "MLR", meanstructure = TRUE, fixed.x = FALSE))
+    f <- extract(stats::lm(Y ~ X * M, d3), m = stats::lm(M ~ X, d3))
+    V <- f@vcov
+    V[k, k] <- unclass(lavaan::vcov(robust))[k, k]
+    S7::props(f, check = FALSE) <- list(vcov = V)
+    r <- ci(f)
+    expect_true(r$CI[["lower"]] < f@nie && f@nie < r$CI[["upper"]])
+  }
+})
+
+test_that("n.mc and level reach the routines, and MC.Error is SE / sqrt(n.mc)", {
+  for (f in list(simple, correlated)) {
+    r <- seeded(ci(f, type = "MC", n.mc = 400))
+    expect_equal(r$MC.Error, r$SE / 20)
+    expect_false(isTRUE(all.equal(seeded(ci(f, type = "MC", n.mc = 800))$CI, r$CI)))
+  }
+  for (type in c("dop", "MC", "asymp")) {
+    widths <- vapply(c(.8, .95), function(l) diff(seeded(ci(simple, type = type, level = l, n.mc = 5000))$CI), 1)
+    expect_lt(widths[1], .8 * widths[2])
+  }
+})
+
 test_that("a factor without variance stops for dop and works for MC", {
   fixed <- correlated
   V <- fixed@vcov
   V["a", ] <- V[, "a"] <- 0
   fixed@vcov <- V
   expect_error(ci(fixed), "type = 'mc'")
+  asymp <- ci(fixed, type = "asymp") # b + theta3 times the constant a
+  half <- stats::qnorm(.975) * abs(fit@a_path) * sqrt(sum(S[2:3, 2:3]))
+  expect_equal(asymp$CI, c(lower = fit@nie - half, upper = fit@nie + half))
   expect_equal(seeded(ci(fixed, type = "MC", n.mc = 1e4))$SE,
     abs(fit@a_path) * sqrt(sum(S[2:3, 2:3])),
     tolerance = .05

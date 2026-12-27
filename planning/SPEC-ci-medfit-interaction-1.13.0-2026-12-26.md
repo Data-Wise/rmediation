@@ -42,8 +42,9 @@ Rules:
   existing call depends on them being ignored. Other methods keep their behavior.
 - **`level`:** strictly between 0 and 1. **`n.mc`:** at least 2; with one draw, `SE` is `NA`.
 
-**Treatment contrast.** medfit defines these effects for a change from 0 to 1, whatever the coding. For a treatment coded 0/2 they describe
-half of the observed contrast. The help page says so and advises 0/1 coding. RMediation does not rescale.
+**Treatment contrast.** medfit defines these effects for a change from 0 to 1, whatever the coding. For a treatment coded 0/2 they are
+half of the observed contrast only without an interaction; with one, half of the observed `nie` is `a * (b + 2 * theta3)`.
+The help page says so and advises 0/1 coding. RMediation does not rescale.
 
 ## Computation
 
@@ -93,7 +94,7 @@ serial fit gives `CI` (named), `Estimate`, `SE`, `type` (`"MC (serial mediation)
 2. **Agreement with medfit.** Compare `a`, `b` and `theta3` with `@a_path`, `@b_path` and `@interaction`, and the effect with medfit's
    value; stop if any differs by more than `1e-8 * max(1, abs(value))`. Use the formula's value, not the mean of the product or of the
    draws. Checking the paths also catches a wrong `theta3` when `a` is 0.
-3. **Covariance.** Finite entries, and symmetric within rounding.
+3. **Covariance.** Finite entries, and symmetric within rounding (1e-8 on the correlation scale).
 
 ## Outcome scale
 
