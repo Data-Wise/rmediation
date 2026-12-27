@@ -30,7 +30,7 @@ for (type in c("dop", "MC", "asymp")) {
 }
 ```
 
-`"dop"` is exact. `"MC"` agrees up to Monte Carlo error. The delta-method interval is symmetric and differs because the product is skewed.
+`"dop"` is exact. `"MC"` agrees up to Monte Carlo error. The `"asymp"` interval is a normal approximation: it is symmetric and differs because the product is skewed.
 
 ## 3. The distribution of the product
 

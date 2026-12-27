@@ -47,7 +47,8 @@ A list with components:
 \item{CI}{The confidence interval (lower, upper)}
 \item{Estimate}{Point estimate of indirect effect (a*b)}
 \item{SE}{Standard error of indirect effect}
-\item{type}{Method used for CI computation}
+\item{MC.Error}{Monte Carlo error of the estimate, for \code{type = "MC"} only}
+With \code{type = "all"}, a list with one such list for each method.
 }
 \description{
 Computes confidence intervals for the indirect effect from a medfit
@@ -57,6 +58,9 @@ MediationData object using RMediation's methods (DOP, Monte Carlo, etc.).
 This method extracts the a and b path coefficients from the MediationData
 object, along with their standard errors and covariance, and computes
 confidence intervals using RMediation's methods.
+
+The effect is for a treatment change of one unit, such as from 0 to 1. For a treatment coded 0 and 2 it describes
+half of the difference between the groups, so code a two-group treatment as 0 and 1.
 \subsection{Method Options}{
 \itemize{
 \item \strong{"dop"}: Distribution of Product method. Uses the exact or approximate
@@ -64,7 +68,9 @@ distribution of the product of two normal random variables. Recommended
 for most applications.
 \item \strong{"MC"}: Monte Carlo simulation. Samples from the joint distribution
 of a and b to estimate the CI. Use \code{n.mc} to control precision.
-\item \strong{"asymp"}: Asymptotic normal approximation using the delta method.
+\item \strong{"asymp"}: Normal approximation with the mean and standard deviation of the product of two normals, so it is
+centered on a*b plus the covariance of a and b. It is close to the delta method but not the same; for that, use
+\code{ci()} with a formula and \code{type = "asymp"}.
 Fast but may be inaccurate for small samples or non-normal distributions.
 }
 }

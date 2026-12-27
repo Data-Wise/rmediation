@@ -1,3 +1,13 @@
+# RMediation (development version)
+
+## Documentation
+
+- The help pages, README and articles called every `type = "asymp"` interval the delta method. That is right for `ci()` with a
+  formula. For `medci()`, a `ProductNormal` and a medfit fit, it is a normal interval with the mean and standard deviation of
+  the product, which is close but not the same. No numbers change.
+- `?ci_mediation_data` says that the effect is for a treatment change of one unit, such as from 0 to 1. It no longer promises a
+  `type` element, which the result never had.
+
 # RMediation 1.12.2 (2026-12-26)
 
 One fix for wrong results: rerun `ci_mediation_data()` if you gave it a serial or an interaction fit, with any release
