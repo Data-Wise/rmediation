@@ -125,9 +125,10 @@ interval is still approximate: when both paths are 0, the 95\% interval contains
 distribution of the product of two normal random variables. Recommended
 for most applications.
 \item \strong{"MC"}: Monte Carlo simulation. Samples from the joint distribution
-of a and b to estimate the CI, or of all coefficients of \code{"nde"} and \code{"total"}. Use \code{n.mc} to control precision.
+of a and b to estimate the CI, of a and \code{b + theta3} for the \code{"nie"} of an interaction fit, or of all coefficients
+of \code{"nde"} and \code{"total"}. Use \code{n.mc} to control precision.
 \item \strong{"asymp"}: Normal approximation with the mean and standard deviation of the product of two normals, so it is
-centered on a*b plus the covariance of a and b. It is close to the delta method but not the same; for that, use
+centered on a*b plus the covariance of a and b (with \code{b + theta3} for b in the \code{"nie"} of an interaction fit). It is close to the delta method but not the same; for that, use
 \code{ci()} with a formula and \code{type = "asymp"}.
 Fast but may be inaccurate for small samples or non-normal distributions.
 }

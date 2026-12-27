@@ -164,9 +164,9 @@ dist_quantile <- S7::new_generic("dist_quantile", "object")
 #' number per coefficient; \code{Inf} keeps that coefficient normal. Named values are matched by
 #' name, and need names on the estimates too; unnamed values follow the order of the estimates,
 #' or, for a lavaan fit, the order in which the coefficients first appear in \code{quant}.
-#' \code{df} works for numeric estimates, \code{\link{ProductNormal}} objects, medfit
-#' objects, and lavaan fits with a \code{quant} formula. The default, \code{NULL}, gives normal
-#' draws.
+#' \code{df} works for numeric estimates, \code{\link{ProductNormal}} objects, simple and
+#' serial medfit fits, and lavaan fits with a \code{quant} formula. The default, \code{NULL}, gives
+#' normal draws.
 #'
 #' It is meant for estimates whose standard errors have few degrees of freedom, such as
 #' estimates pooled over a few imputed datasets with Rubin's rules (Barnard & Rubin, 1999).

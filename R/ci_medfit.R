@@ -186,10 +186,11 @@
 #'   for most applications.
 #'
 #' - **"MC"**: Monte Carlo simulation. Samples from the joint distribution
-#'   of a and b to estimate the CI, or of all coefficients of `"nde"` and `"total"`. Use `n.mc` to control precision.
+#'   of a and b to estimate the CI, of a and `b + theta3` for the `"nie"` of an interaction fit, or of all coefficients
+#'   of `"nde"` and `"total"`. Use `n.mc` to control precision.
 #'
 #' - **"asymp"**: Normal approximation with the mean and standard deviation of the product of two normals, so it is
-#'   centered on a*b plus the covariance of a and b. It is close to the delta method but not the same; for that, use
+#'   centered on a*b plus the covariance of a and b (with `b + theta3` for b in the `"nie"` of an interaction fit). It is close to the delta method but not the same; for that, use
 #'   `ci()` with a formula and `type = "asymp"`.
 #'   Fast but may be inaccurate for small samples or non-normal distributions.
 #'
