@@ -83,7 +83,8 @@
 #'   `ci_mediation_data()` passes on to `ci_serial_mediation_data()`. Other classes stop with an error.
 #' @param level Confidence level (default 0.95 for 95% CI)
 #' @param type Type of CI method: "dop" (Distribution of Product),
-#'   "MC" (Monte Carlo), or "asymp" (asymptotic normal)
+#'   "MC" (Monte Carlo), or "asymp" (asymptotic normal). A serial fit has only the Monte Carlo interval, which
+#'   is its default; another type gives a warning.
 #' @param n.mc Number of Monte Carlo samples (for type = "MC")
 #' @param df Degrees of freedom of the paths, for type = "MC" only: one value per path, in the
 #'   order a, b (or a, d1, d2, ..., b), or named by path. Each path is then drawn from a t
@@ -155,7 +156,8 @@ ci_mediation_data <- function(object, level = 0.95, type = "dop",
   }
   if (inherits(object, "medfit::InteractionMediationData")) {
     stop("`ci_mediation_data()` does not support a medfit InteractionMediationData: a * b would leave the ",
-      "treatment-by-mediator interaction out of the indirect effect. With your object as `fit`, use\n",
+      "treatment-by-mediator interaction out of the indirect effect. With your object as `fit`, the estimate is ",
+      "`fit@nie` and this gives its interval:\n",
       "  k <- c(\"a\", \"b\", \"theta3\")\n",
       "  ci(fit@estimates[k], fit@vcov[k, k], quant = ~ a * (b + theta3))",
       call. = FALSE
@@ -218,7 +220,13 @@ ci_serial_mediation_data <- function(object, level = 0.95, type = "MC",
   # Defensive guard against a mean/covariance order mismatch: the mean vector
   # passed to mvrnorm must align row-for-row with Sigma.
   stopifnot(length(all_paths) == nrow(Sigma))
+  type <- match.arg(tolower(type), c("mc", "dop", "asymp", "all", "prodclin"))
   df <- .check_mc_df(df, length(all_paths), c("a", d_labels, "b"), type)
+  if (type != "mc") {
+    warning("Serial mediation has only a Monte Carlo interval here; using it instead of type = \"", type, "\".",
+      call. = FALSE
+    )
+  }
   sims <- .mc_draws(n.mc, all_paths, Sigma, df)
   products <- apply(sims$draws, 1, prod)
   alpha <- 1 - level
