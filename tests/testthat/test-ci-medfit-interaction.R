@@ -525,6 +525,17 @@ test_that("an impossible covariance matrix stops for every effect that uses it",
       V
     }, effect), "positive semi-definite")
     expect_no_error(run(identity, effect))
+    # The same when other coefficients have much larger variances
+    use_reference(means * c(1, 1e-7), offset_mean)
+    V <- wide@vcov
+    by <- c(1, 1, 1, 1, 1, 1e7)
+    V[names(six), names(six)] <- fixed(V6, "c_prime") * outer(by, by)
+    V["c_prime", "theta3"] <- V["theta3", "c_prime"] <- .001
+    e <- wide@estimates
+    e[["m_C"]] <- 1e7 * e[["m_C"]]
+    big <- set_props(wide, estimates = e, vcov = V)
+    expect_error(ci(big, effect = effect, n.mc = 100), "positive semi-definite")
+    use_reference(means, offset_mean)
     # Rounding is no reason to stop
     expect_no_error(run(function(V) {
       V <- fixed(V, "theta3")

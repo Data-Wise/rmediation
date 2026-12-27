@@ -27,7 +27,7 @@
 
   k <- c("a", "b", "theta3")
   mu <- .extract_path_estimates(object, k)
-  V <- .checked_vcov(.extract_path_vcov(object, k))
+  V <- .checked_vcov(.extract_path_vcov(object, k), mu)
   .check_agreement(mu, c(object@a_path, object@b_path, object@interaction), k)
 
   # Rows give the two factors of the effect as sums of a, b and theta3.
@@ -67,7 +67,7 @@
   k <- c(paths, names(w))
   est <- .extract_path_estimates(object, k)
   # Checked before the reduction to m_ref: the terms of m_ref can cancel, which makes their rounding look large.
-  V <- .checked_vcov(.extract_path_vcov(object, k))
+  V <- .checked_vcov(.extract_path_vcov(object, k), est)
   .check_agreement(est[1:4], c(object@a_path, object@b_path, object@interaction, object@c_prime), paths)
 
   # Rows give a, b, theta3, c_prime and m_ref as sums of the coefficients.
@@ -201,12 +201,12 @@
 }
 
 # Checks the covariance matrix of the coefficients itself: a sum of coefficients can hide that it is impossible.
-.checked_vcov <- function(V) {
+.checked_vcov <- function(V, est) {
   V <- .symmetric_vcov(V)
   v <- diag(V)
   fixed <- v == 0
-  # A coefficient without variance has no covariance either, apart from rounding.
-  valid <- all(v >= 0) && all(abs(V[fixed, ]) <= 1e-12 * max(abs(V)))
+  # A coefficient without variance has no covariance either, apart from rounding next to its estimate.
+  valid <- all(v >= 0) && all(abs(V[fixed, ]) <= 1e-8 * outer(abs(est[fixed]), sqrt(v)))
   if (valid && !all(fixed)) {
     s <- sqrt(v[!fixed])
     R <- V[!fixed, !fixed, drop = FALSE] / s / rep(s, each = length(s))

@@ -159,8 +159,8 @@
 #' the mediator model out of it.
 #'
 #' Center each covariate that has a product with the treatment or the mediator, such as `X:C`. The paths of medfit are
-#' those where the covariate is 0, but `m_ref` uses its mean, so without centering `"nde"` and `"total"` mix the two and
-#' are not averages over the data.
+#' those where the covariate is 0, but `m_ref` uses its mean. Without centering, `"total"` mixes the two and is not an
+#' average over the data; the same holds for `"nde"` when the outcome model has a product such as `X:C`.
 #'
 #' ## Outcomes that are not linear
 #'

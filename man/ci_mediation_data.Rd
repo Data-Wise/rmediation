@@ -95,8 +95,8 @@ has a delta-method interval for them, \code{confint(fit, parm = "effects")}, but
 the mediator model out of it.
 
 Center each covariate that has a product with the treatment or the mediator, such as \code{X:C}. The paths of medfit are
-those where the covariate is 0, but \code{m_ref} uses its mean, so without centering \code{"nde"} and \code{"total"} mix the two and
-are not averages over the data.
+those where the covariate is 0, but \code{m_ref} uses its mean. Without centering, \code{"total"} mixes the two and is not an
+average over the data; the same holds for \code{"nde"} when the outcome model has a product such as \code{X:C}.
 }
 
 \subsection{Outcomes that are not linear}{
