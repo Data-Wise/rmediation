@@ -104,6 +104,9 @@ MOVE=$later run 1 "main moved" "main that moves during the checks" publish --not
 git push -q -f origin "$first:refs/heads/main"
 git remote set-url --push origin "$tmp/elsewhere.git"
 run 2 "not Data-Wise/rmediation" "a push address of another repository" publish --notes "$tmp/notes" --yes
+git remote set-url --push origin https://gitlab.com/Data-Wise/rmediation.git
+run 2 "not Data-Wise/rmediation" "the same name on another host" publish --notes "$tmp/notes" --yes
+git remote set-url --push origin "$tmp/elsewhere.git"
 git remote set-url --delete --push origin "$tmp/elsewhere.git"; clean
 
 # The working tree does not count, only main on GitHub does.

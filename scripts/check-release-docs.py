@@ -10,8 +10,8 @@ Checks, against `Version:` in DESCRIPTION:
   3. "GitHub is N releases ahead, at X" in the roadmap;
   4. wording for unreleased work, such as "new after 1.12.2" or "a medfit later than 0.28.0". It is right while NEWS.md
      starts with "(development version)" and stale once it does not;
-  5. each medfit version that a document asks for is one that DESCRIPTION or the code in R/ names, and on a line about
-     `"nde"` it is the one in the error message of ci();
+  5. each medfit version that a document asks for is one that DESCRIPTION or the code in R/ names, and the first one after
+     `"nde"` in a paragraph is the one in the error message of ci();
   6. every exported function is in an article, a vignette or the README, or in NOT_IN_ARTICLES with a reason.
 --released also fails when NEWS.md still starts with "(development version)"; scripts/release.sh uses it.
 
@@ -29,8 +29,8 @@ NOT_IN_ARTICLES = {
 }
 VERSION = r"\d+\.\d+\.\d+"
 PINS = {
-    "pak": re.compile(r"rmediation@v([\w.]*\w)", re.I),
-    "remotes": re.compile(r"rmediation\"\s*,\s*ref\s*=\s*\"v([\w.]*\w)", re.I),
+    "pak": re.compile(r"rmediation@v([\w.-]*\w)", re.I),
+    "remotes": re.compile(r"rmediation\"\s*,\s*ref\s*=\s*\"v([\w.-]*\w)", re.I),
 }
 UNRELEASED = re.compile(rf"\b(?:new|added|changed|fixed)\s+after\s+{VERSION}|\(after\s+{VERSION}\)|\blater\s+than\s+{VERSION}", re.I)
 MEDFIT = re.compile(rf"\bmedfit`?\s*(?:\(\s*)?(?:>=\s*)?({VERSION})(?=(?:`|\))?(?P<later>\s+or\s+later)?)", re.I)
@@ -93,14 +93,16 @@ def find(root, released=False):
             for hit in hits:
                 if hit[1] != version:
                     bad(path, text, hit.start(), f"installs v{hit[1]}, DESCRIPTION has {version}")
+        seen = 0
         for hit in MEDFIT.finditer(text):
-            asks = hit["later"] or ">=" in hit[0]
-            if asks and hit[1] not in known:
+            if not (hit["later"] or ">=" in hit[0]):
+                continue
+            about = text[seen:hit.start()].rsplit("\n\n", 1)[-1]  # the paragraph, from the requirement before this one
+            seen = hit.end()
+            if hit[1] not in known:
                 bad(path, text, hit.start(), f"asks for medfit {hit[1]}, which neither DESCRIPTION nor R/ names")
-            elif asks and nde and hit[1] != nde[1]:
-                line = text[text.rfind("\n", 0, hit.start()) + 1:].split("\n", 1)[0]
-                if '"nde"' in line:
-                    bad(path, text, hit.start(), f"asks for medfit {hit[1]} for \"nde\", and ci() for {nde[1]}")
+            elif nde and hit[1] != nde[1] and '"nde"' in about:
+                bad(path, text, hit.start(), f"asks for medfit {hit[1]} for \"nde\", and ci() for {nde[1]}")
     if not developing:
         for path in [*readers, *sorted((root / "R").glob("*.R"))]:
             text = read(path)

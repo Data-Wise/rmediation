@@ -52,7 +52,8 @@ cd "$root"
 # git and gh must mean the same repository, whatever the environment says.
 for url in "$(git remote get-url origin)" "$(git remote get-url --push origin)"; do
   case "$(echo "${url%.git}" | tr '[:upper:]' '[:lower:]')" in
-    *[/:]data-wise/rmediation) ;;
+    https://github.com/data-wise/rmediation | git@github.com:data-wise/rmediation) ;;
+    ssh://git@github.com/data-wise/rmediation | /*/data-wise/rmediation) ;; # the last is a local copy, as in the test
     *) setup "origin is $url, not $repo" ;;
   esac
 done
@@ -120,7 +121,8 @@ check_site() {
   echo "release: waiting for $site to show $version"
   until has news/index.html "RMediation $version" && has index.html "rmediation@$tag"; do
     [ "$(date +%s)" -lt "$deadline" ] || { echo "  FAIL  the site does not show $version after $wait_min min; see the pkgdown run of $tag."
-      echo "        If that run was cancelled: gh workflow run pkgdown.yaml --repo $repo --ref $tag"; return 1; }
+      echo "        If it was cancelled, rerun it (gh run list --repo $repo --workflow pkgdown.yaml --branch $tag, then"
+      echo "        gh run rerun ID): a rerun keeps the rule of scripts/site-deploy-ok.sh, a dispatch does not."; return 1; }
     sleep "$pause"
   done
   echo "  ok    News and the install command show $version"

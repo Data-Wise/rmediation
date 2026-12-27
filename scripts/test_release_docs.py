@@ -59,6 +59,11 @@ expect("a command for a development version", swap("README.md", "@v2.1.0", "@v2.
 expect("a command without a tag", swap("README.md", "@v2.1.0", ""), "no pak command")
 expect("the wrong medfit for nde", swap("README.md", "`shown()`", "`shown()`\n`\"nde\"` needs medfit 0.8.0 or later"),
        "README.md:6: asks for medfit 0.8.0 for \"nde\"")
+expect("the same on the next line", swap("README.md", "`shown()`", "`shown()`\n`\"nde\"` needs\nmedfit 0.8.0 or later"),
+       "README.md:7: asks for medfit 0.8.0 for \"nde\"")
+expect("two requirements in one sentence", swap("README.md", "`shown()`",
+       "`shown()`\nThe test needs medfit 0.8.0 or later, `\"nde\"` needs medfit 0.9.0 or later, and mbco() medfit 0.8.0 or later"))
+expect("a command for a release candidate", swap("README.md", "@v2.1.0", "@v2.1.0-rc1"), "README.md:3: installs v2.1.0-rc1")
 expect("an old release in CLAUDE.md", swap("CLAUDE.md", "2.1.0", "2.0.0"), "CLAUDE.md:2")
 expect("an old roadmap", swap("vignettes/articles/roadmap.Rmd", "2.1.0", "2.0.0"), "roadmap.Rmd:1")
 expect("an old roadmap that says one release", swap("vignettes/articles/roadmap.Rmd", "two releases ahead, at 2.1.0", "one release ahead, at 2.0.0"),
