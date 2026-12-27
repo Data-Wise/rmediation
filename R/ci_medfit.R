@@ -156,7 +156,8 @@ ci_mediation_data <- function(object, level = 0.95, type = "dop",
   }
   if (inherits(object, "medfit::InteractionMediationData")) {
     stop("`ci_mediation_data()` does not support a medfit InteractionMediationData: a * b would leave the ",
-      "treatment-by-mediator interaction out of the indirect effect. With your object as `fit`, use\n",
+      "treatment-by-mediator interaction out of the indirect effect. With your object as `fit`, the estimate is `fit@nie` ",
+      "and this gives its interval:\n",
       "  k <- c(\"a\", \"b\", \"theta3\")\n",
       "  ci(fit@estimates[k], fit@vcov[k, k], quant = ~ a * (b + theta3))",
       call. = FALSE

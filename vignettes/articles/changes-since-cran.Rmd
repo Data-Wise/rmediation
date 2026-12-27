@@ -110,7 +110,7 @@ The functions that refuse `df`, such as `cdf()` and `medci()`, no longer evaluat
 **`ci_mediation_data()` could return a wrong indirect effect without a warning, in every release from 1.5.0 to 1.12.1, including 1.11.3 on CRAN.** It did not check which kind of medfit object it was given:
 
 - A **serial** fit gave `a * b` and left out the paths between the mediators. It now gives the whole chain.
-- An **interaction** fit gave `a * b` and left out the treatment-by-mediator interaction. It now stops and shows a call that works.
+- An **interaction** fit gave `a * b` and left out the treatment-by-mediator interaction. It now stops and shows how to get the estimate and its interval.
 
 Rerun any such call. If you stay on 1.11.3, use `ci()` on a serial fit, which was always right. Simple fits were right and give the same numbers.
 

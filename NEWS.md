@@ -8,7 +8,7 @@ since 1.5.0. All other results are the same as in 1.12.1.
 - **`ci_mediation_data()` returned a wrong indirect effect, without a warning, for two kinds of medfit objects; rerun such
   calls.** For a `SerialMediationData` it gave `a * b` and left out the paths between the mediators; it now gives the whole
   chain, as `ci()` does. For an `InteractionMediationData` it gave `a * b` and left out the interaction; it now stops and
-  shows a call that works. All releases since 1.5.0 are affected. `ci()` on the object, and `ci_mediation_data()` on a
+  shows how to get the estimate and its interval. All releases since 1.5.0 are affected. `ci()` on the object, and `ci_mediation_data()` on a
   `MediationData`, were right and are unchanged.
 - `ci_mediation_data()` and `ci_serial_mediation_data()` name the class they got when it is not one they support.
 - `ci()` and `ci_serial_mediation_data()` ignored `type` for a serial fit and always gave a Monte Carlo interval. They still
