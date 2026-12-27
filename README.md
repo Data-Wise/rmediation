@@ -313,7 +313,7 @@ The default screen keeps only admissible (positive-definite) grid points; use
 | `mbco()` | Asymptotic and OpenMx bootstrap MBCO hypothesis tests; the result records its provenance in `@provenance` (versions, `type`, `R`, `RNGkind()`, run time; not the seed) |
 | `mbco_product_null()` | MBCO test of a product null (`a*b = 0`, serial products) as an intersection-union test over single-path nulls, avoiding the wrong-branch failure of one nonlinear constraint |
 | `ml_omitted_confounder()` | Sensitivity of two-level (1-1-1) indirect effects to an omitted confounder (Tofighi & Kelley, 2016) |
-| `ci_mediation_data()`, `ci_serial_mediation_data()` | CI for a medfit `MediationData` or `SerialMediationData` object (also reached through `ci()`) |
+| `ci_mediation_data()`, `ci_serial_mediation_data()` | CI for a medfit `MediationData`, `SerialMediationData` or (after 1.12.2) `InteractionMediationData` object (also reached through `ci()`) |
 | `pprodnormal()` | CDF of product of two normals |
 | `qprodnormal()` | Quantiles of product of two normals |
 | `dprodnormal()` | Exact density of the product of two normals |

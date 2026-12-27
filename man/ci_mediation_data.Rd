@@ -11,6 +11,7 @@ ci_mediation_data(
   type = "dop",
   n.mc = 1e+05,
   df = NULL,
+  effect = "nie",
   ...
 )
 
@@ -20,12 +21,14 @@ ci_serial_mediation_data(
   type = "MC",
   n.mc = 1e+05,
   df = NULL,
+  effect = "nie",
   ...
 )
 }
 \arguments{
-\item{object}{A \code{MediationData} object from the medfit package, or a \code{SerialMediationData} object, which
-\code{ci_mediation_data()} passes on to \code{ci_serial_mediation_data()}. Other classes stop with an error.}
+\item{object}{A \code{MediationData}, \code{SerialMediationData} or \code{InteractionMediationData} object from the medfit
+package. \code{ci_mediation_data()} passes a serial fit on to \code{ci_serial_mediation_data()}. Other classes stop with an
+error.}
 
 \item{level}{Confidence level (default 0.95 for 95\% CI)}
 
@@ -38,9 +41,12 @@ is its default; another type gives a warning.}
 \item{df}{Degrees of freedom of the paths, for type = "MC" only: one value per path, in the
 order a, b (or a, d1, d2, ..., b), or named by path. Each path is then drawn from a t
 distribution instead of a normal one; see the section on t draws in \code{\link[=ci]{ci()}}. The default,
-\code{NULL}, gives normal draws.}
+\code{NULL}, gives normal draws. For an interaction fit only \code{NULL} is allowed.}
 
-\item{...}{Additional arguments passed to underlying methods}
+\item{effect}{The effect to compute. An interaction fit has \code{"nie"}, the indirect effect \code{a * (b + theta3)}, and
+\code{"pie"}, the pure indirect effect \code{a * b}. Other fits have only \code{"nie"}.}
+
+\item{...}{Additional arguments passed to underlying methods. An interaction fit accepts none.}
 }
 \value{
 A list with components:
@@ -49,10 +55,13 @@ A list with components:
 \item{SE}{Standard error of indirect effect}
 \item{MC.Error}{Monte Carlo error of the estimate, for \code{type = "MC"} only}
 With \code{type = "all"}, a list with one such list for each method.
+
+A serial fit also has \code{type}, \code{level}, \code{n.mc} and \code{k}, the number of paths between mediators. An interaction fit
+also has \code{effect}, \code{type} and \code{level}, and \code{n.mc} for \code{type = "MC"}; it has no \code{type = "all"}.
 }
 \description{
 Computes confidence intervals for the indirect effect from a medfit
-MediationData object using RMediation's methods (DOP, Monte Carlo, etc.).
+fit using RMediation's methods (DOP, Monte Carlo, etc.). \code{ci()} gives the same result.
 }
 \details{
 This method extracts the a and b path coefficients from the MediationData
@@ -61,6 +70,28 @@ confidence intervals using RMediation's methods.
 
 The effect is for a treatment change of one unit, such as from 0 to 1. For a treatment coded 0 and 2 it describes
 half of the difference between the groups, so code a two-group treatment as 0 and 1.
+\subsection{Treatment-by-mediator interaction}{
+
+With a treatment-by-mediator interaction \code{theta3}, the effects are those of medfit for a treatment change from 0
+to 1. \code{Estimate} is medfit's own value. For \code{"asymp"} the interval is centered on the mean of the product
+instead, so with correlated paths \code{Estimate} is not its midpoint. The direct and total effects are not available
+yet; medfit has a delta-method interval for them, \code{confint(fit, parm = "effects")}.
+}
+
+\subsection{Outcomes that are not linear}{
+
+When a model of the fit has a link other than the identity, such as a logistic outcome model, the effect is a
+product of coefficients on the link scale and not a change in the mean of the outcome. A warning of class
+\code{rmediation_link_scale_warning} says so. The numbers do not depend on it. A fit that does not record its link, such
+as a serial fit from medfit 0.21.3, gives no warning.
+}
+
+\subsection{What "exact" means}{
+
+\code{"dop"} gives the quantiles of the product of two normal variables without simulation error. The coverage of the
+interval is still approximate: when both paths are 0, the 95\% interval contains 0 much more often than 95\%.
+}
+
 \subsection{Method Options}{
 \itemize{
 \item \strong{"dop"}: Distribution of Product method. Uses the exact or approximate

@@ -37,42 +37,6 @@ test_that("ci_mediation_data() gives a serial fit its whole chain", {
   expect_error(ci_mediation_data(serial, type = "dop", df = nu), "type = \"MC\"")
 })
 
-test_that("ci_mediation_data() stops for an interaction fit, and the call it suggests works", {
-  skip_if_not("InteractionMediationData" %in% getNamespaceExports("medfit"))
-  fit <- suppressMessages(
-    medfit::extract_mediation(fit_m, model_y = stats::lm(Y ~ X * M, d), treatment = "X", mediator = "M")
-  )
-  skip_if_not(inherits(fit, "medfit::InteractionMediationData"))
-  msg <- tryCatch(ci_mediation_data(fit), error = conditionMessage)
-  expect_match(msg, "InteractionMediationData")
-  code <- regmatches(msg, regexpr("k <- .*theta3\\)\\)", msg))
-  r <- seeded(eval(parse(text = code)))
-  expect_equal(r$Estimate, fit@nie, tolerance = .01)
-  # leaving the interaction out, as before, is far from it
-  expect_gt(abs(fit@a_path * fit@b_path - fit@nie), .05)
-})
-
-test_that("with correlated paths, the suggested call gives the interval and fit@nie the estimate", {
-  skip_if_not_installed("lavaan")
-  skip_if_not("InteractionMediationData" %in% getNamespaceExports("medfit"))
-  model <- "M ~ a*X\n Y ~ b*M + cp*X + t3*X:M"
-  lav <- suppressWarnings(lavaan::sem(model, d, meanstructure = TRUE, estimator = "MLR", fixed.x = FALSE))
-  fit <- suppressMessages(medfit::extract_mediation(lav, treatment = "X", mediator = "M", outcome = "Y"))
-  msg <- tryCatch(ci_mediation_data(fit), error = conditionMessage)
-  expect_match(msg, "the estimate is `fit@nie`", fixed = TRUE)
-  k <- c("a", "b", "theta3")
-  L <- rbind(c(1, 0, 0), c(0, 1, 1))
-  V <- L %*% fit@vcov[k, k] %*% t(L)
-  expect_gt(abs(V[1, 2]), 1e-4) # the paths are correlated here
-  set.seed(2)
-  r <- ci(fit@estimates[k], fit@vcov[k, k], quant = ~ a * (b + theta3), n.mc = 1e6)
-  # the interval is the exact one of the product of `a` and `b + theta3`
-  exact <- ci(ProductNormal(mu = as.numeric(L %*% fit@estimates[k]), Sigma = V))
-  expect_equal(unname(r[[1]]), exact$CI, tolerance = .005)
-  # the simulated mean is shifted by the covariance, so it is not medfit's estimate
-  expect_equal(r$Estimate - fit@nie, V[1, 2], tolerance = .3)
-})
-
 test_that("simple fits are unchanged", {
   pn <- ProductNormal(
     mu = c(simple@a_path, simple@b_path), Sigma = unname(simple@vcov[c("a", "b"), c("a", "b")])
@@ -120,7 +84,7 @@ test_that("objects saved by another R session keep their class", {
     ci_mediation_data(saved$serial, n.mc = 1000)$Estimate,
     saved$serial@a_path * saved$serial@d_path * saved$serial@b_path
   )
-  expect_error(ci_mediation_data(saved$interaction), "InteractionMediationData")
+  expect_equal(ci_mediation_data(saved$interaction)$Estimate, saved$interaction@nie)
 })
 
 test_that("a serial fit warns when another interval type is asked for, and uses Monte Carlo", {
@@ -147,7 +111,7 @@ run_suggestion <- function(fit) {
 
 test_that("ci() names an unsupported class whatever the other arguments are", {
   for (cls in c("ParallelMediationData", "JointMediationData", "ClusterMediationData", "TwoLevelMediationData",
-                "TwoLevelParallelMediationData", "InteractionMediationData", "SEMFit")) {
+                "TwoLevelParallelMediationData", "SEMFit")) {
     fit <- structure(list(), class = c(paste0("medfit::", cls), "S7_object"))
     for (args in list(list(), list(type = "mc"), list(type = "other"), list(level = 2), list(n.mc = -1))) {
       expect_error(do.call(ci, c(list(fit), args)), paste0("No method defined for class: medfit::", cls))
@@ -180,10 +144,4 @@ test_that("the calls suggested by ci() work on real fits", {
   sem <- .fit_sem("M ~ a*X\nY ~ b*M + cp*X", d)
   r <- run_suggestion(sem)
   expect_equal(r$Estimate, prod(stats::coef(sem)[c("a", "b")]), tolerance = .01)
-
-  interaction <- suppressMessages(
-    medfit::extract_mediation(fit_m, model_y = stats::lm(Y ~ X * M, d), treatment = "X", mediator = "M")
-  )
-  skip_if_not(inherits(interaction, "medfit::InteractionMediationData"))
-  expect_equal(run_suggestion(interaction)$Estimate, interaction@nie, tolerance = .01)
 })
