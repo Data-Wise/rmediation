@@ -111,8 +111,10 @@
 # x * y as the rounded products and their rounding errors, whose sum is exact (Dekker's product).
 .exact_products <- function(x, y) {
   high <- function(v) {
+    scale <- ifelse(abs(v) > 2^990, 2^-28, 1) # a power of 2, so that `big` does not overflow
+    v <- v * scale
     big <- 134217729 * v # 2^27 + 1 splits the 53 bits in two halves
-    big - (big - v)
+    (big - (big - v)) / scale
   }
   p <- x * y
   xh <- high(x)

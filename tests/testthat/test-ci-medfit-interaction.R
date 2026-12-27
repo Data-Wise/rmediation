@@ -546,6 +546,9 @@ test_that("the variance of the reference mean has no rounding of its own", {
   expect_identical(.exact_quadratic(c(1, 1e7), matrix(c(1e14 + 1, -1e7, -1e7, 1), 2)), 1)
   # (1 + 2^-30)^2 needs more digits than a double has
   expect_identical(.exact_sum_of_products(c(1 + 2^-30, -1, -1), c(1 + 2^-30, 1, 2^-29)), 2^-60)
+  # Sizes near the largest double do not overflow in the split
+  expect_identical(.exact_quadratic(1, matrix(2^1000)), 2^1000)
+  expect_identical(.exact_quadratic(c(1, 1), 2^950 * matrix(c(2, -1, -1, 2), 2)), 2^951)
   set.seed(2)
   R <- crossprod(matrix(stats::rnorm(25), 5))
   w <- stats::rnorm(5)
