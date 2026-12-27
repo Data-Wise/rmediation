@@ -128,8 +128,8 @@ for most applications.
 of a and b to estimate the CI, of a and \code{b + theta3} for the \code{"nie"} of an interaction fit, or of all coefficients
 of \code{"nde"} and \code{"total"}. Use \code{n.mc} to control precision.
 \item \strong{"asymp"}: Normal approximation with the mean and standard deviation of the product of two normals, so it is
-centered on a*b plus the covariance of a and b (with \code{b + theta3} for b in the \code{"nie"} of an interaction fit). It is close to the delta method but not the same; for that, use
-\code{ci()} with a formula and \code{type = "asymp"}.
+centered on a*b plus the covariance of a and b (with \code{b + theta3} for b in the \code{"nie"} of an interaction fit).
+It is close to the delta method but not the same; for that, use \code{ci()} with a formula and \code{type = "asymp"}.
 Fast but may be inaccurate for small samples or non-normal distributions.
 }
 }
