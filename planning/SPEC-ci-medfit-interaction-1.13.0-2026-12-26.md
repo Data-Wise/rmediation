@@ -2,7 +2,7 @@
 
 **Proposal:** `planning/PROPOSAL-ecosystem-integration-2026-12-26.md`
 **Status:** revised 2026-12-26 after an adverse review (Neon xhigh and Codex Sol high, 14 confirmed findings, all addressed here).
-No code written. **1.13.0 waits for medfit** to give access to the mediator's reference mean (request below, not filed).
+No code written. **1.13.0 waits for medfit** to give access to the mediator's reference mean (request below, filed as Data-Wise/medfit#820).
 **Evidence:** RMediation 1.12.2; medfit 0.21.3.9000 and 0.28.0.9000. Numbers come from simulated data, one dataset each,
 unless stated.
 
@@ -166,14 +166,14 @@ These verify arithmetic and rules. **Coverage in real samples is not shown** and
 ## Tasks
 
 - [x] **S0** Class check in `ci_mediation_data()` (1.12.2)
-- [ ] **S1** medfit: file the request (maintainer's go-ahead), wait for the accessor, set the minimum medfit version for `nde` and `total`
+- [ ] **S1** medfit: request filed (Data-Wise/medfit#820); wait for the accessor, set the minimum medfit version for `nde` and `total`
 - [ ] **S2** Tell the missingmed session about `effect`, the link-scale warning and its class, **before** merging S4 to S6
-- [ ] **S3** Register each class on its own
+- [x] **S3** Register each class on its own
 - [ ] **S4** `ci()` for interaction fits: all four effects, checks, result shape; `ci_mediation_data()` passes them on, and its messages
       for other classes list the interaction class as supported
 - [ ] **S5** `effect` on simple and serial fits
 - [ ] **S6** Outcome scale
-- [ ] **S7** Fallback messages
+- [x] **S7** Fallback messages
 - [ ] **S8** Help pages for the interaction method, a cookbook recipe, the refcard, README, NEWS
 - [ ] **S9** `scripts/check-local.sh`, adversarial review, release matrix
 
@@ -187,7 +187,7 @@ the version needed; `nie` and `pie` work.
 - The variance of the covariate means.
 - Changes to the results of simple, serial or `ProductNormal3` objects.
 
-## Request to medfit (not filed)
+## Request to medfit (filed 2026-12-26: Data-Wise/medfit#820)
 
 **Title:** Public access to the mediator's reference mean for linear `InteractionMediationData` fits
 

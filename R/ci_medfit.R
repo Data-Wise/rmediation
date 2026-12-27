@@ -160,17 +160,10 @@ ci_mediation_data <- function(object, level = 0.95, type = "dop",
     if (missing(type)) type <- "MC"
     return(ci_serial_mediation_data(object, level = level, type = type, n.mc = n.mc, df = df, ...))
   }
-  if (inherits(object, "medfit::InteractionMediationData")) {
-    stop("`ci_mediation_data()` does not support a medfit InteractionMediationData: a * b would leave the ",
-      "treatment-by-mediator interaction out of the indirect effect. With your object as `fit`, the estimate is ",
-      "`fit@nie` and this gives its interval:\n",
-      "  k <- c(\"a\", \"b\", \"theta3\")\n",
-      "  ci(fit@estimates[k], fit@vcov[k, k], quant = ~ a * (b + theta3))",
-      call. = FALSE
-    )
-  }
   if (!S7::S7_inherits(object, medfit::MediationData)) {
+    hint <- .medfit_class_hint(object)
     stop("`ci_mediation_data()` needs a medfit MediationData or SerialMediationData, not `", class(object)[1], "`.",
+      if (nzchar(hint)) "\n", hint,
       call. = FALSE
     )
   }
@@ -267,31 +260,64 @@ ci_serial_mediation_data <- function(object, level = 0.95, type = "MC",
   paste0("d", seq_along(mu@d_path))
 }
 
-# Dynamic method registration in .onLoad (called from zzz.R)
+# Dynamic method registration in .onLoad (called from zzz.R). Each step runs on its own, so that one medfit class
+# that is missing or fails does not leave the others without a method.
 .register_medfit_methods <- function() {
-  if (requireNamespace("medfit", quietly = TRUE)) {
-    tryCatch(
-      {
-        # Register ci method for MediationData
-        MediationData_class <- medfit::MediationData
-        S7::method(ci, MediationData_class) <- ci_mediation_data
-
-        # Register ci method for SerialMediationData
-        SerialMediationData_class <- medfit::SerialMediationData
-        S7::method(ci, SerialMediationData_class) <- ci_serial_mediation_data
-
-        # requireNamespace() loads medfit even when RMediation is loaded first.
-        .register_semfit_mbco()
-      },
-      error = function(e) {
-        # Make registration failure visible (but non-fatal): the functions remain
-        # available as regular exported functions, but a broken S7 registration
-        # should be diagnosable rather than silently swallowed.
-        packageStartupMessage(
-          "RMediation: failed to register medfit S7 methods: ",
-          conditionMessage(e)
-        )
-      }
-    )
+  if (!requireNamespace("medfit", quietly = TRUE)) {
+    return(invisible(NULL))
   }
+  steps <- list(
+    function() .register_medfit_ci("MediationData", ci_mediation_data),
+    function() .register_medfit_ci("SerialMediationData", ci_serial_mediation_data),
+    function() .register_semfit_mbco()
+  )
+  for (step in steps) {
+    # Non-fatal but visible: the exported functions still work without the S7 methods.
+    tryCatch(step(), error = function(e) {
+      packageStartupMessage("RMediation: failed to register medfit S7 methods: ", conditionMessage(e))
+    })
+  }
+  invisible(NULL)
+}
+
+# Older medfit versions lack some classes; those are skipped.
+.register_medfit_ci <- function(name, method) {
+  if (name %in% getNamespaceExports("medfit")) {
+    cls <- getExportedValue("medfit", name)
+    S7::method(ci, cls) <- method
+  }
+  invisible(NULL)
+}
+
+# What to do instead for a medfit class without a ci() method; "" for any other object. The formulas were checked on
+# fits of each class; the other classes get none until one is.
+.medfit_class_hint <- function(object) {
+  is_a <- function(names) inherits(object, paste0("medfit::", names))
+  if (is_a("InteractionMediationData")) {
+    return(paste0(
+      "The indirect effect includes the treatment-by-mediator interaction, so it is not a * b. With your object as ",
+      "`fit`, the estimate is `fit@nie` and this gives its interval:\n",
+      "  k <- c(\"a\", \"b\", \"theta3\")\n",
+      "  ci(fit@estimates[k], fit@vcov[k, k], quant = ~ a * (b + theta3))"
+    ))
+  }
+  if (is_a("ParallelMediationData")) {
+    return(paste0(
+      "With your object as `fit`, this example gives the interval of the total indirect effect for two mediators; ",
+      "for more, add a3, b3 and so on:\n",
+      "  k <- c(\"a1\", \"b1\", \"a2\", \"b2\")\n",
+      "  ci(fit@estimates[k], fit@vcov[k, k], quant = ~ a1 * b1 + a2 * b2)"
+    ))
+  }
+  if (is_a("SEMFit")) {
+    return(paste0(
+      "Give the coefficients and a formula. With your object as `fit`, this example is for paths labeled a and b:\n",
+      "  k <- c(\"a\", \"b\")\n",
+      "  ci(coef(fit)[k], vcov(fit)[k, k], quant = ~ a * b)"
+    ))
+  }
+  if (is_a(c("JointMediationData", "ClusterMediationData", "TwoLevelMediationData", "TwoLevelParallelMediationData"))) {
+    return("This medfit class is not supported yet.")
+  }
+  ""
 }
