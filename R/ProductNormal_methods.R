@@ -118,25 +118,25 @@ S7::method(print, ProductNormal) <- function(x, ...) {
 #' @return The object \code{object} invisibly.
 #' @export
 S7::method(summary, ProductNormal) <- function(object, ...) {
+  vars <- names(object@mu)
+  if (is.null(vars)) vars <- rep("", length(object@mu))
+  unnamed <- vars %in% c("", NA)
+  vars[unnamed] <- paste0("V", seq_along(vars))[unnamed]
+
   cat("ProductNormal Distribution Summary\n")
   cat("==================================\n")
   cat("Number of variables:", length(object@mu), "\n\n")
 
   cat("Means:\n")
-  base::print.default(data.frame(
-    Variable = paste0("V", seq_along(object@mu)),
-    Mean = object@mu
-  ))
+  print(data.frame(Variable = vars, Mean = unname(object@mu)), row.names = FALSE)
 
   cat("\nStandard Deviations:\n")
   sds <- sqrt(diag(object@Sigma))
-  base::print.default(data.frame(
-    Variable = paste0("V", seq_along(sds)),
-    SD = sds
-  ))
+  print(data.frame(Variable = vars, SD = unname(sds)), row.names = FALSE)
 
   cat("\nCorrelation Matrix:\n")
   cor_mat <- cov2cor(object@Sigma)
+  dimnames(cor_mat) <- list(vars, vars)
   base::print.default(round(cor_mat, 4))
 
   invisible(object)

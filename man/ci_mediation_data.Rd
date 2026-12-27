@@ -24,12 +24,14 @@ ci_serial_mediation_data(
 )
 }
 \arguments{
-\item{object}{A MediationData object from the medfit package}
+\item{object}{A \code{MediationData} object from the medfit package, or a \code{SerialMediationData} object, which
+\code{ci_mediation_data()} passes on to \code{ci_serial_mediation_data()}. Other classes stop with an error.}
 
 \item{level}{Confidence level (default 0.95 for 95\% CI)}
 
 \item{type}{Type of CI method: "dop" (Distribution of Product),
-"MC" (Monte Carlo), or "asymp" (asymptotic normal)}
+"MC" (Monte Carlo), or "asymp" (asymptotic normal). A serial fit has only the Monte Carlo interval, which
+is its default; another type gives a warning.}
 
 \item{n.mc}{Number of Monte Carlo samples (for type = "MC")}
 
