@@ -91,7 +91,12 @@ interval. Each draw takes all coefficients together, and the total effect uses t
 The means of the covariates, and of an offset, count as fixed, as in medfit's standard errors by default.
 
 Both effects need linear models and a medfit later than 0.28.0, which gives \code{m_ref}; without it they stop. medfit
-has a delta-method interval for them, \code{confint(fit, parm = "effects")}.
+has a delta-method interval for them, \code{confint(fit, parm = "effects")}, but an older medfit can leave an offset of
+the mediator model out of it.
+
+Center each covariate that has a product with the treatment or the mediator, such as \code{X:C}. The paths of medfit are
+those where the covariate is 0, but \code{m_ref} uses its mean. Without centering, \code{"total"} mixes the two and is not an
+average over the data; the same holds for \code{"nde"} when the outcome model has a product such as \code{X:C}.
 }
 
 \subsection{Outcomes that are not linear}{

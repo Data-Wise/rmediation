@@ -155,7 +155,12 @@
 #' The means of the covariates, and of an offset, count as fixed, as in medfit's standard errors by default.
 #'
 #' Both effects need linear models and a medfit later than 0.28.0, which gives `m_ref`; without it they stop. medfit
-#' has a delta-method interval for them, `confint(fit, parm = "effects")`.
+#' has a delta-method interval for them, `confint(fit, parm = "effects")`, but an older medfit can leave an offset of
+#' the mediator model out of it.
+#'
+#' Center each covariate that has a product with the treatment or the mediator, such as `X:C`. The paths of medfit are
+#' those where the covariate is 0, but `m_ref` uses its mean. Without centering, `"total"` mixes the two and is not an
+#' average over the data; the same holds for `"nde"` when the outcome model has a product such as `X:C`.
 #'
 #' ## Outcomes that are not linear
 #'

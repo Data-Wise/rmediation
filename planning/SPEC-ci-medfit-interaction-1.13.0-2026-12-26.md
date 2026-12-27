@@ -93,9 +93,10 @@ serial fit gives `CI` (named), `Estimate`, `SE`, `type` (`"MC (serial mediation)
 1. **Names.** Find every coefficient by a unique name in `estimates` and in both dimnames of `vcov`. Today the row positions are used for the
    columns too, so permuted columns give wrong entries silently. Stop if a name is missing.
 2. **Agreement with medfit.** Compare `a`, `b` and `theta3` with `@a_path`, `@b_path` and `@interaction`, and the effect with medfit's
-   value; stop if any differs by more than `1e-8 * max(1, abs(value))`. Use the formula's value, not the mean of the product or of the
+   value; stop if any differs by more than `1e-8 * abs(value)`, plus `1e-12` times the sum of the absolute terms for rounding. Use the formula's value, not the mean of the product or of the
    draws. Checking the paths also catches a wrong `theta3` when `a` is 0.
-3. **Covariance.** Finite entries, and symmetric within rounding (1e-8 on the correlation scale).
+3. **Covariance.** Of the coefficients themselves, before any sum: finite entries, symmetric within rounding (1e-8 on the correlation
+   scale) and positive semi-definite.
 
 ## Outcome scale
 

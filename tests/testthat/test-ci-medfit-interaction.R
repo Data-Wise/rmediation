@@ -451,7 +451,7 @@ test_that("nde and total stop when a coefficient or the effect disagrees with me
     for (name in c("b0", "m_C")) expect_error(ci(change(name, .01), effect = effect), paste0("own value of: ", effect))
     expect_error(ci(change("b0", NA), effect = effect), "own value of")
   }
-  # The tolerance is relative to the largest term: here c_prime, which cancels in the effect.
+  # Rounding grows with the terms, not with the effect: here c_prime, which cancels in the effect. Only that is allowed.
   big <- wide
   e <- big@estimates
   e[["c_prime"]] <- 1e6
@@ -464,8 +464,102 @@ test_that("nde and total stop when a coefficient or the effect disagrees with me
       S7::props(big, check = FALSE) <- stats::setNames(list(S7::prop(big, property) + by), property)
       ci(big, effect = effect, n.mc = 100)
     }
-    expect_equal(off(.005)$Estimate, medfit_value(big, effect) + .005)
-    expect_error(off(.02), paste0("own value of: ", effect))
+    expect_equal(off(5e-7)$Estimate, medfit_value(big, effect) + 5e-7)
+    expect_error(off(1e-4), paste0("own value of: ", effect))
+  }
+})
+
+test_that("the agreement with medfit does not depend on the units of the outcome", {
+  use_reference(means, offset_mean)
+  u <- 1e-9
+  by <- c(a = 1, b = u, theta3 = u, c_prime = u, b0 = 1, m_C = 1)
+  e <- wide@estimates
+  V <- wide@vcov
+  e[names(by)] <- e[names(by)] * by
+  V[names(by), names(by)] <- V6 * outer(by, by)
+  small <- set_props(wide,
+    estimates = e, vcov = V, b_path = e[["b"]], interaction = e[["theta3"]], c_prime = e[["c_prime"]],
+    nie = nie_of(e), pie = e[["a"]] * e[["b"]], nde = nde_of(e), total_effect = nde_of(e) + nie_of(e)
+  )
+  wrong <- small
+  e[["theta3"]] <- 1.01 * e[["theta3"]]
+  wrong <- set_props(wrong, estimates = e)
+  for (effect in c("nie", "nde", "total")) {
+    expect_equal(ci(small, effect = effect, type = "MC", n.mc = 100)$Estimate / u,
+      S7::prop(small, if (effect == "total") "total_effect" else effect) / u
+    )
+    expect_error(ci(wrong, effect = effect), "own value of: theta3")
+  }
+})
+
+test_that("an impossible covariance matrix stops for every effect that uses it", {
+  use_reference(means, offset_mean)
+  run <- function(change, effect) {
+    V <- wide@vcov
+    V[names(six), names(six)] <- change(V6)
+    ci(set_props(wide, vcov = V), effect = effect, type = "MC", n.mc = 100)
+  }
+  fixed <- function(V, names) {
+    V[names, ] <- V[, names] <- 0
+    V
+  }
+  negative <- function(name) {
+    function(V) {
+      V <- fixed(V, name)
+      V[name, name] <- -1e-7
+      V
+    }
+  }
+  for (effect in c("nde", "total")) {
+    for (name in names(six)) expect_error(run(negative(name), effect), "positive semi-definite")
+    # A coefficient without variance cannot vary with another one, also when the reference mean hides it.
+    expect_error(run(function(V) {
+      V <- fixed(V, c("b0", "m_C"))
+      V["b0", "theta3"] <- V["theta3", "b0"] <- .1
+      V
+    }, effect), "positive semi-definite")
+    # Each pair is possible, the three together are not
+    expect_error(run(function(V) {
+      three <- c("c_prime", "theta3", "b0")
+      V[three, three] <- (diag(1.9, 3) - .9) * outer(six[three], six[three])
+      V
+    }, effect), "positive semi-definite")
+    expect_no_error(run(identity, effect))
+    # The same when other coefficients have much larger variances
+    use_reference(means * c(1, 1e-7), offset_mean)
+    V <- wide@vcov
+    by <- c(1, 1, 1, 1, 1, 1e7)
+    V[names(six), names(six)] <- fixed(V6, "c_prime") * outer(by, by)
+    V["c_prime", "theta3"] <- V["theta3", "c_prime"] <- .001
+    e <- wide@estimates
+    e[["m_C"]] <- 1e7 * e[["m_C"]]
+    big <- set_props(wide, estimates = e, vcov = V)
+    expect_error(ci(big, effect = effect, n.mc = 100), "positive semi-definite")
+    use_reference(means, offset_mean)
+    # Rounding is no reason to stop
+    expect_no_error(run(function(V) {
+      V <- fixed(V, "theta3")
+      V["theta3", "b0"] <- V["b0", "theta3"] <- 1e-18
+      V
+    }, effect))
+  }
+  for (effect in c("nie", "pie")) expect_error(run(negative("a"), effect), "positive semi-definite")
+  expect_error(run(negative("theta3"), "nie"), "positive semi-definite")
+})
+
+test_that("a constraint on b + theta3 leaves it without variance, not with an unreadable error", {
+  # b + theta3 is fixed: its variance is only rounding, of either sign
+  for (size in 1:20 / 7) {
+    V <- correlated@vcov
+    V[k, k] <- 0
+    V["a", "a"] <- .01
+    V["b", "b"] <- V["theta3", "theta3"] <- size
+    V["b", "theta3"] <- V["theta3", "b"] <- -size * (1 + 1e-15)
+    f <- set_props(correlated, vcov = V)
+    expect_error(ci(f), "type = 'mc'")
+    expect_equal(seeded(ci(f, type = "MC", n.mc = 1e4))$SE, .1 * abs(sum(fit@estimates[c("b", "theta3")])),
+      tolerance = .03
+    )
   }
 })
 
@@ -701,6 +795,7 @@ test_that("nde and total say what to do when there is no reference mean", {
   for (effect in c("nde", "total")) {
     missing <- message_of(effect, NULL)
     expect_match(missing, "medfit later than 0.28.0", fixed = TRUE)
+    expect_match(missing, "Please update medfit.*wrong when the mediator model has an offset")
     expect_match(missing, delta, fixed = TRUE)
     for (accessor in list(never, NULL)) {
       link <- message_of(effect, accessor, c("identity", "logit"))
