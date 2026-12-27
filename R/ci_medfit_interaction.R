@@ -27,17 +27,19 @@
 
   k <- c("a", "b", "theta3")
   mu <- .extract_path_estimates(object, k)
-  V <- .symmetric_vcov(.extract_path_vcov(object, k))
+  V <- .checked_vcov(.extract_path_vcov(object, k))
   .check_agreement(mu, c(object@a_path, object@b_path, object@interaction), k)
 
   # Rows give the two factors of the effect as sums of a, b and theta3.
   L <- rbind(c(1, 0, 0), c(0, 1, as.numeric(effect == "nie")))
   factors <- as.numeric(L %*% mu)
   estimate <- S7::prop(object, effect)
-  .check_agreement(prod(factors), estimate, effect)
+  .check_agreement(prod(factors), estimate, effect, size = abs(mu[1]) * sum(abs(L[2, ] * mu)))
   .warn_link_scale(object)
 
-  pn <- ProductNormal(mu = factors, Sigma = L %*% V %*% t(L))
+  # A constraint can fix b + theta3, which leaves only rounding in its variance.
+  Sigma <- .drop_rounding(L %*% V %*% t(L), 2, L, V)
+  pn <- ProductNormal(mu = factors, Sigma = Sigma)
   res <- ci(pn, level = level, type = type, n.mc = n.mc)
   out <- list(
     CI = c(lower = res$CI[[1]], upper = res$CI[[2]]),
@@ -65,7 +67,7 @@
   k <- c(paths, names(w))
   est <- .extract_path_estimates(object, k)
   # Checked before the reduction to m_ref: the terms of m_ref can cancel, which makes their rounding look large.
-  V <- .symmetric_vcov(.extract_path_vcov(object, k))
+  V <- .checked_vcov(.extract_path_vcov(object, k))
   .check_agreement(est[1:4], c(object@a_path, object@b_path, object@interaction, object@c_prime), paths)
 
   # Rows give a, b, theta3, c_prime and m_ref as sums of the coefficients.
@@ -76,10 +78,7 @@
   Sigma[5, 1:4] <- Sigma[1:4, 5] <- vapply(1:4, function(i) .exact_sum_of_products(w, V[i, -(1:4)]), 1)
   Sigma[5, 5] <- .exact_quadratic(w, V[-(1:4), -(1:4), drop = FALSE])
   # The rounding in V itself can still make a variance of 0 negative. A positive one can be real, so it stays.
-  rounding <- 64 * .Machine$double.eps * sum(abs(V) * abs(outer(L[5, ], L[5, ])))
-  if (Sigma[5, 5] <= 0 && Sigma[5, 5] >= -rounding) {
-    Sigma[5, ] <- Sigma[, 5] <- 0
-  }
+  Sigma <- .drop_rounding(Sigma, 5, L, V)
 
   value <- function(x) {
     nde <- x[, 4] + x[, 3] * x[, 5]
@@ -88,7 +87,7 @@
   m_terms <- c(w * est[-(1:4)], ref$constant)
   terms <- c(est[4], est[3] * m_terms, if (effect == "total") est[1] * est[2:3])
   estimate <- S7::prop(object, if (effect == "total") "total_effect" else "nde")
-  .check_agreement(value(t(mu)), estimate, effect, size = max(abs(terms)))
+  .check_agreement(value(t(mu)), estimate, effect, size = sum(abs(terms)))
 
   # mvrnorm() loses small variances next to very large ones, so draw on the scale of the standard errors.
   s <- sqrt(pmax(diag(Sigma), 0))
@@ -176,7 +175,8 @@
   accessor <- .reference_mean_accessor()
   if (is.null(accessor)) {
     stop(start, "it needs a medfit later than 0.28.0, which gives the mean of the mediator at treatment 0. ",
-      "Your ", delta,
+      "Please update medfit. Your medfit has a delta-method interval, confint(fit, parm = \"effects\"), but it can be ",
+      "wrong when the mediator model has an offset.",
       call. = FALSE
     )
   }
@@ -189,6 +189,36 @@
     )
   }
   ref
+}
+
+# Makes the variance of row i of L %*% V %*% t(L) 0 when it is zero or negative within the rounding of V.
+.drop_rounding <- function(Sigma, i, L, V) {
+  rounding <- 64 * .Machine$double.eps * sum(abs(V) * abs(outer(L[i, ], L[i, ])))
+  if (Sigma[i, i] <= 0 && Sigma[i, i] >= -rounding) {
+    Sigma[i, ] <- Sigma[, i] <- 0
+  }
+  Sigma
+}
+
+# Checks the covariance matrix of the coefficients itself: a sum of coefficients can hide that it is impossible.
+.checked_vcov <- function(V) {
+  V <- .symmetric_vcov(V)
+  v <- diag(V)
+  fixed <- v == 0
+  # A coefficient without variance has no covariance either, apart from rounding.
+  valid <- all(v >= 0) && all(abs(V[fixed, ]) <= 1e-12 * max(abs(V)))
+  if (valid && !all(fixed)) {
+    s <- sqrt(v[!fixed])
+    R <- V[!fixed, !fixed, drop = FALSE] / s / rep(s, each = length(s))
+    valid <- min(eigen(R, symmetric = TRUE, only.values = TRUE)$values) >= -1e-7
+  }
+  if (!valid) {
+    stop("The covariance matrix of the coefficients must be positive semi-definite. Please refit the model.",
+      call. = FALSE
+    )
+  }
+  V[fixed, ] <- V[, fixed] <- 0
+  V
 }
 
 # Robust covariance matrices (lavaan's MLR, sandwich) are symmetric only up to rounding, by more than isSymmetric()
@@ -248,9 +278,10 @@
 }
 
 # A coefficient that disagrees with medfit's own value means that a name points to something else.
-# The tolerance is relative to `size`; for a sum, that is its largest term.
-.check_agreement <- function(ours, medfit_value, labels, size = abs(medfit_value)) {
-  ok <- abs(ours - medfit_value) <= 1e-8 * pmax(1, size)
+# The tolerance has no absolute part, so it does not depend on units. `size` is the sum of the absolute terms of a sum
+# that can cancel; it allows for their rounding.
+.check_agreement <- function(ours, medfit_value, labels, size = 0) {
+  ok <- abs(ours - medfit_value) <= 1e-8 * abs(medfit_value) + 1e-12 * size
   if (length(ok) != length(labels) || !all(ok %in% TRUE)) {
     stop("The coefficients of this medfit object do not agree with its own value of: ",
       paste(labels[!ok %in% TRUE], collapse = ", "), ". Please refit the model.",
