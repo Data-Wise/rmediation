@@ -7,13 +7,17 @@ description: "Pick the RMediation function and the page that match what you have
 
 ## 1. Install
 
-RMediation 1.11.3 is on CRAN:
-
 ```r
-install.packages("RMediation")
+install.packages(
+  "RMediation",
+  repos = c(
+    "https://data-wise.r-universe.dev",
+    "https://cloud.r-project.org"
+  )
+)
 ```
 
-The [README](https://github.com/Data-Wise/rmediation#installation) has the other routes (r-universe, `remotes`). To skip R entirely, the [Shiny apps](https://data-wise.github.io/mediation-apps/) run the core interval methods in a browser.
+The [README](https://github.com/Data-Wise/rmediation#installation) has the other routes (GitHub, CRAN). To skip R entirely, the [Shiny apps](https://data-wise.github.io/mediation-apps/) run the core interval methods in a browser.
 
 ## 2. Pick by what you have
 
