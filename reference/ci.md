@@ -54,8 +54,8 @@ estimates too; unnamed values follow the order of the estimates, or, for
 a lavaan fit, the order in which the coefficients first appear in
 `quant`. `df` works for numeric estimates,
 [`ProductNormal`](https://data-wise.github.io/rmediation/reference/ProductNormal.md)
-objects, medfit objects, and lavaan fits with a `quant` formula. The
-default, `NULL`, gives normal draws.
+objects, simple and serial medfit fits, and lavaan fits with a `quant`
+formula. The default, `NULL`, gives normal draws.
 
 It is meant for estimates whose standard errors have few degrees of
 freedom, such as estimates pooled over a few imputed datasets with

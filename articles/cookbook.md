@@ -34,9 +34,9 @@ for (type in c("dop", "MC", "asymp")) {
 #> asymp  [0.198, 0.402]
 ```
 
-`"dop"` is exact. `"MC"` agrees up to Monte Carlo error. The
-delta-method interval is symmetric and differs because the product is
-skewed.
+`"dop"` is exact. `"MC"` agrees up to Monte Carlo error. The `"asymp"`
+interval is a normal approximation: it is symmetric and differs because
+the product is skewed.
 
 ## 3. The distribution of the product
 
@@ -157,10 +157,10 @@ mbco_product_null(full, paths = c("a1", "b1"), type = "asymp")
 #> Significance: ns (not significant)
 #> Note: product null; binding single-path null: b1 = 0.
 #> Provenance:
-#>   Packages: RMediation 1.12.2, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
+#>   Packages: RMediation 1.13.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-12-27 00:35:03 UTC 
+#>   Run at: 2026-12-27 17:20:34 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 
@@ -227,6 +227,50 @@ The true indirect effect is `0.5 * 0.6 * 0.7 = 0.21`. See
 [`vignette("serial-mediation-with-medfit")`](https://data-wise.github.io/rmediation/articles/serial-mediation-with-medfit.md)
 for the lavaan route.
 
+**A treatment-by-mediator interaction (new in 1.13.0).** When the
+outcome model has `X * M`, the indirect effect for a treatment change
+from 0 to 1 is `a * (b + theta3)`.
+[`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) gives
+its interval; `effect = "pie"` gives the one for `a * b`.
+
+``` r
+
+dat$T <- rep(0:1, length.out = n)
+dat$M <- 0.5 * dat$T + rnorm(n)
+dat$Y2 <- 0.4 * dat$M + 0.3 * dat$T * dat$M + rnorm(n)
+fit <- medfit::extract_mediation(lm(M ~ T, dat), model_y = lm(Y2 ~ T * M, dat), treatment = "T", mediator = "M")
+ci(fit)[c("CI", "Estimate", "effect")]
+#> $CI
+#>     lower     upper 
+#> 0.2703460 0.4875538 
+#> 
+#> $Estimate
+#> [1] 0.3744033
+#> 
+#> $effect
+#> [1] "nie"
+```
+
+The true effect is `0.5 * (0.4 + 0.3) = 0.35`.
+
+`effect = "nde"` gives the natural direct effect and `effect = "total"`
+the total effect, the sum of `"nde"` and `"nie"`. They are not products
+of two paths, so they have only the Monte Carlo interval: set a seed.
+Both need linear models and medfit 0.29.0 or later, and the means of any
+covariates count as fixed.
+
+``` r
+
+set.seed(1)
+ci(fit, effect = "nde")[c("CI", "Estimate", "effect")]
+set.seed(1)
+ci(fit, effect = "total")[c("CI", "Estimate", "effect")]
+```
+
+The true direct effect is 0, because `T` is not in the model for `Y2` on
+its own and the mean of `M` at `T = 0` is 0. The true total effect is
+therefore also 0.35.
+
 ## 10. Test a product null with two medfit SEM fits
 
 [`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md)
@@ -253,10 +297,10 @@ mbco(null, full)
 #> P-value: 0.7731 
 #> Significance: ns (not significant)
 #> Provenance:
-#>   Packages: RMediation 1.12.2, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
+#>   Packages: RMediation 1.13.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-12-27 00:35:09 UTC 
+#>   Run at: 2026-12-27 17:20:39 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 

@@ -1,5 +1,84 @@
 # Changelog
 
+## RMediation 1.13.0 (2026-12-27)
+
+New: intervals for medfit fits with a treatment-by-mediator interaction.
+Intervals and estimates that 1.12.2 gave are the same, with two rare
+exceptions under “Bug fixes”: `type = "asymp"` where it gave `NaN`, and
+a medfit object whose covariance matrix was changed so that its rows and
+columns are in different orders.
+
+### New features
+
+- [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) and
+  [`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+  accept a medfit fit with a treatment-by-mediator interaction
+  (`InteractionMediationData`). `effect = "nie"`, the default, is the
+  indirect effect `a * (b + theta3)`, and `effect = "pie"` is `a * b`,
+  both for a treatment change from 0 to 1. The default interval uses the
+  distribution of the product; `"MC"` and `"asymp"` are also available.
+- For such a fit, `effect = "nde"` is the natural direct effect and
+  `effect = "total"` the total effect. They are not products of two
+  paths, so they have only the Monte Carlo interval, and other types
+  stop. The means of the covariates count as fixed. Both need linear
+  models and medfit 0.29.0 or later; with an older one they stop, and
+  `"nie"` and `"pie"` still work.
+- A medfit fit with a link other than the identity, such as a logistic
+  outcome model, gives a warning of class
+  `rmediation_link_scale_warning`: the effect is a product of
+  coefficients on the link scale. The numbers do not change. medfit has
+  to record the link; it does not for a lavaan model with an ordered
+  outcome, for example. A regmedint interaction fit from a medfit that
+  does not record links, such as 0.21.3, gives the warning even if it is
+  linear.
+
+### Changes that can stop existing code
+
+- [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md),
+  [`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+  and
+  [`ci_serial_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+  stop when `effect` is not `"nie"` for a simple or serial fit. Before,
+  they ignored it, so `ci(fit, effect = "nde")` returned the indirect
+  effect.
+
+### Bug fixes
+
+- [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) names
+  the class of an object that it does not support before it checks the
+  other arguments. Before, `ci(<parallel fit>, type = "mc")` complained
+  about `type`. For medfit’s parallel and `SEMFit` fits, the message
+  shows a call that works.
+- Each medfit class is registered on its own when the package loads, so
+  one class that is missing or fails no longer leaves the later ones
+  without a method.
+- For medfit fits, the columns of the covariance matrix are found by
+  their own names. Before, the positions of the rows were used, which
+  was wrong for a matrix whose rows and columns are in different orders.
+  medfit does not produce such a matrix. A matrix with column names that
+  lack a path now stops.
+- `type = "asymp"` for a `ProductNormal`, and so for a medfit fit, gave
+  `NaN` when one factor has no variance. It now gives the normal
+  interval of the other factor times a constant, as
+  [`medci()`](https://data-wise.github.io/rmediation/reference/medci.md)
+  does.
+
+### Documentation
+
+- The help pages, README and articles called every `type = "asymp"`
+  interval the delta method. That is right for
+  [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) with
+  a formula. For
+  [`medci()`](https://data-wise.github.io/rmediation/reference/medci.md),
+  a `ProductNormal` and a medfit fit, it is a normal interval with the
+  mean and standard deviation of the product, which is close but not the
+  same. No numbers change.
+- [`?ci_mediation_data`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+  says that the effect is for a treatment change from 0 to 1, and what
+  that means for a treatment coded 0 and 2. It describes the result for
+  each kind of fit, and no longer promises a `type` element for a simple
+  fit, which never had one.
+
 ## RMediation 1.12.2 (2026-12-26)
 
 One fix for wrong results: rerun

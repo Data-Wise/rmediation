@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.2</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -148,7 +148,7 @@
 <div class="model-grid">
 <ul>
 <li>
-<a href="https://data-wise.github.io/rmediation/articles/methods-comparison.html">Estimates and SEs in hand</a> <code><a href="reference/medci.html">medci()</a></code>: DOP, Monte Carlo or delta-method CI for <code>a*b</code>
+<a href="https://data-wise.github.io/rmediation/articles/methods-comparison.html">Estimates and SEs in hand</a> <code><a href="reference/medci.html">medci()</a></code>: DOP, Monte Carlo or normal-approximation CI for <code>a*b</code>
 </li>
 <li>
 <a href="https://data-wise.github.io/rmediation/articles/indirect-effects-lavaan.html">A lavaan model</a> <code>ci(fit)</code>: one interval per <code>:=</code>
@@ -227,15 +227,15 @@
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"RMediation"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="from-github-release-1122">From GitHub (release 1.12.2)<a class="anchor" aria-label="anchor" href="#from-github-release-1122"></a>
+<h3 id="from-github-release-1130">From GitHub (release 1.13.0)<a class="anchor" aria-label="anchor" href="#from-github-release-1130"></a>
 </h3>
-<p>GitHub carries 1.12.2, which adds t draws to the Monte Carlo intervals (new in 1.12.0) and fixes <code><a href="reference/ci_mediation_data.html">ci_mediation_data()</a></code> for serial and interaction fits; CRAN serves 1.11.3. Use the tagged commands below to pin a release.</p>
+<p>GitHub carries 1.13.0, which adds intervals for medfit fits with a treatment-by-mediator interaction (new in 1.13.0) and t draws for the Monte Carlo intervals (new in 1.12.0), and fixes <code><a href="reference/ci_mediation_data.html">ci_mediation_data()</a></code> for serial and interaction fits (1.12.2); CRAN serves 1.11.3. Use the tagged commands below to pin a release.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Using pak (recommended)</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"Data-Wise/rmediation@v1.12.2"</span><span class="op">)</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"Data-Wise/rmediation@v1.13.0"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Or using remotes</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Data-Wise/rmediation"</span>, ref <span class="op">=</span> <span class="st">"v1.12.2"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"Data-Wise/rmediation"</span>, ref <span class="op">=</span> <span class="st">"v1.13.0"</span><span class="op">)</span></span></code></pre></div>
 <p>For the development branch, use <code>@dev</code> or <code>ref = "dev"</code> instead.</p>
 </div>
 <div class="section level3">
@@ -442,7 +442,7 @@
 <td>
 <code><a href="reference/ci_mediation_data.html">ci_mediation_data()</a></code>, <code><a href="reference/ci_mediation_data.html">ci_serial_mediation_data()</a></code>
 </td>
-<td>CI for a medfit <code>MediationData</code> or <code>SerialMediationData</code> object (also reached through <code><a href="reference/ci.html">ci()</a></code>)</td>
+<td>CI for a medfit <code>MediationData</code>, <code>SerialMediationData</code> or (since 1.13.0) <code>InteractionMediationData</code> object (also reached through <code><a href="reference/ci.html">ci()</a></code>). For the last one, <code>effect</code> is <code>"nie"</code> (default), <code>"pie"</code>, <code>"nde"</code> or <code>"total"</code>; <code>"nde"</code> and <code>"total"</code> are Monte Carlo only and need medfit 0.29.0 or later</td>
 </tr>
 <tr>
 <td><code><a href="reference/pprodnormal.html">pprodnormal()</a></code></td>

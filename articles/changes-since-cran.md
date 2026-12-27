@@ -1,7 +1,7 @@
 # What Changed Since 1.6.1
 
 CRAN served RMediation 1.6.1 until 1.11.3 reached CRAN on 2026-12-01;
-releases 1.7.0 to 1.11.2, and so far 1.12.0 to 1.12.2, are on GitHub
+releases 1.7.0 to 1.11.2, and so far 1.12.0 to 1.13.0, are on GitHub
 only (see [Reporting RMediation in a
 Paper](https://data-wise.github.io/rmediation/articles/reporting.md) for
 how to install a tag). This page lists what can change a number you
@@ -216,6 +216,29 @@ which was silently ignored, now gives a warning.
 [`summary()`](https://rdrr.io/r/base/summary.html) of a `ProductNormal`
 now prints tables with the coefficient names; it printed raw lists
 before.
+
+## 11. New in 1.13.0
+
+[`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) and
+[`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+give intervals for a medfit fit with a treatment-by-mediator
+interaction: `effect = "nie"` (the default), `"pie"`, `"nde"` and
+`"total"`. The last two need medfit 0.29.0 or later, which is on GitHub
+only so far. See the
+[Cookbook](https://data-wise.github.io/rmediation/articles/cookbook.md),
+recipe 9.
+
+Two calls that ran before now stop or warn; the numbers do not change:
+
+- For a simple or serial fit, `effect` must be `"nie"`. It was ignored
+  before, so `ci(fit, effect = "nde")` returned the indirect effect.
+  **Rerun any such call.**
+- A fit with a link other than the identity, such as a logistic outcome
+  model, gives a warning: the effect is a product of coefficients on the
+  link scale.
+
+`type = "asymp"` gave `NaN` for a `ProductNormal` or a medfit fit when
+one factor has no variance. It now gives the interval.
 
 ## Which version to cite
 

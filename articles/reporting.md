@@ -8,17 +8,17 @@ checklist, not a set of rules about what is statistically right.
 ## 1. Pin the version
 
 CRAN serves RMediation 1.11.3 (since 2026-12-01); releases 1.7.0 to
-1.11.2, and so far 1.12.0 to 1.12.2, are on GitHub only. Report which
+1.11.2, and so far 1.12.0 to 1.13.0, are on GitHub only. Report which
 version you used, and install the exact tag so a reader can too:
 
 ``` r
 
-pak::pak("Data-Wise/rmediation@v1.12.2")
+pak::pak("Data-Wise/rmediation@v1.13.0")
 # or
-remotes::install_github("Data-Wise/rmediation", ref = "v1.12.2")
+remotes::install_github("Data-Wise/rmediation", ref = "v1.13.0")
 ```
 
-Replace `v1.12.2` with the tag you ran. The [Releases
+Replace `v1.13.0` with the tag you ran. The [Releases
 page](https://github.com/Data-Wise/rmediation/releases) lists the tags.
 Do not cite `dev` or an untagged install: it moves.
 
@@ -27,7 +27,7 @@ Record what R reports for your session:
 ``` r
 
 as.character(packageVersion("RMediation"))
-#> [1] "1.12.2"
+#> [1] "1.13.0"
 ```
 
 [`sessionInfo()`](https://rdrr.io/r/utils/sessionInfo.html) goes in a

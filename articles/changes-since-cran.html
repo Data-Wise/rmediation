@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.2</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -141,7 +141,7 @@
     
     
 <p>CRAN served RMediation 1.6.1 until 1.11.3 reached CRAN on 2026-12-01;
-releases 1.7.0 to 1.11.2, and so far 1.12.0 to 1.12.2, are on GitHub
+releases 1.7.0 to 1.11.2, and so far 1.12.0 to 1.13.0, are on GitHub
 only (see <a href="reporting.html">Reporting RMediation in a Paper</a>
 for how to install a tag). This page lists what can change a number you
 already have or break code you already wrote. The <a href="../news/index.html">News</a> page has every change by version;
@@ -459,6 +459,30 @@ the same numbers.</p>
 <code>type</code>, which was silently ignored, now gives a warning.</p>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of a <code>ProductNormal</code> now prints
 tables with the coefficient names; it printed raw lists before.</p>
+</div>
+<div class="section level2">
+<h2 id="new-in-1-13-0">11. New in 1.13.0<a class="anchor" aria-label="anchor" href="#new-in-1-13-0"></a>
+</h2>
+<p><code><a href="../reference/ci.html">ci()</a></code> and <code><a href="../reference/ci_mediation_data.html">ci_mediation_data()</a></code> give intervals
+for a medfit fit with a treatment-by-mediator interaction:
+<code>effect = "nie"</code> (the default), <code>"pie"</code>,
+<code>"nde"</code> and <code>"total"</code>. The last two need medfit
+0.29.0 or later, which is on GitHub only so far. See the <a href="cookbook.html">Cookbook</a>, recipe 9.</p>
+<p>Two calls that ran before now stop or warn; the numbers do not
+change:</p>
+<ul>
+<li>For a simple or serial fit, <code>effect</code> must be
+<code>"nie"</code>. It was ignored before, so
+<code>ci(fit, effect = "nde")</code> returned the indirect effect.
+<strong>Rerun any such call.</strong>
+</li>
+<li>A fit with a link other than the identity, such as a logistic
+outcome model, gives a warning: the effect is a product of coefficients
+on the link scale.</li>
+</ul>
+<p><code>type = "asymp"</code> gave <code>NaN</code> for a
+<code>ProductNormal</code> or a medfit fit when one factor has no
+variance. It now gives the interval.</p>
 </div>
 <div class="section level2">
 <h2 id="which-version-to-cite">Which version to cite<a class="anchor" aria-label="anchor" href="#which-version-to-cite"></a>

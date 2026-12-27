@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.2</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -144,9 +144,9 @@ freedom, and the coefficients are drawn from t distributions instead of normal o
 number per coefficient; <code>Inf</code> keeps that coefficient normal. Named values are matched by
 name, and need names on the estimates too; unnamed values follow the order of the estimates,
 or, for a lavaan fit, the order in which the coefficients first appear in <code>quant</code>.
-<code>df</code> works for numeric estimates, <code><a href="ProductNormal.html">ProductNormal</a></code> objects, medfit
-objects, and lavaan fits with a <code>quant</code> formula. The default, <code>NULL</code>, gives normal
-draws.</p>
+<code>df</code> works for numeric estimates, <code><a href="ProductNormal.html">ProductNormal</a></code> objects, simple and
+serial medfit fits, and lavaan fits with a <code>quant</code> formula. The default, <code>NULL</code>, gives
+normal draws.</p>
 <p>It is meant for estimates whose standard errors have few degrees of freedom, such as
 estimates pooled over a few imputed datasets with Rubin's rules (Barnard &amp; Rubin, 1999).
 For a single coefficient the interval is the usual t interval. For several, correlated

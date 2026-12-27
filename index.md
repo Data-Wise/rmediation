@@ -14,7 +14,7 @@ started](https://data-wise.github.io/rmediation/articles/getting-started.html)
 - [Estimates and SEs in
   hand](https://data-wise.github.io/rmediation/articles/methods-comparison.html)
   [`medci()`](https://data-wise.github.io/rmediation/reference/medci.md):
-  DOP, Monte Carlo or delta-method CI for `a*b`
+  DOP, Monte Carlo or normal-approximation CI for `a*b`
 - [A lavaan
   model](https://data-wise.github.io/rmediation/articles/indirect-effects-lavaan.html)
   `ci(fit)`: one interval per `:=`
@@ -89,21 +89,22 @@ non-normality:
 install.packages("RMediation")
 ```
 
-### From GitHub (release 1.12.2)
+### From GitHub (release 1.13.0)
 
-GitHub carries 1.12.2, which adds t draws to the Monte Carlo intervals
-(new in 1.12.0) and fixes
+GitHub carries 1.13.0, which adds intervals for medfit fits with a
+treatment-by-mediator interaction (new in 1.13.0) and t draws for the
+Monte Carlo intervals (new in 1.12.0), and fixes
 [`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
-for serial and interaction fits; CRAN serves 1.11.3. Use the tagged
-commands below to pin a release.
+for serial and interaction fits (1.12.2); CRAN serves 1.11.3. Use the
+tagged commands below to pin a release.
 
 ``` r
 
 # Using pak (recommended)
-pak::pak("Data-Wise/rmediation@v1.12.2")
+pak::pak("Data-Wise/rmediation@v1.13.0")
 
 # Or using remotes
-remotes::install_github("Data-Wise/rmediation", ref = "v1.12.2")
+remotes::install_github("Data-Wise/rmediation", ref = "v1.13.0")
 ```
 
 For the development branch, use `@dev` or `ref = "dev"` instead.
@@ -356,7 +357,7 @@ points; use `screen = "none"` to reproduce the published tables.
 | [`mbco()`](https://data-wise.github.io/rmediation/reference/mbco.md) | Asymptotic and OpenMx bootstrap MBCO hypothesis tests; the result records its provenance in `@provenance` (versions, `type`, `R`, [`RNGkind()`](https://rdrr.io/r/base/Random.html), run time; not the seed) |
 | [`mbco_product_null()`](https://data-wise.github.io/rmediation/reference/mbco_product_null.md) | MBCO test of a product null (`a*b = 0`, serial products) as an intersection-union test over single-path nulls, avoiding the wrong-branch failure of one nonlinear constraint |
 | [`ml_omitted_confounder()`](https://data-wise.github.io/rmediation/reference/ml_omitted_confounder.md) | Sensitivity of two-level (1-1-1) indirect effects to an omitted confounder (Tofighi & Kelley, 2016) |
-| [`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md), [`ci_serial_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md) | CI for a medfit `MediationData` or `SerialMediationData` object (also reached through [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md)) |
+| [`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md), [`ci_serial_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md) | CI for a medfit `MediationData`, `SerialMediationData` or (since 1.13.0) `InteractionMediationData` object (also reached through [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md)). For the last one, `effect` is `"nie"` (default), `"pie"`, `"nde"` or `"total"`; `"nde"` and `"total"` are Monte Carlo only and need medfit 0.29.0 or later |
 | [`pprodnormal()`](https://data-wise.github.io/rmediation/reference/pprodnormal.md) | CDF of product of two normals |
 | [`qprodnormal()`](https://data-wise.github.io/rmediation/reference/qprodnormal.md) | Quantiles of product of two normals |
 | [`dprodnormal()`](https://data-wise.github.io/rmediation/reference/dprodnormal.md) | Exact density of the product of two normals |

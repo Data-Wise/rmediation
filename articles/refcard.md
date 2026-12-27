@@ -7,10 +7,11 @@ full help page.
 
 | I want to… | Use | Notes |
 |----|----|----|
-| a CI for `a*b` from estimates and standard errors | `medci(mu.x, mu.y, se.x, se.y, rho, type = "dop")` | `"dop"` is exact; `"MC"` samples; `"asymp"` is the delta method |
+| a CI for `a*b` from estimates and standard errors | `medci(mu.x, mu.y, se.x, se.y, rho, type = "dop")` | `"dop"` is exact; `"MC"` samples; `"asymp"` is a normal approximation |
 | a CI for any function of estimates, from their values and covariance | `ci(c(a = .5, b = .6), Sigma, quant = ~ a*b)` | Monte Carlo by default; `type = "asymp"` is the delta method |
 | the same, when the standard errors have few degrees of freedom | add `df = c(a = 8, b = 12)` with `type = "MC"` | t draws; **new in 1.12.0**, not in 1.11.3, the version on CRAN; see [Cookbook](https://data-wise.github.io/rmediation/articles/cookbook.md), recipe 5 |
 | a CI for the indirect effect in a medfit object | [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) with a `MediationData` / `SerialMediationData` object | [`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md), [`ci_serial_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md) |
+| the same, with a treatment-by-mediator interaction | `ci(fit, effect = ...)` with an `InteractionMediationData` object: `"nie"` (default), `"pie"`, `"nde"` or `"total"` | `"nie"` is `a*(b + theta3)`, `"pie"` is `a*b`; `"nde"` (direct) and `"total"` are Monte Carlo only and need medfit 0.29.0 or later; **new in 1.13.0**, not in 1.11.3, the version on CRAN; see [Cookbook](https://data-wise.github.io/rmediation/articles/cookbook.md), recipe 9 |
 | a CI for each `:=` in a `lavaan` fit | `ci(fit)` | the route depends on the form of the `:=`; see “Defined parameters” below |
 | a quantile or probability for any function of estimates | [`qMC()`](https://data-wise.github.io/rmediation/reference/qMC.md), [`pMC()`](https://data-wise.github.io/rmediation/reference/pMC.md) with `quant = ~ a*b` | Monte Carlo; `p` and `q` are scalars |
 | the CDF, quantile or density of `a*b` | [`pprodnormal()`](https://data-wise.github.io/rmediation/reference/pprodnormal.md), [`qprodnormal()`](https://data-wise.github.io/rmediation/reference/qprodnormal.md), [`dprodnormal()`](https://data-wise.github.io/rmediation/reference/dprodnormal.md) | two normals |
@@ -26,7 +27,7 @@ full help page.
 |----|----|----|
 | `"dop"` | distribution of the product (exact) | the default for two paths |
 | `"MC"` | Monte Carlo, `n.mc` draws | you want to compare, or need a flexible function |
-| `"asymp"` | delta method (Sobel) | a quick approximation; not recommended for inference |
+| `"asymp"` | a normal interval: the delta method (Sobel) for a formula; for [`medci()`](https://data-wise.github.io/rmediation/reference/medci.md), a `ProductNormal` or a medfit fit, one with the mean and SD of the product | a quick approximation; not recommended for inference |
 
 ## `mbco()` types
 

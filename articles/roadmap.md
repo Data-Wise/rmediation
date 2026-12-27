@@ -9,11 +9,11 @@ dashboard](https://github.com/data-wise/mediationverse/blob/main/STATUS.md).
 
 ## Where each release lives
 
-- **CRAN** serves 1.11.3 (published 2026-12-01). GitHub is three
-  releases ahead, at 1.12.2.
-- **GitHub** carries the releases from 1.5.0 on (1.10.0 through 1.12.2
+- **CRAN** serves 1.11.3 (published 2026-12-01). GitHub is four releases
+  ahead, at 1.13.0.
+- **GitHub** carries the releases from 1.5.0 on (1.10.0 through 1.13.0
   are full releases; 1.7.0 to 1.9.0 are pre-releases); changes made
-  after 1.12.2 are listed under “development version” on the News page.
+  after 1.13.0 are listed under “development version” on the News page.
   Install with `pak::pak("Data-Wise/rmediation")`; the
   [README](https://github.com/Data-Wise/rmediation#installation) lists
   the tagged install commands.

@@ -37,7 +37,7 @@ methods in a browser.
 |----|----|
 | **DOP** (distribution of the product) | The default for a product of two or three coefficients. Exact. |
 | **Monte Carlo** | A flexible function of the estimates, or four or more factors. |
-| **Asymptotic (delta method, Sobel)** | A quick approximation. Not recommended for inference. |
+| **Asymptotic normal (delta method, Sobel, or close to it)** | A quick approximation. Not recommended for inference. |
 
 [CI methods
 comparison](https://data-wise.github.io/rmediation/articles/methods-comparison.md)

@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.2</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -162,7 +162,7 @@ the full help page.</p>
 <td><code>medci(mu.x, mu.y, se.x, se.y, rho, type = "dop")</code></td>
 <td>
 <code>"dop"</code> is exact; <code>"MC"</code> samples;
-<code>"asymp"</code> is the delta method</td>
+<code>"asymp"</code> is a normal approximation</td>
 </tr>
 <tr class="even">
 <td>a CI for any function of estimates, from their values and
@@ -190,12 +190,27 @@ on CRAN; see <a href="cookbook.html">Cookbook</a>, recipe 5</td>
 </td>
 </tr>
 <tr class="odd">
+<td>the same, with a treatment-by-mediator interaction</td>
+<td>
+<code>ci(fit, effect = ...)</code> with an
+<code>InteractionMediationData</code> object: <code>"nie"</code>
+(default), <code>"pie"</code>, <code>"nde"</code> or
+<code>"total"</code>
+</td>
+<td>
+<code>"nie"</code> is <code>a*(b + theta3)</code>,
+<code>"pie"</code> is <code>a*b</code>; <code>"nde"</code> (direct) and
+<code>"total"</code> are Monte Carlo only and need medfit 0.29.0 or
+later; <strong>new in 1.13.0</strong>, not in 1.11.3, the version on
+CRAN; see <a href="cookbook.html">Cookbook</a>, recipe 9</td>
+</tr>
+<tr class="even">
 <td>a CI for each <code>:=</code> in a <code>lavaan</code> fit</td>
 <td><code>ci(fit)</code></td>
 <td>the route depends on the form of the <code>:=</code>; see “Defined
 parameters” below</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>a quantile or probability for any function of estimates</td>
 <td>
 <code><a href="../reference/qMC.html">qMC()</a></code>, <code><a href="../reference/pMC.html">pMC()</a></code> with
@@ -203,7 +218,7 @@ parameters” below</td>
 </td>
 <td>Monte Carlo; <code>p</code> and <code>q</code> are scalars</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>the CDF, quantile or density of <code>a*b</code>
 </td>
 <td>
@@ -212,7 +227,7 @@ parameters” below</td>
 </td>
 <td>two normals</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>the CDF, quantile or density of <code>a1*a2*b</code>
 </td>
 <td>
@@ -223,22 +238,22 @@ parameters” below</td>
 1.11.0 <code><a href="../reference/pprodnormal3.html">pprodnormal3()</a></code> takes a vector of <code>q</code> and
 <code>lower.tail</code>, and <code><a href="../reference/qprodnormal3.html">qprodnormal3()</a></code> is new</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>test <code>H0: a*b = 0</code> with OpenMx</td>
 <td><code>mbco_product_null(h1, paths = c("a", "b"))</code></td>
 <td>exact: fixes one path at 0 per branch</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>test any equality constraint with OpenMx</td>
 <td><code>mbco(h0, h1, type = ...)</code></td>
 <td>see the warnings below</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>test with two medfit <code>SEMFit</code> fits</td>
 <td><code>mbco(h0, h1, type = "asymp")</code></td>
 <td>needs medfit &gt;= 0.8.0</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>sensitivity to an omitted confounder</td>
 <td><code><a href="../reference/ml_omitted_confounder.html">ml_omitted_confounder()</a></code></td>
 <td>1-1-1 multilevel mediation</td>
@@ -274,7 +289,9 @@ parameters” below</td>
 </tr>
 <tr class="odd">
 <td><code>"asymp"</code></td>
-<td>delta method (Sobel)</td>
+<td>a normal interval: the delta method (Sobel) for a formula; for
+<code><a href="../reference/medci.html">medci()</a></code>, a <code>ProductNormal</code> or a medfit fit, one
+with the mean and SD of the product</td>
 <td>a quick approximation; not recommended for inference</td>
 </tr>
 </tbody>

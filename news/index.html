@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.2</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,6 +91,37 @@
       <small>Source: <a href="https://github.com/data-wise/rmediation/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.13.0" id="rmediation-1130-2026-12-27">RMediation 1.13.0 (2026-12-27)<a class="anchor" aria-label="anchor" href="#rmediation-1130-2026-12-27"></a></h2>
+<p>New: intervals for medfit fits with a treatment-by-mediator interaction. Intervals and estimates that 1.12.2 gave are the same, with two rare exceptions under “Bug fixes”: <code>type = "asymp"</code> where it gave <code>NaN</code>, and a medfit object whose covariance matrix was changed so that its rows and columns are in different orders.</p>
+<div class="section level3">
+<h3 id="new-features-1-13-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-13-0"></a></h3>
+<ul><li>
+<code><a href="../reference/ci.html">ci()</a></code> and <code><a href="../reference/ci_mediation_data.html">ci_mediation_data()</a></code> accept a medfit fit with a treatment-by-mediator interaction (<code>InteractionMediationData</code>). <code>effect = "nie"</code>, the default, is the indirect effect <code>a * (b + theta3)</code>, and <code>effect = "pie"</code> is <code>a * b</code>, both for a treatment change from 0 to 1. The default interval uses the distribution of the product; <code>"MC"</code> and <code>"asymp"</code> are also available.</li>
+<li>For such a fit, <code>effect = "nde"</code> is the natural direct effect and <code>effect = "total"</code> the total effect. They are not products of two paths, so they have only the Monte Carlo interval, and other types stop. The means of the covariates count as fixed. Both need linear models and medfit 0.29.0 or later; with an older one they stop, and <code>"nie"</code> and <code>"pie"</code> still work.</li>
+<li>A medfit fit with a link other than the identity, such as a logistic outcome model, gives a warning of class <code>rmediation_link_scale_warning</code>: the effect is a product of coefficients on the link scale. The numbers do not change. medfit has to record the link; it does not for a lavaan model with an ordered outcome, for example. A regmedint interaction fit from a medfit that does not record links, such as 0.21.3, gives the warning even if it is linear.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-that-can-stop-existing-code-1-13-0">Changes that can stop existing code<a class="anchor" aria-label="anchor" href="#changes-that-can-stop-existing-code-1-13-0"></a></h3>
+<ul><li>
+<code><a href="../reference/ci.html">ci()</a></code>, <code><a href="../reference/ci_mediation_data.html">ci_mediation_data()</a></code> and <code><a href="../reference/ci_mediation_data.html">ci_serial_mediation_data()</a></code> stop when <code>effect</code> is not <code>"nie"</code> for a simple or serial fit. Before, they ignored it, so <code>ci(fit, effect = "nde")</code> returned the indirect effect.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-13-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-13-0"></a></h3>
+<ul><li>
+<code><a href="../reference/ci.html">ci()</a></code> names the class of an object that it does not support before it checks the other arguments. Before, <code>ci(&lt;parallel fit&gt;, type = "mc")</code> complained about <code>type</code>. For medfit’s parallel and <code>SEMFit</code> fits, the message shows a call that works.</li>
+<li>Each medfit class is registered on its own when the package loads, so one class that is missing or fails no longer leaves the later ones without a method.</li>
+<li>For medfit fits, the columns of the covariance matrix are found by their own names. Before, the positions of the rows were used, which was wrong for a matrix whose rows and columns are in different orders. medfit does not produce such a matrix. A matrix with column names that lack a path now stops.</li>
+<li>
+<code>type = "asymp"</code> for a <code>ProductNormal</code>, and so for a medfit fit, gave <code>NaN</code> when one factor has no variance. It now gives the normal interval of the other factor times a constant, as <code><a href="../reference/medci.html">medci()</a></code> does.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-1-13-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-1-13-0"></a></h3>
+<ul><li>The help pages, README and articles called every <code>type = "asymp"</code> interval the delta method. That is right for <code><a href="../reference/ci.html">ci()</a></code> with a formula. For <code><a href="../reference/medci.html">medci()</a></code>, a <code>ProductNormal</code> and a medfit fit, it is a normal interval with the mean and standard deviation of the product, which is close but not the same. No numbers change.</li>
+<li>
+<code><a href="../reference/ci_mediation_data.html">?ci_mediation_data</a></code> says that the effect is for a treatment change from 0 to 1, and what that means for a treatment coded 0 and 2. It describes the result for each kind of fit, and no longer promises a <code>type</code> element for a simple fit, which never had one.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.12.2" id="rmediation-1122-2026-12-26">RMediation 1.12.2 (2026-12-26)<a class="anchor" aria-label="anchor" href="#rmediation-1122-2026-12-26"></a></h2>
 <p>One fix for wrong results: rerun <code><a href="../reference/ci_mediation_data.html">ci_mediation_data()</a></code> if you gave it a serial or an interaction fit, with any release since 1.5.0. All other results are the same as in 1.12.1.</p>

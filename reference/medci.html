@@ -9,7 +9,7 @@ normal random variables"><meta property="og:image" content="https://data-wise.gi
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.2</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -211,7 +211,8 @@ we wrote in <span style="R">R</span> to implement the distribution of product of
 method described by Meeker and Escobar (1994) to evaluate the CDF of the
 distribution of product. <code>type="MC"</code> uses the Monte Carlo approach to
 compute the confidence interval (Tofighi &amp; MacKinnon, 2011).
-<code>type="asymp"</code> produces the asymptotic normal confidence interval.
+<code>type="asymp"</code> produces a normal interval with the mean and standard deviation of the product,
+which is close to the delta method but not the same.
 Note that except for the Monte Carlo method, the standard error for the
 indirect effect is based on the analytical results by Craig (1936):
 $$SE = \sqrt{\sigma_y^2 \mu_x^2 + \sigma_x^2 \mu_y^2 + 2\mu_x\mu_y\rho\sigma_x\sigma_y + \sigma_x^2\sigma_y^2 +
