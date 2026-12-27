@@ -1,5 +1,13 @@
 # RMediation (development version)
 
+## Bug fixes
+
+- `ci()` names the class of an object that it does not support before it checks the other arguments. Before,
+  `ci(<parallel fit>, type = "mc")` complained about `type`. For medfit's interaction, parallel and `SEMFit` fits, the message
+  shows a call that works.
+- Each medfit class is registered on its own when the package loads, so one class that is missing or fails no longer
+  leaves the later ones without a method.
+
 ## Documentation
 
 - The help pages, README and articles called every `type = "asymp"` interval the delta method. That is right for `ci()` with a

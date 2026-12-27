@@ -135,3 +135,55 @@ test_that("a serial fit warns when another interval type is asked for, and uses 
     expect_error(f(serial, type = "other"), "should be one of")
   }
 })
+
+# --- medfit classes without a method ----------------------------------------------------------------------------
+# `type` used to be matched first, so ci(<parallel fit>, type = "mc") complained about `type`, not about the class.
+
+run_suggestion <- function(fit) {
+  msg <- tryCatch(ci(fit), error = conditionMessage)
+  code <- regmatches(msg, regexpr("k <- (.|\n)*\\)$", msg))
+  seeded(eval(parse(text = code), list(fit = fit), globalenv()))
+}
+
+test_that("ci() names an unsupported class whatever the other arguments are", {
+  for (cls in c("ParallelMediationData", "JointMediationData", "ClusterMediationData", "TwoLevelMediationData",
+                "TwoLevelParallelMediationData", "InteractionMediationData", "SEMFit")) {
+    fit <- structure(list(), class = c(paste0("medfit::", cls), "S7_object"))
+    for (args in list(list(), list(type = "mc"), list(type = "other"), list(level = 2), list(n.mc = -1))) {
+      expect_error(do.call(ci, c(list(fit), args)), paste0("No method defined for class: medfit::", cls))
+    }
+    expect_error(ci_mediation_data(fit), cls)
+  }
+  expect_error(ci(list(1), type = "mc"), "^No method defined for class: list$")
+})
+
+test_that("no formula is suggested for the joint, cluster and two-level classes", {
+  for (cls in c("JointMediationData", "ClusterMediationData", "TwoLevelMediationData",
+                "TwoLevelParallelMediationData")) {
+    fit <- structure(list(), class = c(paste0("medfit::", cls), "S7_object"))
+    msg <- tryCatch(ci(fit), error = conditionMessage)
+    expect_match(msg, "not supported yet")
+    expect_no_match(msg, "quant")
+  }
+})
+
+test_that("the calls suggested by ci() work on real fits", {
+  skip_if_not("ParallelMediationData" %in% getNamespaceExports("medfit"))
+  parallel <- suppressMessages(medfit::extract_mediation(.fit_sem("M ~ X\nM2 ~ X\nY ~ M + M2 + X", d),
+    treatment = "X", mediator = c("M", "M2")
+  ))
+  e <- parallel@estimates
+  r <- run_suggestion(parallel)
+  expect_equal(r$Estimate, e[["a1"]] * e[["b1"]] + e[["a2"]] * e[["b2"]], tolerance = .01)
+  expect_error(ci_mediation_data(parallel), "a1 * b1 + a2 * b2", fixed = TRUE)
+
+  sem <- .fit_sem("M ~ a*X\nY ~ b*M + cp*X", d)
+  r <- run_suggestion(sem)
+  expect_equal(r$Estimate, prod(stats::coef(sem)[c("a", "b")]), tolerance = .01)
+
+  interaction <- suppressMessages(
+    medfit::extract_mediation(fit_m, model_y = stats::lm(Y ~ X * M, d), treatment = "X", mediator = "M")
+  )
+  skip_if_not(inherits(interaction, "medfit::InteractionMediationData"))
+  expect_equal(run_suggestion(interaction)$Estimate, interaction@nie, tolerance = .01)
+})
