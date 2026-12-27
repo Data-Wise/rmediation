@@ -72,7 +72,10 @@
   L <- rbind(diag(1, 4, length(k)), c(0, 0, 0, 0, w))
   mu <- as.numeric(L %*% est) + c(0, 0, 0, 0, ref$constant)
   Sigma <- L %*% V %*% t(L)
-  # When the terms of m_ref cancel, rounding can make a variance of 0 negative. A positive one can be real, so it stays.
+  # The terms of m_ref can cancel almost completely, so its row and its variance are summed exactly.
+  Sigma[5, 1:4] <- Sigma[1:4, 5] <- vapply(1:4, function(i) .exact_sum_of_products(w, V[i, -(1:4)]), 1)
+  Sigma[5, 5] <- .exact_quadratic(w, V[-(1:4), -(1:4), drop = FALSE])
+  # The rounding in V itself can still make a variance of 0 negative. A positive one can be real, so it stays.
   rounding <- 64 * .Machine$double.eps * sum(abs(V) * abs(outer(L[5, ], L[5, ])))
   if (Sigma[5, 5] <= 0 && Sigma[5, 5] >= -rounding) {
     Sigma[5, ] <- Sigma[, 5] <- 0
@@ -103,6 +106,46 @@
     n.mc = n.mc,
     MC.Error = SE / sqrt(n.mc)
   )
+}
+
+# x * y as the rounded products and their rounding errors, whose sum is exact (Dekker's product).
+.exact_products <- function(x, y) {
+  high <- function(v) {
+    big <- 134217729 * v # 2^27 + 1 splits the 53 bits in two halves
+    big - (big - v)
+  }
+  p <- x * y
+  xh <- high(x)
+  yh <- high(y)
+  xl <- x - xh
+  yl <- y - yh
+  c(p, ((xh * yh - p) + xh * yl + xl * yh) + xl * yl)
+}
+
+# The sum of x without intermediate rounding: `parts` always add up to exactly what was summed (Shewchuk, 1997).
+.exact_sum <- function(x) {
+  parts <- numeric(0)
+  for (v in x) {
+    kept <- numeric(0)
+    for (p in parts) {
+      s <- v + p
+      back <- s - v
+      error <- (v - (s - back)) + (p - back)
+      if (error != 0) kept <- c(kept, error)
+      v <- s
+    }
+    parts <- c(kept, v)
+  }
+  sum(parts)
+}
+
+.exact_sum_of_products <- function(x, y) .exact_sum(.exact_products(x, y))
+
+# w' V w
+.exact_quadratic <- function(w, V) {
+  k <- length(w)
+  inner <- .exact_products(rep(w, each = k), as.vector(V)) # w[j] * V[i, j], then the errors in the same order
+  .exact_sum_of_products(rep(w, times = 2 * k), inner)
 }
 
 # medfit's mediator_reference_mean(), or NULL for a medfit without it.

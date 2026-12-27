@@ -538,6 +538,37 @@ test_that("a small variance of the reference mean is kept when its terms cancel"
   }
 })
 
+test_that("the variance of the reference mean has no rounding of its own", {
+  # The variances of these sums are 1 and 2, below the last digit of the entries, in any order of the coefficients.
+  A <- 2^53
+  three <- matrix(c(2 * A, -A + 1, -A, -A + 1, 2 * A, -A, -A, -A, 2 * A), 3)
+  for (o in list(1:3, 3:1, c(2, 3, 1))) expect_identical(.exact_quadratic(c(1, 1, 1), three[o, o]), 2)
+  expect_identical(.exact_quadratic(c(1, 1e7), matrix(c(1e14 + 1, -1e7, -1e7, 1), 2)), 1)
+  # (1 + 2^-30)^2 needs more digits than a double has
+  expect_identical(.exact_sum_of_products(c(1 + 2^-30, -1, -1), c(1 + 2^-30, 1, 2^-29)), 2^-60)
+  set.seed(2)
+  R <- crossprod(matrix(stats::rnorm(25), 5))
+  w <- stats::rnorm(5)
+  expect_equal(.exact_quadratic(w, R), drop(w %*% R %*% w))
+  expect_identical(.exact_quadratic(numeric(0), matrix(0, 0, 0)), 0)
+
+  # The same matrix through ci(): with theta3 = 1 and the other paths fixed, the SE is that of the reference mean.
+  w <- c(b0 = 1, m_C = 1, m_Z = 1)
+  use_reference(w)
+  e <- c(wide@estimates, m_Z = 0)
+  e[c("theta3", "b0", "m_C")] <- c(1, 2, 0)
+  V <- matrix(0, length(e), length(e), dimnames = list(names(e), names(e)))
+  V[names(w), names(w)] <- three
+  f <- set_props(wide,
+    estimates = e, vcov = V, interaction = 1, nde = nde_of(e, w, 0), total_effect = nde_of(e, w, 0) + nie_of(e)
+  )
+  for (effect in c("nde", "total")) {
+    r <- seeded(ci(f, effect = effect, n.mc = 1e5))
+    expect_equal(r$SE, sqrt(2), tolerance = .02)
+    expect_equal(unname(r$CI), medfit_value(f, effect) + c(-1, 1) * stats::qnorm(.975) * sqrt(2), tolerance = .02)
+  }
+})
+
 test_that("a mediator in very different units gives the same nde and total", {
   use_reference(means, offset_mean)
   # M divided by u: a, b0 and m_C are divided by u, b and theta3 are multiplied by it
