@@ -82,7 +82,8 @@ we wrote in \R to implement the distribution of product of the coefficients
 method described by Meeker and Escobar (1994) to evaluate the CDF of the
 distribution of product. \code{type="MC"} uses the Monte Carlo approach to
 compute the confidence interval (Tofighi & MacKinnon, 2011).
-\code{type="asymp"} produces the asymptotic normal confidence interval.
+\code{type="asymp"} produces a normal interval with the mean and standard deviation of the product,
+which is close to the delta method but not the same.
 Note that except for the Monte Carlo method, the standard error for the
 indirect effect is based on the analytical results by Craig (1936):
 \deqn{SE = \sqrt{\sigma_y^2 \mu_x^2 + \sigma_x^2 \mu_y^2 + 2\mu_x\mu_y\rho\sigma_x\sigma_y + \sigma_x^2\sigma_y^2 +

@@ -62,8 +62,8 @@ Siblings change very little: one line of warning text in medfit, and worked exam
 
 In:
 
-1. `ci()` for `InteractionMediationData`: exact for `nie` and `pie`, through `effect =`. **Corrected:** `nde` and `total` are
-   proposed for a later slice, because they need covariate means that medfit does not expose.
+1. `ci()` for `InteractionMediationData`: exact for `nie` and `pie`, through `effect =`; `nde` and
+   `total` by Monte Carlo. **Decided:** 1.13.0 waits until medfit exposes the mediator's reference mean, which they need.
 2. The check against medfit's own value.
 3. The link-scale warning. **Corrected:** interaction fits need it too, because `engine = "regmedint"` allows a logistic outcome.
 4. A specific error for every class not supported yet, naming the `quant =` workaround.
@@ -74,7 +74,7 @@ Out: everything in the later slices.
 
 | Slice | Content | Gate |
 |---|---|---|
-| 1.12.2 | **Added:** `ci_mediation_data()` returns a wrong effect for serial and interaction fits; fix first | Your OK |
+| 1.12.2 | **Added:** `ci_mediation_data()` returns a wrong effect for serial and interaction fits | Shipped 2026-12-26 |
 | 1.13.0 | Interaction fits, as above | Known-answer tests against simulation; planted defects caught |
 | 1.14.0 | Parallel and joint fits; `SEMFit` with `quant =` | 1.13.0 result shape unchanged after use |
 | 1.15.0 | Cluster and two-level fits; `kr_df` default | Coverage simulation passes |

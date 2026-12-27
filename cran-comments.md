@@ -3,9 +3,7 @@
      PENDING before any submission:
      1. The maintainer lifts the hold.
      2. win-builder (devel, release, oldrelease) on the 1.12.2 tarball: a maintainer step.
-     3. The full `R CMD check` (as-cran) with tests, on the final tarball (so far: with vignettes, without tests).
-     4. medfit, the one CRAN reverse dependency, checked against 1.12.2 (last done against 1.11.3).
-     5. On the day: CRAN accepts submissions, its medfit is still >= 0.8.0, and the time since 1.11.3 (2026-12-01) is
+     3. On the day: CRAN accepts submissions, its medfit is still >= 0.8.0, and the time since 1.11.3 (2026-12-01) is
         acceptable under the CRAN policy on update frequency. -->
 
 ## Submission summary
@@ -29,8 +27,8 @@ Other changes, all in NEWS.md:
 
 - GitHub Actions (2026-12-26), on the source of the release: Ubuntu, macOS (arm64) and Windows with R 4.6.2, and Ubuntu with
   R-devel (2026-12-25 r91158) and hard dependencies only. All `Status: OK`, tests included.
-- Local, macOS (arm64), R 4.6.2: `R CMD check --as-cran --no-manual --no-tests` on the 1.12.2 tarball, `Status: OK`, CRAN incoming
-  feasibility OK.
+- Local, macOS (arm64), R 4.6.2: `R CMD check --as-cran` on the tarball built from the release tag, with tests, vignettes and the PDF
+  manual: `Status: OK`, CRAN incoming feasibility OK.
 - win-builder: PENDING.
 
 ## R CMD check results
@@ -39,8 +37,9 @@ Other changes, all in NEWS.md:
 
 ## Downstream dependencies
 
-One CRAN reverse dependency, **medfit** (Suggests; read from the CRAN package database on 2026-12-26). PENDING: check medfit
-0.21.3 against 1.12.2.
+One CRAN reverse dependency, **medfit** (Suggests; read from the CRAN package database on 2026-12-26). medfit
+0.21.3 from CRAN was checked with `R CMD check --as-cran --no-manual` against RMediation 1.12.2: tests [ FAIL 0 | WARN 0 | SKIP 216 |
+PASS 5023 ]. The only finding was the expected "insufficient package version" warning from re-checking a published version.
 
 ## Other notes
 

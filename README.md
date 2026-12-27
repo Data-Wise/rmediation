@@ -31,7 +31,7 @@
 <div class="model-grid">
 
 - [Estimates and SEs in hand](https://data-wise.github.io/rmediation/articles/methods-comparison.html)
-  `medci()`: DOP, Monte Carlo or delta-method CI for `a*b`
+  `medci()`: DOP, Monte Carlo or normal-approximation CI for `a*b`
 - [A lavaan model](https://data-wise.github.io/rmediation/articles/indirect-effects-lavaan.html)
   `ci(fit)`: one interval per `:=`
 - [Serial mediators](https://data-wise.github.io/rmediation/articles/serial-mediation-with-medfit.html)
