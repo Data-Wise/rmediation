@@ -507,11 +507,34 @@ test_that("coefficients without variance give a finite interval for nde and tota
     r <- run(without(names(six)), effect)
     expect_equal(unname(r$CI), rep(medfit_value(wide, effect), 2))
     expect_equal(r$SE, 0)
-    # b0 and m_C vary, but the reference mean does not: its variance is only rounding.
+    # b0 and m_C vary, but the reference mean does not: its variance is only rounding, of either sign.
     V <- without(c("b0", "m_C"))
-    u <- c(-means[["m_C"]], 1) / 7
-    V[c("b0", "m_C"), c("b0", "m_C")] <- outer(u, u)
-    expect_equal(run(V, effect), run(without(c("b0", "m_C")), effect))
+    exact <- moments(effect, V = V)[["sd"]]
+    # At this size a negative one is too large for mvrnorm(), and a positive one too small to change the SE.
+    for (size in 1:20 * 1e6 / 7) {
+      u <- c(-means[["m_C"]], 1) * size
+      V[c("b0", "m_C"), c("b0", "m_C")] <- outer(u, u)
+      expect_equal(run(V, effect)$SE, exact, tolerance = .03)
+    }
+  }
+})
+
+test_that("a small variance of the reference mean is kept when its terms cancel", {
+  # The variance of b0 + 1e7 * m_C is 1, next to terms of 1e14. With theta3 = 1 and the rest fixed, so is the SE.
+  w <- c(b0 = 1, m_C = 1e7)
+  use_reference(w)
+  e <- wide@estimates
+  e[c("theta3", "b0", "m_C")] <- c(1, 2, 0)
+  V <- wide@vcov
+  V[] <- 0
+  V[names(w), names(w)] <- c(1e14 + 1, -1e7, -1e7, 1)
+  f <- set_props(wide,
+    estimates = e, vcov = V, interaction = 1, nde = nde_of(e, w, 0), total_effect = nde_of(e, w, 0) + nie_of(e)
+  )
+  for (effect in c("nde", "total")) {
+    r <- seeded(ci(f, effect = effect, n.mc = 1e5))
+    expect_equal(r$SE, 1, tolerance = .02)
+    expect_equal(unname(r$CI), medfit_value(f, effect) + c(-1, 1) * stats::qnorm(.975), tolerance = .02)
   }
 })
 
@@ -599,21 +622,32 @@ test_that("a lavaan MLR fit with a covariate far from 0 works for nde and total"
     treatment = "X", mediator = "M", outcome = "Y", interaction = "XM"
   ))
   w <- c(b0 = 1, m_year = mean(d6$year))
-  # The reason for this test: the rounding is larger than isSymmetric() allows, and the reduction makes it larger still.
-  expect_false(isSymmetric(unname(f@vcov[names(w), names(w)])))
   delta <- quiet(stats::confint(f, parm = "effects"))
-  check <- function() {
+  check <- function(f) {
     for (effect in c("nde", "total")) {
       r <- seeded(ci(f, effect = effect, n.mc = 5e4))
       expect_equal(r$Estimate, medfit_value(f, effect))
       expect_lt(max(abs(r$CI - delta[effect, ])) / diff(delta[effect, ]), .1)
     }
   }
+  # lavaan's matrix is often asymmetric by rounding, but not on every platform, so set the size of it here: below the
+  # tolerance for the coefficients, and far above it once b0 is part of the reference mean, whose SE is much smaller.
+  V <- (f@vcov + t(f@vcov)) / 2
+  se <- sqrt(diag(V))
+  shift <- 1e-9 * se[["b0"]] * se[["theta3"]]
+  se_ref <- sqrt(drop(w %*% V[names(w), names(w)] %*% w))
+  expect_gt(shift / (se_ref * se[["theta3"]]), 1e-7)
+  V["theta3", "b0"] <- V["theta3", "b0"] + shift
+  rounded <- set_props(f, vcov = V)
   local({
     use_reference(w)
-    check()
+    check(f)
+    check(rounded)
   })
-  if (!is.null(.reference_mean_accessor())) check()
+  if (!is.null(.reference_mean_accessor())) {
+    check(f)
+    check(rounded)
+  }
 })
 
 test_that("nde and total say what to do when there is no reference mean", {

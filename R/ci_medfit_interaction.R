@@ -72,8 +72,9 @@
   L <- rbind(diag(1, 4, length(k)), c(0, 0, 0, 0, w))
   mu <- as.numeric(L %*% est) + c(0, 0, 0, 0, ref$constant)
   Sigma <- L %*% V %*% t(L)
-  # A variance of m_ref that is only rounding is 0.
-  if (abs(Sigma[5, 5]) <= 64 * .Machine$double.eps * sum(abs(V) * abs(outer(L[5, ], L[5, ])))) {
+  # When the terms of m_ref cancel, rounding can make a variance of 0 negative. A positive one can be real, so it stays.
+  rounding <- 64 * .Machine$double.eps * sum(abs(V) * abs(outer(L[5, ], L[5, ])))
+  if (Sigma[5, 5] <= 0 && Sigma[5, 5] >= -rounding) {
     Sigma[5, ] <- Sigma[, 5] <- 0
   }
 
