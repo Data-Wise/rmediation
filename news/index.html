@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.1</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,6 +91,21 @@
       <small>Source: <a href="https://github.com/data-wise/rmediation/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.12.2" id="rmediation-1122-2026-12-26">RMediation 1.12.2 (2026-12-26)<a class="anchor" aria-label="anchor" href="#rmediation-1122-2026-12-26"></a></h2>
+<p>One fix for wrong results: rerun <code><a href="../reference/ci_mediation_data.html">ci_mediation_data()</a></code> if you gave it a serial or an interaction fit, with any release since 1.5.0. All other results are the same as in 1.12.1.</p>
+<div class="section level3">
+<h3 id="bug-fixes-1-12-2">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-12-2"></a></h3>
+<ul><li>
+<strong><code><a href="../reference/ci_mediation_data.html">ci_mediation_data()</a></code> returned a wrong indirect effect, without a warning, for two kinds of medfit objects; rerun such calls.</strong> For a <code>SerialMediationData</code> it gave <code>a * b</code> and left out the paths between the mediators; it now gives the whole chain, as <code><a href="../reference/ci.html">ci()</a></code> does. For an <code>InteractionMediationData</code> it gave <code>a * b</code> and left out the interaction; it now stops and shows how to get the estimate and its interval. All releases since 1.5.0 are affected. <code><a href="../reference/ci.html">ci()</a></code> on the object, and <code><a href="../reference/ci_mediation_data.html">ci_mediation_data()</a></code> on a <code>MediationData</code>, were right and are unchanged.</li>
+<li>
+<code><a href="../reference/ci_mediation_data.html">ci_mediation_data()</a></code> and <code><a href="../reference/ci_mediation_data.html">ci_serial_mediation_data()</a></code> name the class they got when it is not one they support.</li>
+<li>
+<code><a href="../reference/ci.html">ci()</a></code> and <code><a href="../reference/ci_mediation_data.html">ci_serial_mediation_data()</a></code> ignored <code>type</code> for a serial fit and always gave a Monte Carlo interval. They still do, and now warn when another type was asked for. An unknown <code>type</code> is an error.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of a <code>ProductNormal</code> printed its means and standard deviations as raw lists. It now prints tables, with the coefficient names when there are any, also in the correlation matrix. No numbers change.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.12.1" id="rmediation-1121-2026-12-26">RMediation 1.12.1 (2026-12-26)<a class="anchor" aria-label="anchor" href="#rmediation-1121-2026-12-26"></a></h2>
 <p>Two fixes for the <code>df</code> argument of 1.12.0. One kind of call that gave a wrong interval now stops with an error; all other results are the same as in 1.12.0.</p>

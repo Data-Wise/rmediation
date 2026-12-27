@@ -30,7 +30,9 @@ ci_serial_mediation_data(
 
 - object:
 
-  A MediationData object from the medfit package
+  A `MediationData` object from the medfit package, or a
+  `SerialMediationData` object, which `ci_mediation_data()` passes on to
+  `ci_serial_mediation_data()`. Other classes stop with an error.
 
 - level:
 
@@ -39,7 +41,9 @@ ci_serial_mediation_data(
 - type:
 
   Type of CI method: "dop" (Distribution of Product), "MC" (Monte
-  Carlo), or "asymp" (asymptotic normal)
+  Carlo), or "asymp" (asymptotic normal). A serial fit has only the
+  Monte Carlo interval, which is its default; another type gives a
+  warning.
 
 - n.mc:
 

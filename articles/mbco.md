@@ -88,10 +88,10 @@ res
 #> Significance: ns (not significant)
 #> Note: product null; binding single-path null: b1 = 0.
 #> Provenance:
-#>   Packages: RMediation 1.12.1, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
+#>   Packages: RMediation 1.12.2, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-12-26 23:12:35 UTC 
+#>   Run at: 2026-12-27 00:35:31 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 
@@ -119,10 +119,10 @@ mbco(h0, full, type = "asymp")
 #> P-value: 0.7731 
 #> Significance: ns (not significant)
 #> Provenance:
-#>   Packages: RMediation 1.12.1, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
+#>   Packages: RMediation 1.12.2, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-12-26 23:12:35 UTC 
+#>   Run at: 2026-12-27 00:35:32 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 

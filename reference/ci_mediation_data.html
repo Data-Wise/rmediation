@@ -9,7 +9,7 @@ MediationData object using RMediation's methods (DOP, Monte Carlo, etc.)."><meta
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.1</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -125,7 +125,8 @@ MediationData object using RMediation's methods (DOP, Monte Carlo, etc.).</p>
 
 
 <dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
-<dd><p>A MediationData object from the medfit package</p></dd>
+<dd><p>A <code>MediationData</code> object from the medfit package, or a <code>SerialMediationData</code> object, which
+<code>ci_mediation_data()</code> passes on to <code>ci_serial_mediation_data()</code>. Other classes stop with an error.</p></dd>
 
 
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
@@ -134,7 +135,8 @@ MediationData object using RMediation's methods (DOP, Monte Carlo, etc.).</p>
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
 <dd><p>Type of CI method: "dop" (Distribution of Product),
-"MC" (Monte Carlo), or "asymp" (asymptotic normal)</p></dd>
+"MC" (Monte Carlo), or "asymp" (asymptotic normal). A serial fit has only the Monte Carlo interval, which
+is its default; another type gives a warning.</p></dd>
 
 
 <dt id="arg-n-mc">n.mc<a class="anchor" aria-label="anchor" href="#arg-n-mc"></a></dt>

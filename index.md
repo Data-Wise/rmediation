@@ -89,19 +89,21 @@ non-normality:
 install.packages("RMediation")
 ```
 
-### From GitHub (release 1.12.1)
+### From GitHub (release 1.12.2)
 
-GitHub carries 1.12.1, which adds t draws to the Monte Carlo intervals
-(new in 1.12.0); CRAN serves 1.11.3. Use the tagged commands below to
-pin a release.
+GitHub carries 1.12.2, which adds t draws to the Monte Carlo intervals
+(new in 1.12.0) and fixes
+[`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+for serial and interaction fits; CRAN serves 1.11.3. Use the tagged
+commands below to pin a release.
 
 ``` r
 
 # Using pak (recommended)
-pak::pak("Data-Wise/rmediation@v1.12.1")
+pak::pak("Data-Wise/rmediation@v1.12.2")
 
 # Or using remotes
-remotes::install_github("Data-Wise/rmediation", ref = "v1.12.1")
+remotes::install_github("Data-Wise/rmediation", ref = "v1.12.2")
 ```
 
 For the development branch, use `@dev` or `ref = "dev"` instead.

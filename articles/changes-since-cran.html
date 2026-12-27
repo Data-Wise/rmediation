@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">RMediation</a>
 
-    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.1</small>
+    <small class="nav-text text-default me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.12.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -141,7 +141,7 @@
     
     
 <p>CRAN served RMediation 1.6.1 until 1.11.3 reached CRAN on 2026-12-01;
-releases 1.7.0 to 1.11.2, and so far 1.12.0 and 1.12.1, are on GitHub
+releases 1.7.0 to 1.11.2, and so far 1.12.0 to 1.12.2, are on GitHub
 only (see <a href="reporting.html">Reporting RMediation in a Paper</a>
 for how to install a tag). This page lists what can change a number you
 already have or break code you already wrote. The <a href="../news/index.html">News</a> page has every change by version;
@@ -437,6 +437,28 @@ and unnamed <code>df</code> give the same results as in 1.12.0.</p>
 <p>The functions that refuse <code>df</code>, such as <code><a href="../reference/cdf.html">cdf()</a></code>
 and <code><a href="../reference/medci.html">medci()</a></code>, no longer evaluate your other extra arguments,
 so a trailing comma in a call works again, as in 1.11.3.</p>
+</div>
+<div class="section level2">
+<h2 id="fixed-in-1-12-2">10. Fixed in 1.12.2<a class="anchor" aria-label="anchor" href="#fixed-in-1-12-2"></a>
+</h2>
+<p><strong><code><a href="../reference/ci_mediation_data.html">ci_mediation_data()</a></code> could return a wrong
+indirect effect without a warning, in every release from 1.5.0 to
+1.12.1, including 1.11.3 on CRAN.</strong> It did not check which kind
+of medfit object it was given:</p>
+<ul>
+<li>A <strong>serial</strong> fit gave <code>a * b</code> and left out
+the paths between the mediators. It now gives the whole chain.</li>
+<li>An <strong>interaction</strong> fit gave <code>a * b</code> and left
+out the treatment-by-mediator interaction. It now stops and shows how to
+get the estimate and its interval.</li>
+</ul>
+<p>Rerun any such call. If you stay on 1.11.3, use <code><a href="../reference/ci.html">ci()</a></code> on
+a serial fit, which was always right. Simple fits were right and give
+the same numbers.</p>
+<p>A serial fit has only a Monte Carlo interval. Asking for another
+<code>type</code>, which was silently ignored, now gives a warning.</p>
+<p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of a <code>ProductNormal</code> now prints
+tables with the coefficient names; it printed raw lists before.</p>
 </div>
 <div class="section level2">
 <h2 id="which-version-to-cite">Which version to cite<a class="anchor" aria-label="anchor" href="#which-version-to-cite"></a>

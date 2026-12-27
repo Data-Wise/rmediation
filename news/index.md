@@ -1,5 +1,41 @@
 # Changelog
 
+## RMediation 1.12.2 (2026-12-26)
+
+One fix for wrong results: rerun
+[`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+if you gave it a serial or an interaction fit, with any release since
+1.5.0. All other results are the same as in 1.12.1.
+
+### Bug fixes
+
+- **[`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+  returned a wrong indirect effect, without a warning, for two kinds of
+  medfit objects; rerun such calls.** For a `SerialMediationData` it
+  gave `a * b` and left out the paths between the mediators; it now
+  gives the whole chain, as
+  [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) does.
+  For an `InteractionMediationData` it gave `a * b` and left out the
+  interaction; it now stops and shows how to get the estimate and its
+  interval. All releases since 1.5.0 are affected.
+  [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) on
+  the object, and
+  [`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+  on a `MediationData`, were right and are unchanged.
+- [`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+  and
+  [`ci_serial_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+  name the class they got when it is not one they support.
+- [`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) and
+  [`ci_serial_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+  ignored `type` for a serial fit and always gave a Monte Carlo
+  interval. They still do, and now warn when another type was asked for.
+  An unknown `type` is an error.
+- [`summary()`](https://rdrr.io/r/base/summary.html) of a
+  `ProductNormal` printed its means and standard deviations as raw
+  lists. It now prints tables, with the coefficient names when there are
+  any, also in the correlation matrix. No numbers change.
+
 ## RMediation 1.12.1 (2026-12-26)
 
 Two fixes for the `df` argument of 1.12.0. One kind of call that gave a

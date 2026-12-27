@@ -1,7 +1,7 @@
 # What Changed Since 1.6.1
 
 CRAN served RMediation 1.6.1 until 1.11.3 reached CRAN on 2026-12-01;
-releases 1.7.0 to 1.11.2, and so far 1.12.0 and 1.12.1, are on GitHub
+releases 1.7.0 to 1.11.2, and so far 1.12.0 to 1.12.2, are on GitHub
 only (see [Reporting RMediation in a
 Paper](https://data-wise.github.io/rmediation/articles/reporting.md) for
 how to install a tag). This page lists what can change a number you
@@ -191,6 +191,31 @@ The functions that refuse `df`, such as
 [`medci()`](https://data-wise.github.io/rmediation/reference/medci.md),
 no longer evaluate your other extra arguments, so a trailing comma in a
 call works again, as in 1.11.3.
+
+## 10. Fixed in 1.12.2
+
+**[`ci_mediation_data()`](https://data-wise.github.io/rmediation/reference/ci_mediation_data.md)
+could return a wrong indirect effect without a warning, in every release
+from 1.5.0 to 1.12.1, including 1.11.3 on CRAN.** It did not check which
+kind of medfit object it was given:
+
+- A **serial** fit gave `a * b` and left out the paths between the
+  mediators. It now gives the whole chain.
+- An **interaction** fit gave `a * b` and left out the
+  treatment-by-mediator interaction. It now stops and shows how to get
+  the estimate and its interval.
+
+Rerun any such call. If you stay on 1.11.3, use
+[`ci()`](https://data-wise.github.io/rmediation/reference/ci.md) on a
+serial fit, which was always right. Simple fits were right and give the
+same numbers.
+
+A serial fit has only a Monte Carlo interval. Asking for another `type`,
+which was silently ignored, now gives a warning.
+
+[`summary()`](https://rdrr.io/r/base/summary.html) of a `ProductNormal`
+now prints tables with the coefficient names; it printed raw lists
+before.
 
 ## Which version to cite
 
