@@ -45,7 +45,7 @@ distribution instead of a normal one; see the section on t draws in \code{\link[
 \code{NULL}, gives normal draws. For an interaction fit only \code{NULL} is allowed.}
 
 \item{effect}{The effect to compute. An interaction fit has \code{"nie"}, the indirect effect \code{a * (b + theta3)}, and
-\code{"pie"}, the pure indirect effect \code{a * b}. With a medfit later than 0.28.0 it also has \code{"nde"}, the natural direct
+\code{"pie"}, the pure indirect effect \code{a * b}. With medfit 0.29.0 or later it also has \code{"nde"}, the natural direct
 effect, and \code{"total"}, the total effect. Other fits have only \code{"nie"}.}
 
 \item{...}{Additional arguments passed to underlying methods. An interaction fit accepts none.}
@@ -90,7 +90,7 @@ and the total effect is \code{"nde"} plus \code{"nie"}. They are not products of
 interval. Each draw takes all coefficients together, and the total effect uses the same draw for both of its parts.
 The means of the covariates, and of an offset, count as fixed, as in medfit's standard errors by default.
 
-Both effects need linear models and a medfit later than 0.28.0, which gives \code{m_ref}; without it they stop. medfit
+Both effects need linear models and medfit 0.29.0 or later, which gives \code{m_ref}; without it they stop. medfit
 has a delta-method interval for them, \code{confint(fit, parm = "effects")}, but an older medfit can leave an offset of
 the mediator model out of it.
 
@@ -125,10 +125,11 @@ interval is still approximate: when both paths are 0, the 95\% interval contains
 distribution of the product of two normal random variables. Recommended
 for most applications.
 \item \strong{"MC"}: Monte Carlo simulation. Samples from the joint distribution
-of a and b to estimate the CI, or of all coefficients of \code{"nde"} and \code{"total"}. Use \code{n.mc} to control precision.
+of a and b to estimate the CI, of a and \code{b + theta3} for the \code{"nie"} of an interaction fit, or of all coefficients
+of \code{"nde"} and \code{"total"}. Use \code{n.mc} to control precision.
 \item \strong{"asymp"}: Normal approximation with the mean and standard deviation of the product of two normals, so it is
-centered on a*b plus the covariance of a and b. It is close to the delta method but not the same; for that, use
-\code{ci()} with a formula and \code{type = "asymp"}.
+centered on a*b plus the covariance of a and b (with \code{b + theta3} for b in the \code{"nie"} of an interaction fit).
+It is close to the delta method but not the same; for that, use \code{ci()} with a formula and \code{type = "asymp"}.
 Fast but may be inaccurate for small samples or non-normal distributions.
 }
 }

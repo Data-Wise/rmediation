@@ -174,7 +174,7 @@
   }
   accessor <- .reference_mean_accessor()
   if (is.null(accessor)) {
-    stop(start, "it needs a medfit later than 0.28.0, which gives the mean of the mediator at treatment 0. ",
+    stop(start, "it needs medfit 0.29.0 or later, which gives the mean of the mediator at treatment 0. ",
       "Please update medfit. Your medfit has a delta-method interval, confint(fit, parm = \"effects\"), but it can be ",
       "wrong when the mediator model has an offset.",
       call. = FALSE

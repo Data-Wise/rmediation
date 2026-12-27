@@ -1,4 +1,8 @@
-# RMediation (development version)
+# RMediation 1.13.0 (2026-12-27)
+
+New: intervals for medfit fits with a treatment-by-mediator interaction. Intervals and estimates that 1.12.2 gave are the
+same, with two rare exceptions under "Bug fixes": `type = "asymp"` where it gave `NaN`, and a medfit object whose covariance
+matrix was changed so that its rows and columns are in different orders.
 
 ## New features
 
@@ -8,11 +12,12 @@
   available.
 - For such a fit, `effect = "nde"` is the natural direct effect and `effect = "total"` the total effect. They are not
   products of two paths, so they have only the Monte Carlo interval, and other types stop. The means of the covariates
-  count as fixed. Both need linear models and a medfit later than 0.28.0; with an older one they stop, and `"nie"` and
+  count as fixed. Both need linear models and medfit 0.29.0 or later; with an older one they stop, and `"nie"` and
   `"pie"` still work.
 - A medfit fit with a link other than the identity, such as a logistic outcome model, gives a warning of class
   `rmediation_link_scale_warning`: the effect is a product of coefficients on the link scale. The numbers do not change.
-  medfit has to record the link; it does not for a lavaan model with an ordered outcome, for example.
+  medfit has to record the link; it does not for a lavaan model with an ordered outcome, for example. A regmedint
+  interaction fit from a medfit that does not record links, such as 0.21.3, gives the warning even if it is linear.
 
 ## Changes that can stop existing code
 
@@ -28,7 +33,7 @@
   leaves the later ones without a method.
 - For medfit fits, the columns of the covariance matrix are found by their own names. Before, the positions of the rows were
   used, which was wrong for a matrix whose rows and columns are in different orders. medfit does not produce such a matrix.
-
+  A matrix with column names that lack a path now stops.
 - `type = "asymp"` for a `ProductNormal`, and so for a medfit fit, gave `NaN` when one factor has no variance. It now gives
   the normal interval of the other factor times a constant, as `medci()` does.
 

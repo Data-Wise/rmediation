@@ -78,16 +78,16 @@ Traditional methods (e.g., Sobel test) assume the indirect effect *ab* follows a
 install.packages("RMediation")
 ```
 
-### From GitHub (release 1.12.2)
+### From GitHub (release 1.13.0)
 
-GitHub carries 1.12.2, which adds t draws to the Monte Carlo intervals (new in 1.12.0) and fixes `ci_mediation_data()` for serial and interaction fits; CRAN serves 1.11.3. Use the tagged commands below to pin a release.
+GitHub carries 1.13.0, which adds intervals for medfit fits with a treatment-by-mediator interaction (new in 1.13.0) and t draws for the Monte Carlo intervals (new in 1.12.0), and fixes `ci_mediation_data()` for serial and interaction fits (1.12.2); CRAN serves 1.11.3. Use the tagged commands below to pin a release.
 
 ```r
 # Using pak (recommended)
-pak::pak("Data-Wise/rmediation@v1.12.2")
+pak::pak("Data-Wise/rmediation@v1.13.0")
 
 # Or using remotes
-remotes::install_github("Data-Wise/rmediation", ref = "v1.12.2")
+remotes::install_github("Data-Wise/rmediation", ref = "v1.13.0")
 ```
 
 For the development branch, use `@dev` or `ref = "dev"` instead.
@@ -313,7 +313,7 @@ The default screen keeps only admissible (positive-definite) grid points; use
 | `mbco()` | Asymptotic and OpenMx bootstrap MBCO hypothesis tests; the result records its provenance in `@provenance` (versions, `type`, `R`, `RNGkind()`, run time; not the seed) |
 | `mbco_product_null()` | MBCO test of a product null (`a*b = 0`, serial products) as an intersection-union test over single-path nulls, avoiding the wrong-branch failure of one nonlinear constraint |
 | `ml_omitted_confounder()` | Sensitivity of two-level (1-1-1) indirect effects to an omitted confounder (Tofighi & Kelley, 2016) |
-| `ci_mediation_data()`, `ci_serial_mediation_data()` | CI for a medfit `MediationData`, `SerialMediationData` or (after 1.12.2) `InteractionMediationData` object (also reached through `ci()`). For the last one, `effect` is `"nie"` (default), `"pie"`, `"nde"` or `"total"`; `"nde"` and `"total"` are Monte Carlo only and need a medfit later than 0.28.0 |
+| `ci_mediation_data()`, `ci_serial_mediation_data()` | CI for a medfit `MediationData`, `SerialMediationData` or (since 1.13.0) `InteractionMediationData` object (also reached through `ci()`). For the last one, `effect` is `"nie"` (default), `"pie"`, `"nde"` or `"total"`; `"nde"` and `"total"` are Monte Carlo only and need medfit 0.29.0 or later |
 | `pprodnormal()` | CDF of product of two normals |
 | `qprodnormal()` | Quantiles of product of two normals |
 | `dprodnormal()` | Exact density of the product of two normals |
