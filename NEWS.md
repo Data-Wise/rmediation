@@ -8,6 +8,7 @@
   available. The direct and total effects are not available yet.
 - A medfit fit with a link other than the identity, such as a logistic outcome model, gives a warning of class
   `rmediation_link_scale_warning`: the effect is a product of coefficients on the link scale. The numbers do not change.
+  medfit has to record the link; it does not for a lavaan model with an ordered outcome, for example.
 
 ## Changes that can stop existing code
 
@@ -24,13 +25,17 @@
 - For medfit fits, the columns of the covariance matrix are found by their own names. Before, the positions of the rows were
   used, which was wrong for a matrix whose rows and columns are in different orders. medfit does not produce such a matrix.
 
+- `type = "asymp"` for a `ProductNormal`, and so for a medfit fit, gave `NaN` when one factor has no variance. It now gives
+  the normal interval of the other factor times a constant, as `medci()` does.
+
 ## Documentation
 
 - The help pages, README and articles called every `type = "asymp"` interval the delta method. That is right for `ci()` with a
   formula. For `medci()`, a `ProductNormal` and a medfit fit, it is a normal interval with the mean and standard deviation of
   the product, which is close but not the same. No numbers change.
-- `?ci_mediation_data` says that the effect is for a treatment change of one unit, such as from 0 to 1. It no longer promises a
-  `type` element, which the result never had.
+- `?ci_mediation_data` says that the effect is for a treatment change from 0 to 1, and what that means for a treatment coded
+  0 and 2. It describes the result for each kind of fit, and no longer promises a `type` element for a simple fit, which
+  never had one.
 
 # RMediation 1.12.2 (2026-12-26)
 

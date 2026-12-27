@@ -118,21 +118,27 @@
 #'
 #' @return A list with components:
 #'   \item{CI}{The confidence interval (lower, upper)}
-#'   \item{Estimate}{Point estimate of indirect effect (a*b)}
-#'   \item{SE}{Standard error of indirect effect}
-#'   \item{MC.Error}{Monte Carlo error of the estimate, for `type = "MC"` only}
-#'   With `type = "all"`, a list with one such list for each method.
+#'   \item{Estimate}{Point estimate of the effect. For a simple fit it is the mean of the product, `a * b` plus the
+#'     covariance of a and b (simulated for `type = "MC"`). For a serial fit it is the product of all paths, and for an
+#'     interaction fit medfit's `nie` or `pie`.}
+#'   \item{SE}{Standard error of the effect}
+#'   \item{MC.Error}{For `type = "MC"` with a simple or interaction fit: the simulation standard error of the mean of
+#'     the simulated products. For an interaction fit `Estimate` is not that mean.}
+#'   For a simple fit, `type = "all"` gives a list with one such list for each method.
 #'
-#'   A serial fit also has `type`, `level`, `n.mc` and `k`, the number of paths between mediators. An interaction fit
-#'   also has `effect`, `type` and `level`, and `n.mc` for `type = "MC"`; it has no `type = "all"`.
+#'   A serial fit also has `type`, `level`, `n.mc` and `k`, the number of paths between mediators; it has no `MC.Error`,
+#'   and `type = "all"` gives only the Monte Carlo result, with a warning. An interaction fit also has `effect`, `type`
+#'   and `level`, and `n.mc` for `type = "MC"`; it has no `type = "all"`.
 #'
 #' @details
 #' This method extracts the a and b path coefficients from the MediationData
 #' object, along with their standard errors and covariance, and computes
 #' confidence intervals using RMediation's methods.
 #'
-#' The effect is for a treatment change of one unit, such as from 0 to 1. For a treatment coded 0 and 2 it describes
-#' half of the difference between the groups, so code a two-group treatment as 0 and 1.
+#' The effect is for a treatment change from 0 to 1, whatever the coding of the treatment, so code a two-group treatment
+#' as 0 and 1. For a treatment coded 0 and 2, linear models without an interaction give half of the effect between the
+#' groups. With an interaction this is not so: half of the indirect effect between the groups is `a * (b + 2 * theta3)`,
+#' but the result is `a * (b + theta3)`.
 #'
 #' ## Treatment-by-mediator interaction
 #'
@@ -145,8 +151,12 @@
 #'
 #' When a model of the fit has a link other than the identity, such as a logistic outcome model, the effect is a
 #' product of coefficients on the link scale and not a change in the mean of the outcome. A warning of class
-#' `rmediation_link_scale_warning` says so. The numbers do not depend on it. A fit that does not record its link, such
-#' as a serial fit from medfit 0.21.3, gives no warning.
+#' `rmediation_link_scale_warning` says so. The numbers do not depend on it. The warning can only use what medfit
+#' records:
+#'
+#' - A serial fit from medfit 0.21.3 does not record its link, and gives no warning.
+#' - A lavaan model with an ordered outcome is probit, but medfit records it as linear, so it gives no warning.
+#' - A regmedint fit from medfit 0.21.3 does not record its link, and gives the warning even if it is linear.
 #'
 #' ## What "exact" means
 #'

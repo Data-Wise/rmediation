@@ -23,10 +23,7 @@
 
   k <- c("a", "b", "theta3")
   mu <- .extract_path_estimates(object, k)
-  V <- .extract_path_vcov(object, k)
-  if (!all(is.finite(V)) || !isSymmetric(unname(V))) {
-    stop("The covariance matrix of a, b and theta3 must be finite and symmetric.", call. = FALSE)
-  }
+  V <- .symmetric_vcov(.extract_path_vcov(object, k))
   .check_agreement(mu, c(object@a_path, object@b_path, object@interaction), k)
 
   # Rows give the two factors of the effect as sums of a, b and theta3.
@@ -36,7 +33,7 @@
   .check_agreement(prod(factors), estimate, effect)
   .warn_link_scale(object)
 
-  pn <- ProductNormal(mu = factors, Sigma = L %*% unname(V) %*% t(L))
+  pn <- ProductNormal(mu = factors, Sigma = L %*% V %*% t(L))
   res <- ci(pn, level = level, type = type, n.mc = n.mc)
   out <- list(
     CI = c(lower = res$CI[[1]], upper = res$CI[[2]]),
@@ -52,6 +49,16 @@
     out$MC.Error <- res$MC.Error
   }
   out
+}
+
+# Robust covariance matrices (lavaan's MLR, sandwich) are symmetric only up to rounding, by more than isSymmetric()
+# allows by default. The tolerance is on the correlation scale, so it does not depend on the units of the variables.
+.symmetric_vcov <- function(V) {
+  V <- unname(V)
+  if (!all(is.finite(V)) || any(abs(V - t(V)) > 1e-8 * sqrt(outer(abs(diag(V)), abs(diag(V)))))) {
+    stop("The covariance matrix of a, b and theta3 must be finite and symmetric.", call. = FALSE)
+  }
+  (V + t(V)) / 2
 }
 
 .refuse_extra_arguments <- function(...) {
