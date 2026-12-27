@@ -142,7 +142,15 @@ the release. It runs for `main`, releases and dispatch, with no path filter and 
 runs it first. Plan and decisions:
 `planning/PLAN-mechanical-checks-2026-10-30.md`. One cheap check does run on PRs to `dev`: `risk-tier` (a stdlib Python
 script, no R install). A PR that changes a file listed in `.github/risk-files.txt` must carry the evidence checklist from
-`.github/PULL_REQUEST_TEMPLATE.md` in its body; a release PR from `dev` skips the checklist but must carry a `Ships: #N, #M` body line naming the PRs it ships. It is advisory, not a required check. **Before a release, run `scripts/pre-release-matrix.sh`** on `dev` (after the last feature PR, before the version bump): it dispatches `R-CMD-check`, `cross-platform-check` and `lint`, waits, and prints each job's result (a workflow GitHub has not registered from `main` yet is reported `NOT RUN` and the run ends `PARTIAL`, exit 1, unless `--allow-partial`; `scripts/test-pre-release-matrix.sh` covers this), so the Linux and Windows runs happen before the release PR rather than on it. `check-local.sh` is single-platform (macOS here); the 1.11.0 rounding bug (#174) passed it and failed on Linux and Windows only on the release PR (#178).
+`.github/PULL_REQUEST_TEMPLATE.md` in its body; a release PR from `dev` skips the checklist but must carry a `Ships: #N, #M` body line naming the PRs it ships. It is advisory, not a required check. **Before a release, run `scripts/pre-release-matrix.sh`** on `dev` (after the last feature PR, before the version bump): it dispatches `R-CMD-check`, `cross-platform-check` (with the medfit tests on the newest medfit release), `lint` and `test-coverage` (the whole suite with medfit 0.8.0, the oldest supported; it failed on `main` after the 1.13.0 merge because nothing ran it before), waits, and prints each job's result (a workflow GitHub has not registered from `main` yet is reported `NOT RUN` and the run ends `PARTIAL`, exit 1, unless `--allow-partial`; `scripts/test-pre-release-matrix.sh` covers this), so the Linux and Windows runs happen before the release PR rather than on it. `check-local.sh` is single-platform (macOS here); the 1.11.0 rounding bug (#174) passed it and failed on Linux and Windows only on the release PR (#178).
+
+**Releasing.** After the bump, merge the release PR (`dev` into `main`, merge commit) and use `scripts/release.sh`: `status` checks the tip of `main`
+(six workflows green, no stale documents, the tag free) and changes nothing; `publish --notes FILE` does the same, and only with `--yes` tags,
+publishes, waits for the site and checks its links; `verify` checks the live site again. **An agent never adds `--yes` without the maintainer's
+explicit go-ahead for that version.** It never uploads to CRAN. The merge to `main` builds the site but does not deploy it: `scripts/site-deploy-ok.sh`
+lets `pkgdown.yaml` deploy only from the tip of `main` once the tag `v<Version>` is part of it, so the push of the tag deploys.
+`scripts/check-release-docs.py` (in `check-local.sh`) finds stale versions in the README, the articles, CITATION.cff and this file, wording such as
+"new after 1.12.2" once it is released, medfit versions that the code does not name, and exported functions that no article names.
 
 ---
 

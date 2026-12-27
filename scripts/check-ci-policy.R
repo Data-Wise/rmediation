@@ -158,6 +158,25 @@ if (!file.exists(gf)) {
   }
 }
 
+# The site deploys only when scripts/site-deploy-ok.sh says so (the release tag exists and is part of main's tip).
+pf <- ".github/workflows/pkgdown.yaml"
+if (file.exists(pf)) {
+  psteps <- yaml::read_yaml(pf)$jobs[[1]]$steps
+  puses <- vapply(psteps, function(x) as.character(x$uses %||% ""), "")
+  pruns <- vapply(psteps, function(x) as.character(x$run %||% ""), "")
+  deploy <- grep("github-pages-deploy-action", puses, fixed = TRUE)
+  decide <- grep("scripts/site-deploy-ok.sh", pruns, fixed = TRUE)
+  if (length(decide) != 1L || length(deploy) != 1L || decide > deploy) {
+    bad("pkgdown.yaml: needs one step that runs scripts/site-deploy-ok.sh, before one deploy step")
+  } else if (!identical(psteps[[deploy]][["if"]], "steps.decide.outputs.deploy == 'true'") ||
+      !identical(psteps[[decide]][["id"]], "decide")) {
+    bad("pkgdown.yaml: the deploy step must run only when scripts/site-deploy-ok.sh prints deploy=true")
+  }
+  if (!"v*" %in% as.character(unlist(triggers("pkgdown.yaml")$push$tags))) {
+    bad("pkgdown.yaml: must run on pushed v* tags, or a release never deploys the site")
+  }
+}
+
 # The one cheap exception on PRs to dev: the risk-tier check. It stays cheap only while it needs no R install and
 # a short timeout, and it needs its script and its risk-file list.
 rt <- ".github/workflows/risk-tier.yaml"

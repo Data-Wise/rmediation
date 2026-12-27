@@ -12,8 +12,9 @@
 #   --dry-run          print what would run; dispatch nothing
 #   --allow-partial    exit 0 when every workflow that could run passed, even if one is not on the default
 #                      branch yet (GitHub cannot dispatch a workflow it has not registered from there)
-# Runs: R-CMD-check (ubuntu release), cross-platform-check (macos, windows, ubuntu devel depends-only) and lint,
-# all with workflow_dispatch.
+# Runs: R-CMD-check (ubuntu release), cross-platform-check (macos, windows, ubuntu devel depends-only, and the medfit
+# tests with the newest medfit release), lint, and test-coverage (the whole suite with the oldest supported medfit,
+# which otherwise runs only after the merge to main; that is how 1.13.0 failed there), all with workflow_dispatch.
 # Needs the GitHub CLI (`gh`), authenticated. Uses CI minutes, so run it once per release, after the last
 # feature PR has merged to the branch.
 # A workflow passes only when its run concluded with success and every job in expected_jobs() is there and
@@ -30,21 +31,23 @@ while [ $# -gt 0 ]; do
     --timeout) timeout_min=${2:-}; shift 2 ;;
     --dry-run) dry=1; shift ;;
     --allow-partial) allow_partial=1; shift ;;
-    -h | --help) sed -n '2,22p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,23p' "$0"; exit 0 ;;
     *) echo "pre-release-matrix: unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 [ -n "$ref" ] || { echo "pre-release-matrix: --ref needs a branch name" >&2; exit 2; }
 case "$timeout_min" in '' | *[!0-9]*) echo "pre-release-matrix: --timeout needs whole minutes" >&2; exit 2 ;; esac
 
-workflows="R-CMD-check.yaml cross-platform-check.yaml lint.yaml"
+workflows="R-CMD-check.yaml cross-platform-check.yaml lint.yaml test-coverage.yaml"
 
 # Job names of each workflow, one per line. Keep in step with .github/workflows/ (the stub test compares them).
 expected_jobs() {
   case "$1" in
     R-CMD-check.yaml) printf '%s\n' "ubuntu-latest (release)" ;;
-    cross-platform-check.yaml) printf '%s\n' "macos-latest (release)" "windows-latest (release)" "ubuntu-latest (devel)" ;;
+    cross-platform-check.yaml) printf '%s\n' "macos-latest (release)" "windows-latest (release)" "ubuntu-latest (devel)" \
+      "newest medfit release" ;;
     lint.yaml) printf '%s\n' "lint" ;;
+    test-coverage.yaml) printf '%s\n' "test-coverage" ;;
     *) printf '%s\n' "(no expected jobs listed for $1)" ;;
   esac
 }

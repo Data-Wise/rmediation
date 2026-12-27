@@ -13,7 +13,9 @@
 # CI policy: GitHub runs the expensive checks (full matrix, coverage, medfit compatibility) for main and
 # releases only; PRs to dev are gated here. This script therefore also runs scripts/check-ci-policy.R (workflow
 # triggers), scripts/test_risk_tier.py (the risk-tier PR-body check's own tests), scripts/test-pre-release-matrix.sh
-# (the pre-release matrix's stub test), scripts/check-docs.R
+# (the pre-release matrix's stub test), scripts/test-release.sh, scripts/test-site-deploy-ok.sh and
+# scripts/test_release_docs.py (the same for the release script, the site's deploy rule and the stale-documents check),
+# scripts/check-release-docs.py (stale version statements, exported functions that no article names), scripts/check-docs.R
 # (roxygen output matches man/ and NAMESPACE), lintr::lint_package() (the same call as the `lint` workflow,
 # which runs on main only, so a finding would otherwise first show up after a release merge) and
 # scripts/verify-constraint-not-enforced.R (issue #84 gate, about 2 s) first, so the cheap checks fail fast
@@ -77,6 +79,18 @@ fi
 echo "== pre-release matrix script tests ==" >> "$LOG"
 if ! ( cd "$root" && sh scripts/test-pre-release-matrix.sh ) >> "$LOG" 2>&1; then
   echo "check-local: FAIL (pre-release matrix script tests) -- see $LOG"
+  exit 1
+fi
+
+echo "== release script, deploy rule and stale-documents tests ==" >> "$LOG"
+if ! ( cd "$root" && sh scripts/test-release.sh && sh scripts/test-site-deploy-ok.sh && python3 scripts/test_release_docs.py ) >> "$LOG" 2>&1; then
+  echo "check-local: FAIL (release script tests) -- see $LOG"
+  exit 1
+fi
+
+echo "== stale documents ==" >> "$LOG"
+if ! ( cd "$root" && python3 scripts/check-release-docs.py ) >> "$LOG" 2>&1; then
+  echo "check-local: FAIL (stale version statements or an undocumented function) -- see $LOG"
   exit 1
 fi
 
