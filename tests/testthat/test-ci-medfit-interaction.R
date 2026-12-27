@@ -131,9 +131,9 @@ test_that("type ignores case, prodclin means dop, and dop is the default", {
 
 test_that("arguments that do not apply to an interaction fit stop", {
   for (f in list(ci, ci_mediation_data)) {
-    expect_error(f(fit, effect = "nde"), "effect = \"nde\" yet.*confint\\(fit, parm")
-    expect_error(f(fit, effect = "total"), "effect = \"total\" yet")
-    for (bad in list("NIE", "ni", NULL, c("nie", "pie"), 1)) expect_error(f(fit, effect = bad), "`effect` must be")
+    for (bad in list("NIE", "ni", NULL, c("nie", "pie"), 1)) {
+      expect_error(f(fit, effect = bad), "`effect` must be \"nie\", \"pie\", \"nde\" or \"total\"")
+    }
     expect_error(f(fit, type = "MC", df = c(a = 5, b = 5)), "`df` is not supported")
     expect_error(f(fit, df = Inf), "`df` is not supported")
     expect_error(f(fit, quant = ~ a * b), "does not use: quant")
@@ -284,6 +284,451 @@ test_that("a factor without variance stops for dop and works for MC", {
   )
 })
 
+# --- nde and total ----------------------------------------------------------------------------------------------
+
+# The weights of the mean of the mediator at treatment 0 come from medfit's accessor, which older versions lack. Most
+# tests put known weights in its place, so that they run with every medfit.
+use_reference <- function(weights, constant = 0, env = parent.frame()) {
+  ref <- list(weights = weights, constant = constant)
+  testthat::local_mocked_bindings(
+    .reference_mean_accessor = function() function(object) ref, .package = "RMediation", .env = env
+  )
+}
+skip_without_accessor <- function() {
+  skip_if_not("mediator_reference_mean" %in% getNamespaceExports("medfit"), "medfit has no mediator_reference_mean()")
+}
+set_props <- function(object, ...) {
+  S7::props(object, check = FALSE) <- list(...)
+  object
+}
+
+d5 <- seeded({
+  x <- data.frame(X = rbinom(n, 1, .5), C = rnorm(n, 2), o = runif(n, 1, 3), w = runif(n, .2, 3))
+  x$M <- 1 + .5 * x$X + .3 * x$C + x$o + rnorm(n)
+  x$Y <- .4 * x$M + .2 * x$X + .25 * x$X * x$M + rnorm(n)
+  x
+}, 11)
+means <- c(b0 = 1, m_C = mean(d5$C))
+offset_mean <- mean(d5$o)
+
+# A fit with a covariate and an offset, and a large covariance of all six coefficients. nde and total_effect are set by
+# hand, because medfit 0.21.3 leaves the offset out of them.
+wide <- extract(stats::lm(Y ~ X * M + C, d5), m = stats::lm(M ~ X + C + offset(o), d5))
+six <- c(a = .2, b = .25, theta3 = .04, c_prime = .15, b0 = .6, m_C = .3)
+# The loadings all differ, so no two eigenvalues are equal; with equal ones, rounding changes the draws for a seed.
+loadings <- c(.55, -.75, .8, .6, .65, .7)
+V6 <- (outer(loadings, loadings) + diag(1 - loadings^2)) * outer(six, six)
+dimnames(V6) <- list(names(six), names(six))
+mean6 <- wide@estimates[names(six)]
+nde_of <- function(e, w = means, constant = offset_mean) {
+  e[["c_prime"]] + e[["theta3"]] * (sum(w * e[names(w)]) + constant)
+}
+nie_of <- function(e) e[["a"]] * (e[["b"]] + e[["theta3"]])
+wide <- local({
+  V <- wide@vcov
+  V[names(six), names(six)] <- V6
+  set_props(wide, vcov = V, nde = nde_of(mean6), total_effect = nde_of(mean6) + nie_of(mean6))
+})
+medfit_value <- function(object, effect) if (effect == "nde") object@nde else object@total_effect
+
+# Exact mean and SD of an effect, as a quadratic form in the six normal coefficients. Neither uses simulation or the
+# reduction to five variables.
+moments <- function(effect, V = V6, w = means, constant = offset_mean) {
+  Q <- matrix(0, 6, 6, dimnames = dimnames(V6))
+  linear <- stats::setNames(numeric(6), names(six))
+  if (effect != "nie") {
+    linear[c("c_prime", "theta3")] <- c(1, constant)
+    Q["theta3", names(w)] <- Q[names(w), "theta3"] <- w / 2
+  }
+  if (effect != "nde") Q["a", c("b", "theta3")] <- Q[c("b", "theta3"), "a"] <- 1 / 2
+  gradient <- linear + drop(2 * Q %*% mean6)
+  c(
+    mean = sum(linear * mean6) + sum(mean6 * (Q %*% mean6)) + sum(Q * V),
+    sd = sqrt(2 * sum(diag(Q %*% V %*% Q %*% V)) + sum(gradient * (V %*% gradient)))
+  )
+}
+
+test_that("the SE of nde and total is exact, and no defect gives the same SE", {
+  use_reference(means, offset_mean)
+  sd_of <- function(...) moments(...)[["sd"]]
+  for (effect in c("nde", "total")) {
+    exact <- sd_of(effect)
+    expect_equal(seeded(ci(wide, effect = effect, n.mc = 2e5))$SE, exact, tolerance = .008)
+    # Each defect moves the exact SE by more than twice the tolerance, so the line above fails for it.
+    far <- function(x, label) expect_gt(abs(x / exact - 1), .016, label = paste(effect, label))
+    far(sd_of(effect, constant = 0), "without the constant")
+    for (name in names(means)) far(sd_of(effect, w = replace(means, name, 0)), paste("without the weight of", name))
+    used <- if (effect == "nde") names(six)[-(1:2)] else names(six)
+    for (i in used) {
+      for (j in used[match(i, used):length(used)]) {
+        V <- V6
+        V[i, j] <- V[j, i] <- 0
+        far(sd_of(effect, V = V), paste("without the covariance of", i, j))
+      }
+    }
+  }
+  separate <- sqrt(sd_of("nde")^2 + sd_of("nie")^2)
+  expect_gt(abs(separate / sd_of("total") - 1), .016)
+})
+
+test_that("nde and total have the right tail areas under draws of the six coefficients", {
+  use_reference(means, offset_mean)
+  draws <- as.data.frame(seeded(MASS::mvrnorm(1e6, mean6, V6), 9))
+  nde <- draws$c_prime + draws$theta3 * (draws$b0 + means[["m_C"]] * draws$m_C + offset_mean)
+  truth <- list(nde = nde, total = nde + draws$a * (draws$b + draws$theta3))
+  for (effect in names(truth)) {
+    for (level in c(.95, .8)) {
+      r <- seeded(ci(wide, effect = effect, level = level, n.mc = 4e5))
+      tails <- c(mean(truth[[effect]] < r$CI[["lower"]]), mean(truth[[effect]] > r$CI[["upper"]]))
+      p <- (1 - level) / 2
+      expect_lt(max(abs(tails - p)), 5 * sqrt(p * (1 - p) * (1 / 4e5 + 1 / 1e6)))
+    }
+  }
+})
+
+test_that("nde and total give medfit's estimate and the elements of an MC result", {
+  use_reference(means, offset_mean)
+  for (effect in c("nde", "total")) {
+    value <- medfit_value(wide, effect)
+    r <- seeded(ci(wide, effect = effect, level = .9, n.mc = 1000))
+    expect_identical(r$Estimate, value)
+    expect_gt(abs(moments(effect)[["mean"]] - value), .005) # the mean of the draws is another number
+    expect_named(r, names(ci(fit, type = "MC", n.mc = 100)))
+    expect_named(r$CI, c("lower", "upper"))
+    expect_identical(
+      r[c("effect", "type", "level", "n.mc")],
+      list(effect = effect, type = "MC", level = .9, n.mc = 1000)
+    )
+    expect_equal(r$MC.Error, r$SE / sqrt(1000))
+    for (f in list(ci, ci_mediation_data)) {
+      for (type in list(NULL, "MC", "mc", "Mc")) {
+        expect_equal(seeded(f(wide, type = type, effect = effect, level = .9, n.mc = 1000)), r)
+      }
+      expect_equal(seeded(f(wide, effect = effect, level = .9, n.mc = 1000)), r)
+      for (type in list("dop", "DOP", "prodclin", "asymp", "all", "other", c("MC", "dop"), NA)) {
+        expect_error(f(wide, type = type, effect = effect), "not a product of two paths, so it has only .*\"MC\"")
+      }
+      expect_error(f(wide, effect = effect, n.mc = 1), "at least 2")
+      expect_error(f(wide, effect = effect, level = 1), "level")
+      expect_error(f(wide, effect = effect, df = 5), "`df` is not supported")
+    }
+  }
+})
+
+test_that("the coefficients of nde and total are found by name, each exactly once", {
+  use_reference(means, offset_mean)
+  p <- rev(seq_along(wide@estimates))
+  draw <- function(object, effect) seeded(ci(object, effect = effect, n.mc = 1000))
+  for (effect in c("nde", "total")) {
+    want <- draw(wide, effect)
+    expect_equal(draw(set_props(wide, estimates = wide@estimates[p]), effect), want)
+    expect_equal(draw(set_props(wide, vcov = wide@vcov[p, ]), effect), want)
+    expect_equal(draw(set_props(wide, vcov = wide@vcov[, p]), effect), want)
+    for (name in c("c_prime", "b0", "m_C")) {
+      e <- wide@estimates
+      names(e)[names(e) == name] <- "other"
+      expect_error(draw(set_props(wide, estimates = e), effect), "exactly once")
+      for (side in 1:2) {
+        V <- wide@vcov
+        dimnames(V)[[side]][1] <- name
+        expect_error(draw(set_props(wide, vcov = V), effect), "exactly once")
+      }
+    }
+  }
+})
+
+test_that("nde and total stop when a coefficient or the effect disagrees with medfit", {
+  use_reference(means, offset_mean)
+  change <- function(name, by) {
+    e <- wide@estimates
+    e[[name]] <- e[[name]] + by
+    set_props(wide, estimates = e)
+  }
+  for (effect in c("nde", "total")) {
+    for (name in names(six)[1:4]) {
+      expect_error(ci(change(name, .01), effect = effect), paste0("own value of: ", name))
+    }
+    for (name in c("b0", "m_C")) expect_error(ci(change(name, .01), effect = effect), paste0("own value of: ", effect))
+    expect_error(ci(change("b0", NA), effect = effect), "own value of")
+  }
+  # The tolerance is relative to the largest term: here c_prime, which cancels in the effect.
+  big <- wide
+  e <- big@estimates
+  e[["c_prime"]] <- 1e6
+  e[["b0"]] <- -1e6 / e[["theta3"]]
+  big <- set_props(big, estimates = e, c_prime = 1e6, nde = nde_of(e), total_effect = nde_of(e) + nie_of(e))
+  expect_lt(abs(big@nde), 10)
+  for (effect in c("nde", "total")) {
+    property <- if (effect == "nde") "nde" else "total_effect"
+    off <- function(by) {
+      S7::props(big, check = FALSE) <- stats::setNames(list(S7::prop(big, property) + by), property)
+      ci(big, effect = effect, n.mc = 100)
+    }
+    expect_equal(off(.005)$Estimate, medfit_value(big, effect) + .005)
+    expect_error(off(.02), paste0("own value of: ", effect))
+  }
+})
+
+test_that("the covariance of all coefficients of nde and total must be finite and symmetric", {
+  use_reference(means, offset_mean)
+  for (effect in c("nde", "total")) {
+    for (pair in list(c("a", "b"), c("b0", "m_C"), c("c_prime", "m_C"))) {
+      shifted <- function(size) {
+        V <- wide@vcov
+        V[pair[1], pair[2]] <- V[pair[1], pair[2]] + size * six[[pair[1]]] * six[[pair[2]]]
+        seeded(ci(set_props(wide, vcov = V), effect = effect, n.mc = 1000))
+      }
+      expect_equal(shifted(1e-11), shifted(0), tolerance = 1e-8)
+      expect_error(shifted(1e-6), "covariance matrix of the coefficients must be finite and symmetric")
+      expect_error(shifted(NaN), "finite and symmetric")
+    }
+  }
+})
+
+test_that("coefficients without variance give a finite interval for nde and total", {
+  use_reference(means, offset_mean)
+  without <- function(names) {
+    V <- V6
+    V[names, ] <- V[, names] <- 0
+    V
+  }
+  run <- function(V, effect) {
+    all_V <- wide@vcov
+    all_V[names(six), names(six)] <- V
+    seeded(ci(set_props(wide, vcov = all_V), effect = effect, n.mc = 2e4))
+  }
+  for (effect in c("nde", "total")) {
+    for (fixed in c(as.list(names(six)), list(c("b0", "m_C")))) {
+      V <- without(fixed)
+      r <- run(V, effect)
+      expect_true(all(is.finite(r$CI)))
+      expect_equal(r$SE, moments(effect, V = V)[["sd"]], tolerance = .03, info = toString(fixed))
+    }
+    r <- run(without(names(six)), effect)
+    expect_equal(unname(r$CI), rep(medfit_value(wide, effect), 2))
+    expect_equal(r$SE, 0)
+    # b0 and m_C vary, but the reference mean does not: its variance is only rounding, of either sign.
+    V <- without(c("b0", "m_C"))
+    exact <- moments(effect, V = V)[["sd"]]
+    # At this size a negative one is too large for mvrnorm(), and a positive one too small to change the SE.
+    for (size in 1:20 * 1e6 / 7) {
+      u <- c(-means[["m_C"]], 1) * size
+      V[c("b0", "m_C"), c("b0", "m_C")] <- outer(u, u)
+      expect_equal(run(V, effect)$SE, exact, tolerance = .03)
+    }
+  }
+})
+
+test_that("a small variance of the reference mean is kept when its terms cancel", {
+  # The variance of b0 + 1e7 * m_C is 1, next to terms of 1e14. With theta3 = 1 and the rest fixed, so is the SE.
+  w <- c(b0 = 1, m_C = 1e7)
+  use_reference(w)
+  e <- wide@estimates
+  e[c("theta3", "b0", "m_C")] <- c(1, 2, 0)
+  V <- wide@vcov
+  V[] <- 0
+  V[names(w), names(w)] <- c(1e14 + 1, -1e7, -1e7, 1)
+  f <- set_props(wide,
+    estimates = e, vcov = V, interaction = 1, nde = nde_of(e, w, 0), total_effect = nde_of(e, w, 0) + nie_of(e)
+  )
+  for (effect in c("nde", "total")) {
+    r <- seeded(ci(f, effect = effect, n.mc = 1e5))
+    expect_equal(r$SE, 1, tolerance = .02)
+    expect_equal(unname(r$CI), medfit_value(f, effect) + c(-1, 1) * stats::qnorm(.975), tolerance = .02)
+  }
+})
+
+test_that("the variance of the reference mean has no rounding of its own", {
+  # The variances of these sums are 1 and 2, below the last digit of the entries, in any order of the coefficients.
+  A <- 2^53
+  three <- matrix(c(2 * A, -A + 1, -A, -A + 1, 2 * A, -A, -A, -A, 2 * A), 3)
+  for (o in list(1:3, 3:1, c(2, 3, 1))) expect_identical(.exact_quadratic(c(1, 1, 1), three[o, o]), 2)
+  expect_identical(.exact_quadratic(c(1, 1e7), matrix(c(1e14 + 1, -1e7, -1e7, 1), 2)), 1)
+  # (1 + 2^-30)^2 needs more digits than a double has
+  expect_identical(.exact_sum_of_products(c(1 + 2^-30, -1, -1), c(1 + 2^-30, 1, 2^-29)), 2^-60)
+  # Sizes near the largest double do not overflow in the split
+  expect_identical(.exact_quadratic(1, matrix(2^1000)), 2^1000)
+  expect_identical(.exact_quadratic(c(1, 1), 2^950 * matrix(c(2, -1, -1, 2), 2)), 2^951)
+  top <- .Machine$double.xmax
+  expect_identical(.exact_quadratic(c(1, 0), matrix(c(1, 0, 0, top), 2)), 1)
+  expect_identical(.exact_quadratic(c(2^-512, 0), matrix(c(top, 0, 0, 1), 2)), top * 2^-1024)
+  expect_identical(.exact_sum_of_products(c(2^-600, 2^600), c(2^600, 2^-600)), 2)
+  expect_identical(.symmetric_vcov(diag(top, 2)), diag(top, 2))
+  set.seed(2)
+  R <- crossprod(matrix(stats::rnorm(25), 5))
+  w <- stats::rnorm(5)
+  expect_equal(.exact_quadratic(w, R), drop(w %*% R %*% w))
+  expect_identical(.exact_quadratic(numeric(0), matrix(0, 0, 0)), 0)
+
+  # The same matrix through ci(): with theta3 = 1 and the other paths fixed, the SE is that of the reference mean.
+  w <- c(b0 = 1, m_C = 1, m_Z = 1)
+  use_reference(w)
+  e <- c(wide@estimates, m_Z = 0)
+  e[c("theta3", "b0", "m_C")] <- c(1, 2, 0)
+  V <- matrix(0, length(e), length(e), dimnames = list(names(e), names(e)))
+  V[names(w), names(w)] <- three
+  f <- set_props(wide,
+    estimates = e, vcov = V, interaction = 1, nde = nde_of(e, w, 0), total_effect = nde_of(e, w, 0) + nie_of(e)
+  )
+  for (effect in c("nde", "total")) {
+    r <- seeded(ci(f, effect = effect, n.mc = 1e5))
+    expect_equal(r$SE, sqrt(2), tolerance = .02)
+    expect_equal(unname(r$CI), medfit_value(f, effect) + c(-1, 1) * stats::qnorm(.975) * sqrt(2), tolerance = .02)
+  }
+})
+
+test_that("a mediator in very different units gives the same nde and total", {
+  use_reference(means, offset_mean)
+  # M divided by u: a, b0 and m_C are divided by u, b and theta3 are multiplied by it
+  for (u in c(1e-7, 1e7)) {
+    by <- c(a = 1 / u, b = u, theta3 = u, c_prime = 1, b0 = 1 / u, m_C = 1 / u)
+    e <- wide@estimates
+    V <- wide@vcov
+    e[names(by)] <- e[names(by)] * by
+    V[names(by), names(by)] <- V6 * outer(by, by)
+    scaled <- set_props(wide,
+      estimates = e, vcov = V, a_path = e[["a"]], b_path = e[["b"]], interaction = e[["theta3"]]
+    )
+    use_reference(means, offset_mean / u)
+    for (effect in c("nde", "total")) {
+      r <- seeded(ci(scaled, effect = effect, n.mc = 1e5))
+      exact <- moments(effect)
+      expect_equal(r$SE, exact[["sd"]], tolerance = .015)
+    }
+  }
+})
+
+# Designs, each with the weights and constant that follow from its data
+designs <- local({
+  y <- stats::lm(Y ~ X * M + C, d5)
+  d02 <- transform(d5, X = 2 * X)
+  none <- stats::setNames(numeric(0), character(0))
+  list(
+    covariate = list(extract(y, m = stats::lm(M ~ X + C, d5)), means, 0),
+    m_star = list(extract(y, m = stats::lm(M ~ X + C, d5), m_star = 1), means, 0),
+    no_intercept = list(extract(y, m = stats::lm(M ~ 0 + X + C, d5)), means["m_C"], 0),
+    no_weights = list(extract(y, m = stats::lm(M ~ 0 + X, d5)), none, 0),
+    coded02 = list(extract(stats::lm(Y ~ X * M + C, d02), m = stats::lm(M ~ X + C, d02)), means, 0),
+    weights = list(
+      extract(stats::lm(Y ~ X * M + C, d5, weights = w), m = stats::lm(M ~ X + C, d5, weights = w)),
+      c(b0 = 1, m_C = stats::weighted.mean(d5$C, d5$w)), 0
+    )
+  )
+})
+
+test_that("nde and total of fits of other designs agree with medfit", {
+  for (label in names(designs)) {
+    f <- designs[[label]][[1]]
+    use_reference(designs[[label]][[2]], designs[[label]][[3]])
+    delta <- quiet(stats::confint(f, parm = "effects"))
+    for (effect in c("nde", "total")) {
+      r <- seeded(ci(f, effect = effect, n.mc = 5e4))
+      expect_identical(r$Estimate, medfit_value(f, effect), info = label)
+      # medfit's delta-method interval is close, not equal
+      expect_lt(max(abs(r$CI - delta[effect, ])) / diff(delta[effect, ]), .1, label = paste(label, effect))
+    }
+  }
+})
+
+test_that("medfit's own weights are the ones that these tests put in their place", {
+  skip_without_accessor()
+  offset <- extract(stats::lm(Y ~ X * M + C, d5), m = stats::lm(M ~ X + C + offset(o), d5))
+  for (x in c(designs, list(offset = list(offset, means, offset_mean)))) {
+    f <- x[[1]]
+    expect_equal(.reference_mean_accessor()(f), list(weights = x[[2]], constant = x[[3]]))
+    for (effect in c("nde", "total")) {
+      real <- seeded(ci(f, effect = effect, n.mc = 1000))
+      expect_identical(real$Estimate, medfit_value(f, effect))
+      local({
+        use_reference(x[[2]], x[[3]])
+        expect_equal(real, seeded(ci(f, effect = effect, n.mc = 1000)))
+      })
+    }
+  }
+  # medfit gives nothing for a fit whose estimates were changed
+  e <- offset@estimates
+  e[["b0"]] <- e[["b0"]] + 1
+  expect_error(ci(set_props(offset, estimates = e), effect = "nde"), "estimates were changed")
+})
+
+test_that("a lavaan MLR fit with a covariate far from 0 works for nde and total", {
+  skip_if_not_installed("lavaan")
+  d6 <- transform(d5, year = 2010 + as.numeric(scale(C)), XM = X * M)
+  model <- "M ~ a*X + year\n Y ~ b*M + cp*X + t3*XM + year"
+  # lavaan warns about the size of the smallest eigenvalue
+  robust <- suppressWarnings(lavaan::sem(model, d6, estimator = "MLR", meanstructure = TRUE, fixed.x = FALSE))
+  f <- quiet(medfit::extract_mediation(robust,
+    treatment = "X", mediator = "M", outcome = "Y", interaction = "XM"
+  ))
+  w <- c(b0 = 1, m_year = mean(d6$year))
+  delta <- quiet(stats::confint(f, parm = "effects"))
+  check <- function(f) {
+    for (effect in c("nde", "total")) {
+      r <- seeded(ci(f, effect = effect, n.mc = 5e4))
+      expect_equal(r$Estimate, medfit_value(f, effect))
+      expect_lt(max(abs(r$CI - delta[effect, ])) / diff(delta[effect, ]), .1)
+    }
+  }
+  # lavaan's matrix is often asymmetric by rounding, but not on every platform, so set the size of it here: below the
+  # tolerance for the coefficients, and far above it once b0 is part of the reference mean, whose SE is much smaller.
+  V <- (f@vcov + t(f@vcov)) / 2
+  se <- sqrt(diag(V))
+  shift <- 1e-9 * se[["b0"]] * se[["theta3"]]
+  se_ref <- sqrt(drop(w %*% V[names(w), names(w)] %*% w))
+  expect_gt(shift / (se_ref * se[["theta3"]]), 1e-7)
+  V["theta3", "b0"] <- V["theta3", "b0"] + shift
+  rounded <- set_props(f, vcov = V)
+  local({
+    use_reference(w)
+    check(f)
+    check(rounded)
+  })
+  if (!is.null(.reference_mean_accessor())) {
+    check(f)
+    check(rounded)
+  }
+})
+
+test_that("nde and total say what to do when there is no reference mean", {
+  message_of <- function(effect, accessor, links = character()) {
+    testthat::local_mocked_bindings(
+      .reference_mean_accessor = function() accessor, .recorded_links = function(object) links, .package = "RMediation"
+    )
+    tryCatch(ci(wide, effect = effect), error = conditionMessage)
+  }
+  delta <- "confint(fit, parm = \"effects\")"
+  never <- function(object) stop("the accessor was called")
+  for (effect in c("nde", "total")) {
+    missing <- message_of(effect, NULL)
+    expect_match(missing, "medfit later than 0.28.0", fixed = TRUE)
+    expect_match(missing, delta, fixed = TRUE)
+    for (accessor in list(never, NULL)) {
+      link <- message_of(effect, accessor, c("identity", "logit"))
+      expect_match(link, "a logit link", fixed = TRUE)
+      expect_match(link, delta, fixed = TRUE)
+    }
+    null <- message_of(effect, function(object) NULL, "identity")
+    for (text in c("not linear", "standardized estimates", "data or estimates were changed", "older medfit",
+                   "refit", "extract it again, unstandardized, with a current medfit")) {
+      expect_match(null, text, fixed = TRUE)
+    }
+    expect_no_match(null, "confint", fixed = TRUE)
+    for (m in c(missing, link, null)) expect_match(m, paste0("effect = \"", effect, "\""), fixed = TRUE)
+  }
+  # medfit's own interval, which two of the messages point to, has these effects
+  expect_true(all(c("nde", "total") %in% rownames(quiet(stats::confint(fit, parm = "effects")))))
+})
+
+test_that("the accessor is medfit's own function, or NULL", {
+  name <- "mediator_reference_mean"
+  found <- .reference_mean_accessor()
+  if (name %in% getNamespaceExports("medfit")) {
+    expect_identical(found, getExportedValue("medfit", name))
+  } else {
+    expect_null(found)
+  }
+})
+
 # --- outcome scale ----------------------------------------------------------------------------------------------
 
 scale_warnings <- function(expr) {
@@ -340,5 +785,8 @@ test_that("regmedint interaction fits: logistic warns, and the effect is medfit'
   )
   expect_equal(r$Estimate, logistic@nie)
   expect_equal(scale_warnings(ci(linear)), as.numeric(!recorded))
-  expect_error(ci(logistic, effect = "nde"), "effect = \"nde\" yet")
+  # A medfit that does not record the link also lacks the accessor.
+  for (effect in c("nde", "total")) {
+    expect_error(ci(logistic, effect = effect), if (recorded) "a logit link" else "medfit later than 0.28.0")
+  }
 })

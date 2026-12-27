@@ -34,7 +34,8 @@ error.}
 
 \item{type}{Type of CI method: "dop" (Distribution of Product),
 "MC" (Monte Carlo), or "asymp" (asymptotic normal). A serial fit has only the Monte Carlo interval, which
-is its default; another type gives a warning.}
+is its default; another type gives a warning. The effects \code{"nde"} and \code{"total"} of an interaction fit also have
+only \code{"MC"}, which is their default; another type is an error.}
 
 \item{n.mc}{Number of Monte Carlo samples (for type = "MC")}
 
@@ -44,7 +45,8 @@ distribution instead of a normal one; see the section on t draws in \code{\link[
 \code{NULL}, gives normal draws. For an interaction fit only \code{NULL} is allowed.}
 
 \item{effect}{The effect to compute. An interaction fit has \code{"nie"}, the indirect effect \code{a * (b + theta3)}, and
-\code{"pie"}, the pure indirect effect \code{a * b}. Other fits have only \code{"nie"}.}
+\code{"pie"}, the pure indirect effect \code{a * b}. With a medfit later than 0.28.0 it also has \code{"nde"}, the natural direct
+effect, and \code{"total"}, the total effect. Other fits have only \code{"nie"}.}
 
 \item{...}{Additional arguments passed to underlying methods. An interaction fit accepts none.}
 }
@@ -53,10 +55,10 @@ A list with components:
 \item{CI}{The confidence interval (lower, upper)}
 \item{Estimate}{Point estimate of the effect. For a simple fit it is the mean of the product, \code{a * b} plus the
 covariance of a and b (simulated for \code{type = "MC"}). For a serial fit it is the product of all paths, and for an
-interaction fit medfit's \code{nie} or \code{pie}.}
+interaction fit medfit's own value of the effect.}
 \item{SE}{Standard error of the effect}
 \item{MC.Error}{For \code{type = "MC"} with a simple or interaction fit: the simulation standard error of the mean of
-the simulated products. For an interaction fit \code{Estimate} is not that mean.}
+the simulated effects. For an interaction fit \code{Estimate} is not that mean.}
 For a simple fit, \code{type = "all"} gives a list with one such list for each method.
 
 A serial fit also has \code{type}, \code{level}, \code{n.mc} and \code{k}, the number of paths between mediators; it has no \code{MC.Error},
@@ -65,7 +67,8 @@ and \code{level}, and \code{n.mc} for \code{type = "MC"}; it has no \code{type =
 }
 \description{
 Computes confidence intervals for the indirect effect from a medfit
-fit using RMediation's methods (DOP, Monte Carlo, etc.). \code{ci()} gives the same result.
+fit using RMediation's methods (DOP, Monte Carlo, etc.). For a fit with a treatment-by-mediator interaction, the
+direct and total effects are also available. \code{ci()} gives the same result.
 }
 \details{
 This method extracts the a and b path coefficients from the MediationData
@@ -80,15 +83,23 @@ but the result is \code{a * (b + theta3)}.
 
 With a treatment-by-mediator interaction \code{theta3}, the effects are those of medfit for a treatment change from 0
 to 1. \code{Estimate} is medfit's own value. For \code{"asymp"} the interval is centered on the mean of the product
-instead, so with correlated paths \code{Estimate} is not its midpoint. The direct and total effects are not available
-yet; medfit has a delta-method interval for them, \code{confint(fit, parm = "effects")}.
+instead, so with correlated paths \code{Estimate} is not its midpoint.
+
+The natural direct effect is \code{c_prime + theta3 * m_ref}, where \code{m_ref} is the mean of the mediator at treatment 0,
+and the total effect is \code{"nde"} plus \code{"nie"}. They are not products of two paths, so they have only the Monte Carlo
+interval. Each draw takes all coefficients together, and the total effect uses the same draw for both of its parts.
+The means of the covariates, and of an offset, count as fixed, as in medfit's standard errors by default.
+
+Both effects need linear models and a medfit later than 0.28.0, which gives \code{m_ref}; without it they stop. medfit
+has a delta-method interval for them, \code{confint(fit, parm = "effects")}.
 }
 
 \subsection{Outcomes that are not linear}{
 
 When a model of the fit has a link other than the identity, such as a logistic outcome model, the effect is a
 product of coefficients on the link scale and not a change in the mean of the outcome. A warning of class
-\code{rmediation_link_scale_warning} says so. The numbers do not depend on it. The warning can only use what medfit
+\code{rmediation_link_scale_warning} says so. The numbers do not depend on it. The effects \code{"nde"} and \code{"total"} stop
+instead. The warning can only use what medfit
 records:
 \itemize{
 \item A serial fit from medfit 0.21.3 does not record its link, and gives no warning.
@@ -109,7 +120,7 @@ interval is still approximate: when both paths are 0, the 95\% interval contains
 distribution of the product of two normal random variables. Recommended
 for most applications.
 \item \strong{"MC"}: Monte Carlo simulation. Samples from the joint distribution
-of a and b to estimate the CI. Use \code{n.mc} to control precision.
+of a and b to estimate the CI, or of all coefficients of \code{"nde"} and \code{"total"}. Use \code{n.mc} to control precision.
 \item \strong{"asymp"}: Normal approximation with the mean and standard deviation of the product of two normals, so it is
 centered on a*b plus the covariance of a and b. It is close to the delta method but not the same; for that, use
 \code{ci()} with a formula and \code{type = "asymp"}.
@@ -137,6 +148,11 @@ ci(med_data, type = "dop")
 
 # Compute CI using Monte Carlo
 ci(med_data, type = "MC", n.mc = 10000)
+
+# With a treatment-by-mediator interaction: the natural direct effect
+fit_xm <- lm(Y ~ X * M + C, data = mydata)
+int_data <- extract_mediation(fit_m, model_y = fit_xm, treatment = "X", mediator = "M")
+ci(int_data, effect = "nde")
 }
 
 }
