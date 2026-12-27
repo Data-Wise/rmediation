@@ -1,36 +1,48 @@
-<!-- DRAFT: the maintainer reviews and uploads. Hold lifted 2026-11-30. Remaining PENDING: confirm CRAN's medfit is still >= 0.8.0 on submission day. -->
+<!-- DRAFT for 1.12.2, 2026-12-26. CRAN RELEASES ARE ON HOLD (user decision, 2026-12-26): this file does not lift the hold.
+     The maintainer reviews and uploads. Remove this banner before building the tarball.
+     PENDING before any submission:
+     1. The maintainer lifts the hold.
+     2. win-builder (devel, release, oldrelease) on the 1.12.2 tarball: a maintainer step.
+     3. The full `R CMD check` (as-cran) with tests, on the final tarball (so far: with vignettes, without tests).
+     4. medfit, the one CRAN reverse dependency, checked against 1.12.2 (last done against 1.11.3).
+     5. On the day: CRAN accepts submissions, its medfit is still >= 0.8.0, and the time since 1.11.3 (2026-12-01) is
+        acceptable under the CRAN policy on update frequency. -->
 
 ## Submission summary
 
-This is an update of **RMediation** from 1.6.1 (CRAN) to **1.11.3**.
-It spans 1.7.0 to 1.11.3; NEWS.md carries every section.
+This is an update of **RMediation** from 1.11.3 (on CRAN since 2026-12-01) to **1.12.2**.
 
-- **Correctness fix:** `pprodnormal3()` (CDF of the product of three normals, used for serial indirect effects) returned
-  materially wrong probabilities when the covariance of the first two components was ill-conditioned (24% error at a
-  correlation of 0.999). The default integrator is now `method = "gauss"`; the previous `"hcubature"` method stays
-  available for cross-checking. This changes returned values for ill-conditioned input (see NEWS 1.7.0).
-- New: exact densities (`dprodnormal()`, `dprodnormal3()`), `qprodnormal3()`, `mbco_product_null()`,
-  `ml_omitted_confounder()`, vector-valued `dist_quantile()`, and S7 distribution classes.
-- New: `mbco(h0, h1, type = "asymp")` for two fitted medfit `SEMFit` objects (medfit in Suggests, `>= 0.8.0`, on CRAN; the OpenMx paths are unchanged).
-- Registers the nullable property unions of `MBCOResult` with S4, so the package installs and loads with S7 1.0.0 (1.11.2).
+**Reason for an update this soon:** 1.11.3 returns a wrong result without a warning. `ci_mediation_data()` did not check
+which class of medfit object it was given. For a serial mediation fit it left out the paths between the mediators, and for
+a fit with a treatment-by-mediator interaction it left out the interaction. The first case now gives the correct effect;
+the second stops with an explanation.
+
+Other changes, all in NEWS.md:
+
+- `ci()`, `ci_mediation_data()` and `ci_serial_mediation_data()` take `df`, for Monte Carlo intervals with t draws. Without
+  `df`, the draws are as before.
+- `ci()` on a lavaan fit with a formula now uses `type` and `n.mc`, which it ignored. Calls that set them can give
+  different results.
+- `citation("RMediation")` works, and `summary()` of a `ProductNormal` prints tables.
 
 ## Test environments
 
-- Local, macOS arm64, R 4.6.2, on the 1.11.3 source tarball (904 KB): `R CMD check --as-cran` Status OK (0 errors, 0 warnings, 0 notes), CRAN incoming feasibility OK (online); `_R_CHECK_DEPENDS_ONLY_=true R CMD check --as-cran --ignore-vignettes`: no errors or warnings; one transient NOTE (HTTP 503 from GitHub for a URL in NEWS.md, which returns 200 now and passed in the first run above).
-- win-builder (2026-11-30, tarball `RMediation_1.11.3.tar.gz`): R-devel (r90926), R 4.6.2 (release) and R 4.5.3 (oldrelease), all Status OK.
-- R-universe (data-wise.r-universe.dev, 1.11.3 at commit 29b65ce): linux R-devel and R-release, macOS R-release and R-oldrel, Windows R-devel, R-release and R-oldrel, wasm, source: all OK.
-- GitHub Actions `R-CMD-check` (Ubuntu, R-release) on `main` at the release commit: success.
+- GitHub Actions (2026-12-26), on the source of the release: Ubuntu, macOS (arm64) and Windows with R 4.6.2, and Ubuntu with
+  R-devel (2026-12-25 r91158) and hard dependencies only. All `Status: OK`, tests included.
+- Local, macOS (arm64), R 4.6.2: `R CMD check --as-cran --no-manual --no-tests` on the 1.12.2 tarball, `Status: OK`, CRAN incoming
+  feasibility OK.
+- win-builder: PENDING.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes (local and win-builder, all three R versions).
+0 errors | 0 warnings | 0 notes on the platforms above. PENDING: win-builder.
 
 ## Downstream dependencies
 
-One CRAN reverse dependency, **medfit** (Suggests; checked 2026-11-30 with `tools::package_dependencies(reverse = TRUE)`). medfit 0.21.3 (CRAN) was checked with `R CMD check --as-cran` against the 1.11.3 tarball installed in a private library, `NOT_CRAN=false`: tests [ FAIL 0 | WARN 0 | SKIP 216 | PASS 5023 ]. The only finding was the expected "insufficient package version (0.21.3 already on CRAN)" warning from re-checking a published tarball. Not run: `NOT_CRAN=true` (the full medfit suite).
+One CRAN reverse dependency, **medfit** (Suggests; read from the CRAN package database on 2026-12-26). PENDING: check medfit
+0.21.3 against 1.12.2.
 
 ## Other notes
 
-- Suggests: medfit (`>= 0.8.0`, on CRAN, 0.21.3) is used only behind `requireNamespace()` and a version gate; OpenMx tests and examples are guarded.
-- The jump from 1.6.1 to 1.11.3 is large; NEWS.md carries every section, and `?changes-since-cran` style summary is in the site article "Changes since CRAN".
-- No `Remotes`, no compiled code, no non-API entry points.
+- Suggests: medfit (`>= 0.8.0`; CRAN has 0.21.3) is used only behind `requireNamespace()`; OpenMx tests and examples are guarded.
+- No change in dependencies, `NAMESPACE` or minimum R version since 1.11.3. No `Remotes`, no compiled code.
