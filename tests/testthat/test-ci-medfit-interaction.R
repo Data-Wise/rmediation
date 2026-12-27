@@ -570,9 +570,15 @@ test_that("the covariance of all coefficients of nde and total must be finite an
       shifted <- function(size) {
         V <- wide@vcov
         V[pair[1], pair[2]] <- V[pair[1], pair[2]] + size * six[[pair[1]]] * six[[pair[2]]]
-        seeded(ci(set_props(wide, vcov = V), effect = effect, n.mc = 1000))
+        seeded(ci(set_props(wide, vcov = V), effect = effect, n.mc = 1e5))
       }
-      expect_equal(shifted(1e-11), shifted(0), tolerance = 1e-8)
+      # Rounding is accepted. It can flip the sign of an eigenvector in mvrnorm(), and so give other draws with the
+      # same seed (seen on Linux at r-universe), so only the estimate is the same to the last digits.
+      rounded <- shifted(1e-11)
+      exact <- shifted(0)
+      expect_equal(rounded$Estimate, exact$Estimate, tolerance = 1e-8)
+      expect_equal(rounded$CI, exact$CI, tolerance = .02)
+      expect_equal(rounded$SE, exact$SE, tolerance = .02)
       expect_error(shifted(1e-6), "covariance matrix of the coefficients must be finite and symmetric")
       expect_error(shifted(NaN), "finite and symmetric")
     }
