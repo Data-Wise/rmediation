@@ -56,7 +56,7 @@ res
 #>   Packages: RMediation 1.13.0, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-12-27 17:20:54 UTC 
+#>   Run at: 2026-12-27 17:46:02 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 

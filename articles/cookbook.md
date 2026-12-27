@@ -160,7 +160,7 @@ mbco_product_null(full, paths = c("a1", "b1"), type = "asymp")
 #>   Packages: RMediation 1.13.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-12-27 17:20:34 UTC 
+#>   Run at: 2026-12-27 17:45:47 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 
@@ -300,7 +300,7 @@ mbco(null, full)
 #>   Packages: RMediation 1.13.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-12-27 17:20:39 UTC 
+#>   Run at: 2026-12-27 17:45:51 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 

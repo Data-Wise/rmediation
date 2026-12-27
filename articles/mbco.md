@@ -91,7 +91,7 @@ res
 #>   Packages: RMediation 1.13.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-12-27 17:20:58 UTC 
+#>   Run at: 2026-12-27 17:46:04 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 
@@ -122,7 +122,7 @@ mbco(h0, full, type = "asymp")
 #>   Packages: RMediation 1.13.0, OpenMx 2.23.3, medfit 0.20.0, R 4.6.2 
 #>   Test: type = asymp
 #>   RNG: Mersenne-Twister / Inversion / Rejection 
-#>   Run at: 2026-12-27 17:20:59 UTC 
+#>   Run at: 2026-12-27 17:46:05 UTC 
 #>   Seed: not recorded (call set.seed() yourself and report it)
 ```
 
