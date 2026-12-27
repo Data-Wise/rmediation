@@ -108,20 +108,26 @@
   )
 }
 
+# The power of 2 next to each entry of x. Dividing by it is exact. log2() rounds the largest double up to 1024.
+.power_of_2 <- function(x) ifelse(x == 0, 1, 2^pmin(floor(log2(abs(x))), 1023))
+
 # x * y as the rounded products and their rounding errors, whose sum is exact (Dekker's product).
 .exact_products <- function(x, y) {
   high <- function(v) {
-    scale <- ifelse(abs(v) > 2^990, 2^-28, 1) # a power of 2, so that `big` does not overflow
-    v <- v * scale
     big <- 134217729 * v # 2^27 + 1 splits the 53 bits in two halves
-    (big - (big - v)) / scale
+    big - (big - v)
   }
+  # Entries near 1 cannot overflow in the split.
+  ux <- .power_of_2(x)
+  uy <- .power_of_2(y)
+  x <- x / ux
+  y <- y / uy
   p <- x * y
   xh <- high(x)
   yh <- high(y)
   xl <- x - xh
   yl <- y - yh
-  c(p, ((xh * yh - p) + xh * yl + xl * yh) + xl * yl)
+  c(p, ((xh * yh - p) + xh * yl + xl * yh) + xl * yl) * ux * uy
 }
 
 # The sum of x without intermediate rounding: `parts` always add up to exactly what was summed (Shewchuk, 1997).
@@ -189,10 +195,10 @@
 # allows by default. The tolerance is on the correlation scale, so it does not depend on the units of the variables.
 .symmetric_vcov <- function(V) {
   V <- unname(V)
-  if (!all(is.finite(V)) || any(abs(V - t(V)) > 1e-8 * sqrt(outer(abs(diag(V)), abs(diag(V)))))) {
+  if (!all(is.finite(V)) || any(abs(V - t(V)) > 1e-8 * outer(sqrt(abs(diag(V))), sqrt(abs(diag(V)))))) {
     stop("The covariance matrix of the coefficients must be finite and symmetric.", call. = FALSE)
   }
-  (V + t(V)) / 2
+  V / 2 + t(V) / 2
 }
 
 .refuse_extra_arguments <- function(...) {

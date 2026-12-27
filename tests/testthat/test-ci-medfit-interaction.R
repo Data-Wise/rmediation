@@ -549,6 +549,11 @@ test_that("the variance of the reference mean has no rounding of its own", {
   # Sizes near the largest double do not overflow in the split
   expect_identical(.exact_quadratic(1, matrix(2^1000)), 2^1000)
   expect_identical(.exact_quadratic(c(1, 1), 2^950 * matrix(c(2, -1, -1, 2), 2)), 2^951)
+  top <- .Machine$double.xmax
+  expect_identical(.exact_quadratic(c(1, 0), matrix(c(1, 0, 0, top), 2)), 1)
+  expect_identical(.exact_quadratic(c(2^-512, 0), matrix(c(top, 0, 0, 1), 2)), top * 2^-1024)
+  expect_identical(.exact_sum_of_products(c(2^-600, 2^600), c(2^600, 2^-600)), 2)
+  expect_identical(.symmetric_vcov(diag(top, 2)), diag(top, 2))
   set.seed(2)
   R <- crossprod(matrix(stats::rnorm(25), 5))
   w <- stats::rnorm(5)
