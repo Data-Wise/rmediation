@@ -3,15 +3,14 @@
 on:
   push:
     branches: [main, master]
+    # The merge to main builds the site; pushing the release tag deploys it. scripts/site-deploy-ok.sh decides, and it
+    # refuses a tag that is not at the tip of main: on 2026-08-17 the v1.7.0 pre-release tag on `dev` overwrote the
+    # site while main and CRAN were still 1.6.1 (SPEC-29).
+    tags: ['v*']
   pull_request:
     branches: [main, master]
-  # Deliberately NOT triggered by `release: types: [published]`. For a correct
-  # release -- merge dev -> main, then tag main -- the push-to-main trigger above
-  # already deploys, so a release trigger is redundant in every correct case and
-  # active only in the incorrect one: a tag on any other ref republishing the
-  # public site. That happened on 2026-08-17, when the v1.7.0 pre-release tag on
-  # `dev` overwrote the site while main and CRAN were still 1.6.1. See SPEC-29.
-  # Use workflow_dispatch below to deploy from a specific ref on purpose.
+  # Deliberately NOT triggered by `release: types: [published]`: the tag push already deploys.
+  # workflow_dispatch deploys the chosen ref on purpose, without these conditions.
   workflow_dispatch:
 
 name: pkgdown
@@ -31,6 +30,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the deploy decision needs the tags and origin/main
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -62,8 +63,16 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = TRUE)
         shell: Rscript {0}
 
+      - name: Decide whether to deploy
+        id: decide
+        shell: bash
+        run: |
+          git fetch --quiet origin +refs/heads/main:refs/remotes/origin/main
+          set -o pipefail
+          sh scripts/site-deploy-ok.sh "${{ github.event_name }}" | tee -a "$GITHUB_OUTPUT"
+
       - name: Deploy to GitHub pages 🚀
-        if: github.event_name != 'pull_request'
+        if: steps.decide.outputs.deploy == 'true'
         uses: JamesIves/github-pages-deploy-action@v4.6.8
         with:
           clean: false

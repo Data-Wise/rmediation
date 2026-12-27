@@ -14,8 +14,10 @@ jobs() { # jobs <run id> <conclusion of the last job>
   case "$1" in
     41) echo "ubuntu-latest (release): $2" ;;
     42) echo "macos-latest (release): success"; echo "windows-latest (release): success"
+        echo "newest medfit release: success"
         [ "$CASE" = missing-job ] || echo "ubuntu-latest (devel): $2" ;;
     43) echo "lint: $2" ;;
+    44) echo "test-coverage: $2" ;;
   esac
 }
 case "$*" in
@@ -25,6 +27,7 @@ case "$*" in
   "run list --workflow R-CMD-check.yaml"*) echo 41 ;;
   "run list --workflow cross-platform-check.yaml"*) echo 42 ;;
   "run list --workflow lint.yaml"*) echo 43 ;;
+  "run list --workflow test-coverage.yaml"*) echo 44 ;;
   "run view "*" --json status"*) echo completed ;;
   "run view "*" --json conclusion"*)
     case "$CASE" in failure) echo failure ;; cancelled*) echo cancelled ;; *) echo success ;; esac ;;
@@ -39,7 +42,7 @@ case "$*" in
 esac
 STUB
 chmod +x "$tmp/gh"
-all="R-CMD-check.yaml cross-platform-check.yaml lint.yaml"
+all="R-CMD-check.yaml cross-platform-check.yaml lint.yaml test-coverage.yaml"
 fail=0
 expect() { # expect <exit> <label> <registered> <case> [args...]
   want=$1; label=$2; reg=$3; res=$4; shift 4
@@ -49,7 +52,7 @@ expect() { # expect <exit> <label> <registered> <case> [args...]
   if [ "$got" -ne "$want" ]; then echo "FAIL $label: exit $got, want $want"; echo "$out"; fail=1; else echo "ok   $label"; fi
 }
 expect 0 "all registered, all pass" "$all" success
-expect 1 "one missing is PARTIAL" "R-CMD-check.yaml lint.yaml" success
+expect 1 "one missing is PARTIAL" "R-CMD-check.yaml lint.yaml test-coverage.yaml" success
 expect 0 "one missing with --allow-partial" "R-CMD-check.yaml lint.yaml" success --allow-partial
 expect 1 "failed job fails even with --allow-partial" "R-CMD-check.yaml lint.yaml" failure --allow-partial
 expect 2 "nothing dispatchable" "" success
@@ -64,7 +67,8 @@ expect 1 "failed job that is not on the list" "$all" extra-failure
 wfdir=$here/../.github/workflows
 real=$(
   sed -n "s/^ *- {os: *\([^,]*\), *r: *'\([^']*\)'.*/\1 (\2)/p" "$wfdir/R-CMD-check.yaml" "$wfdir/cross-platform-check.yaml"
-  sed -n '/^jobs:/,$ s/^  \([A-Za-z0-9_-]*\):$/\1/p' "$wfdir/lint.yaml"
+  sed -n 's/^    name: \([^$]*\)$/\1/p' "$wfdir/cross-platform-check.yaml"
+  for wf in lint test-coverage; do sed -n '/^jobs:/,$ s/^  \([A-Za-z0-9_-]*\):$/\1/p' "$wfdir/$wf.yaml"; done
 )
 listed=$(sed -n '/^expected_jobs()/,/^}/p' "$here/pre-release-matrix.sh" | grep -o '"[^"$%\\]*"' | tr -d '"')
 if [ "$(echo "$real" | sort)" = "$(echo "$listed" | sort)" ]; then
