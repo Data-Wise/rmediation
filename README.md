@@ -72,11 +72,18 @@ Traditional methods (e.g., Sobel test) assume the indirect effect *ab* follows a
 
 ## Installation
 
-### From CRAN
-
 ```r
-install.packages("RMediation")
+install.packages(
+  "RMediation",
+  repos = c(
+    "https://data-wise.r-universe.dev",
+    "https://cloud.r-project.org"
+  )
+)
 ```
+
+This installs the latest release from the [Data-Wise r-universe](https://data-wise.r-universe.dev/RMediation), which has
+binaries for recent R versions on many systems; elsewhere R builds the package from source.
 
 ### From GitHub (release 1.13.0)
 
@@ -92,17 +99,10 @@ remotes::install_github("Data-Wise/rmediation", ref = "v1.13.0")
 
 For the development branch, use `@dev` or `ref = "dev"` instead.
 
-### From r-universe
+### From CRAN
 
-The [Data-Wise r-universe](https://data-wise.r-universe.dev/RMediation) builds the
-package from the `main` branch, which holds the latest release:
-
-```r
-install.packages(
-  "RMediation",
-  repos = c("https://data-wise.r-universe.dev", "https://cloud.r-project.org")
-)
-```
+`install.packages("RMediation")` installs 1.11.3. In that version `ci_mediation_data()` gives a wrong indirect effect, without a
+warning, for serial and interaction fits; 1.12.2 fixes this.
 
 ## Usage
 
