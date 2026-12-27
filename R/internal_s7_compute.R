@@ -116,9 +116,10 @@
   )
 }
 
-#' Internal: Compute CI using Asymptotic method (Delta method)
+#' Internal: Compute CI using the asymptotic normal method
 #'
-#' Computes asymptotic confidence intervals using normal approximation (Sobel test).
+#' Normal interval with the exact mean and SD of the product (Craig, 1936), as `medciAsymp()`. The delta method has
+#' the center a*b and no second-order terms; `confintAsymp()` computes that one.
 #' The standard error is computed using Craig's (1936) formula:
 #' \deqn{SE = \sqrt{\sigma_y^2\mu_x^2 + \sigma_x^2\mu_y^2 + 2\mu_x\mu_y\rho\sigma_x\sigma_y + \sigma_x^2\sigma_y^2 +
 #' \sigma_x^2\sigma_y^2\rho^2}}
@@ -140,7 +141,8 @@
   # Extract parameters
   se.x <- sqrt(Sigma[1, 1])
   se.y <- sqrt(Sigma[2, 2])
-  rho <- .cov_to_rho(Sigma[1, 2], se.x, se.y)
+  # A factor without variance has no correlation (0 / 0); its covariance is 0, so 0 gives the right moments.
+  rho <- if (se.x == 0 || se.y == 0) 0 else .cov_to_rho(Sigma[1, 2], se.x, se.y)
   mu.x <- mu[1]
   mu.y <- mu[2]
 
@@ -154,7 +156,7 @@
       se.x^2 * se.y^2 * rho^2
   )
 
-  # Asymptotic CI using normal approximation (Sobel test)
+  # Normal approximation around the mean of the product
   CI <- quantMean + c(qnorm(alpha / 2), qnorm(1 - alpha / 2)) * quantSE
 
   list(

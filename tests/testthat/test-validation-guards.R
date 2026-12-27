@@ -136,6 +136,26 @@ test_that(".register_medfit_methods() registers ci methods for medfit classes", 
   expect_true(is.function(S7::method(ci, medfit::MediationData)))
 })
 
+test_that("one medfit class that is missing or fails does not stop the others", {
+  skip_if_not_installed("medfit")
+  done <- character()
+  testthat::local_mocked_bindings(
+    .register_medfit_ci = function(name, method) {
+      if (name == "MediationData") stop("boom")
+      done <<- c(done, name)
+    },
+    .register_semfit_mbco = function() done <<- c(done, "SEMFit"),
+    .package = "RMediation"
+  )
+  expect_message(.register_medfit_methods(), "failed to register medfit S7 methods: boom")
+  expect_equal(done, c("SerialMediationData", "InteractionMediationData", "SEMFit"))
+})
+
+test_that("a class that this medfit does not have is skipped silently", {
+  skip_if_not_installed("medfit")
+  expect_silent(.register_medfit_ci("NoSuchMediationData", ci_mediation_data))
+})
+
 # --- edge cases --------------------------------------------------------------------------
 
 test_that("validate_ProductNormal tolerates eigenvalues within -1e-10 and rejects beyond", {

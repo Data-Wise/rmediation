@@ -67,8 +67,29 @@
 #' @keywords internal
 #' @noRd
 .extract_path_vcov <- function(mu, path_labels) {
-  idx <- .resolve_path_indices(mu, path_labels)
-  mu@vcov[idx, idx, drop = FALSE]
+  rows <- .resolve_path_indices(mu, path_labels)
+  # The columns have names of their own; the row positions are right only when both are in the same order.
+  cols <- if (is.null(colnames(mu@vcov))) rows else match(path_labels, colnames(mu@vcov))
+  if (anyNA(cols)) {
+    stop("The columns of the covariance matrix do not have the path label(s): ",
+      paste(path_labels[is.na(cols)], collapse = ", "), ".",
+      call. = FALSE
+    )
+  }
+  mu@vcov[rows, cols, drop = FALSE]
+}
+
+# Point estimates by name, each name found once in the estimates and on both sides of the covariance matrix.
+.extract_path_estimates <- function(mu, path_labels) {
+  for (nms in list(names(mu@estimates), rownames(mu@vcov), colnames(mu@vcov))) {
+    if (!all(vapply(path_labels, function(p) sum(nms %in% p), 1L) == 1L)) {
+      stop("The estimates and the covariance matrix must each have the names ",
+        paste(path_labels, collapse = ", "), " exactly once.",
+        call. = FALSE
+      )
+    }
+  }
+  unname(mu@estimates[path_labels])
 }
 
 # ---- public ci methods -------------------------------------------------------
@@ -77,31 +98,86 @@
 #'
 #' @description
 #' Computes confidence intervals for the indirect effect from a medfit
-#' MediationData object using RMediation's methods (DOP, Monte Carlo, etc.).
+#' fit using RMediation's methods (DOP, Monte Carlo, etc.). For a fit with a treatment-by-mediator interaction, the
+#' direct and total effects are also available. `ci()` gives the same result.
 #'
-#' @param object A `MediationData` object from the medfit package, or a `SerialMediationData` object, which
-#'   `ci_mediation_data()` passes on to `ci_serial_mediation_data()`. Other classes stop with an error.
+#' @param object A `MediationData`, `SerialMediationData` or `InteractionMediationData` object from the medfit
+#'   package. `ci_mediation_data()` passes a serial fit on to `ci_serial_mediation_data()`. Other classes stop with an
+#'   error.
 #' @param level Confidence level (default 0.95 for 95% CI)
 #' @param type Type of CI method: "dop" (Distribution of Product),
 #'   "MC" (Monte Carlo), or "asymp" (asymptotic normal). A serial fit has only the Monte Carlo interval, which
-#'   is its default; another type gives a warning.
+#'   is its default; another type gives a warning. The effects `"nde"` and `"total"` of an interaction fit also have
+#'   only `"MC"`, which is their default; another type is an error.
 #' @param n.mc Number of Monte Carlo samples (for type = "MC")
 #' @param df Degrees of freedom of the paths, for type = "MC" only: one value per path, in the
 #'   order a, b (or a, d1, d2, ..., b), or named by path. Each path is then drawn from a t
 #'   distribution instead of a normal one; see the section on t draws in [ci()]. The default,
-#'   `NULL`, gives normal draws.
-#' @param ... Additional arguments passed to underlying methods
+#'   `NULL`, gives normal draws. For an interaction fit only `NULL` is allowed.
+#' @param effect The effect to compute. An interaction fit has `"nie"`, the indirect effect `a * (b + theta3)`, and
+#'   `"pie"`, the pure indirect effect `a * b`. With medfit 0.29.0 or later it also has `"nde"`, the natural direct
+#'   effect, and `"total"`, the total effect. Other fits have only `"nie"`.
+#' @param ... Additional arguments passed to underlying methods. An interaction fit accepts none.
 #'
 #' @return A list with components:
 #'   \item{CI}{The confidence interval (lower, upper)}
-#'   \item{Estimate}{Point estimate of indirect effect (a*b)}
-#'   \item{SE}{Standard error of indirect effect}
-#'   \item{type}{Method used for CI computation}
+#'   \item{Estimate}{Point estimate of the effect. For a simple fit it is the mean of the product, `a * b` plus the
+#'     covariance of a and b (simulated for `type = "MC"`). For a serial fit it is the product of all paths, and for an
+#'     interaction fit medfit's own value of the effect.}
+#'   \item{SE}{Standard error of the effect}
+#'   \item{MC.Error}{For `type = "MC"` with a simple or interaction fit: the simulation standard error of the mean of
+#'     the simulated effects. For an interaction fit `Estimate` is not that mean.}
+#'   For a simple fit, `type = "all"` gives a list with one such list for each method.
+#'
+#'   A serial fit also has `type`, `level`, `n.mc` and `k`, the number of paths between mediators; it has no `MC.Error`,
+#'   and `type = "all"` gives only the Monte Carlo result, with a warning. An interaction fit also has `effect`, `type`
+#'   and `level`, and `n.mc` for `type = "MC"`; it has no `type = "all"`.
 #'
 #' @details
 #' This method extracts the a and b path coefficients from the MediationData
 #' object, along with their standard errors and covariance, and computes
 #' confidence intervals using RMediation's methods.
+#'
+#' The effect is for a treatment change from 0 to 1, whatever the coding of the treatment, so code a two-group treatment
+#' as 0 and 1. For a treatment coded 0 and 2, linear models without an interaction give half of the effect between the
+#' groups. With an interaction this is not so: half of the indirect effect between the groups is `a * (b + 2 * theta3)`,
+#' but the result is `a * (b + theta3)`.
+#'
+#' ## Treatment-by-mediator interaction
+#'
+#' With a treatment-by-mediator interaction `theta3`, the effects are those of medfit for a treatment change from 0
+#' to 1. `Estimate` is medfit's own value. For `"asymp"` the interval is centered on the mean of the product
+#' instead, so with correlated paths `Estimate` is not its midpoint.
+#'
+#' The natural direct effect is `c_prime + theta3 * m_ref`, where `m_ref` is the mean of the mediator at treatment 0,
+#' and the total effect is `"nde"` plus `"nie"`. They are not products of two paths, so they have only the Monte Carlo
+#' interval. Each draw takes all coefficients together, and the total effect uses the same draw for both of its parts.
+#' The means of the covariates, and of an offset, count as fixed, as in medfit's standard errors by default.
+#'
+#' Both effects need linear models and medfit 0.29.0 or later, which gives `m_ref`; without it they stop. medfit
+#' has a delta-method interval for them, `confint(fit, parm = "effects")`, but an older medfit can leave an offset of
+#' the mediator model out of it.
+#'
+#' Center each covariate that has a product with the treatment or the mediator, such as `X:C`. The paths of medfit are
+#' those where the covariate is 0, but `m_ref` uses its mean. Without centering, `"total"` mixes the two and is not an
+#' average over the data; the same holds for `"nde"` when the outcome model has a product such as `X:C`.
+#'
+#' ## Outcomes that are not linear
+#'
+#' When a model of the fit has a link other than the identity, such as a logistic outcome model, the effect is a
+#' product of coefficients on the link scale and not a change in the mean of the outcome. A warning of class
+#' `rmediation_link_scale_warning` says so. The numbers do not depend on it. The effects `"nde"` and `"total"` stop
+#' instead. The warning can only use what medfit
+#' records:
+#'
+#' - A serial fit from medfit 0.21.3 does not record its link, and gives no warning.
+#' - A lavaan model with an ordered outcome is probit, but medfit records it as linear, so it gives no warning.
+#' - A regmedint fit from medfit 0.21.3 does not record its link, and gives the warning even if it is linear.
+#'
+#' ## What "exact" means
+#'
+#' `"dop"` gives the quantiles of the product of two normal variables without simulation error. The coverage of the
+#' interval is still approximate: when both paths are 0, the 95% interval contains 0 much more often than 95%.
 #'
 #' ## Method Options
 #'
@@ -110,9 +186,12 @@
 #'   for most applications.
 #'
 #' - **"MC"**: Monte Carlo simulation. Samples from the joint distribution
-#'   of a and b to estimate the CI. Use `n.mc` to control precision.
+#'   of a and b to estimate the CI, of a and `b + theta3` for the `"nie"` of an interaction fit, or of all coefficients
+#'   of `"nde"` and `"total"`. Use `n.mc` to control precision.
 #'
-#' - **"asymp"**: Asymptotic normal approximation using the delta method.
+#' - **"asymp"**: Normal approximation with the mean and standard deviation of the product of two normals, so it is
+#'   centered on a*b plus the covariance of a and b (with `b + theta3` for b in the `"nie"` of an interaction fit).
+#'   It is close to the delta method but not the same; for that, use `ci()` with a formula and `type = "asymp"`.
 #'   Fast but may be inaccurate for small samples or non-normal distributions.
 #'
 #' @examples
@@ -135,6 +214,11 @@
 #'
 #' # Compute CI using Monte Carlo
 #' ci(med_data, type = "MC", n.mc = 10000)
+#'
+#' # With a treatment-by-mediator interaction: the natural direct effect
+#' fit_xm <- lm(Y ~ X * M + C, data = mydata)
+#' int_data <- extract_mediation(fit_m, model_y = fit_xm, treatment = "X", mediator = "M")
+#' ci(int_data, effect = "nde")
 #' }
 #'
 #' @seealso
@@ -144,7 +228,7 @@
 #'
 #' @export
 ci_mediation_data <- function(object, level = 0.95, type = "dop",
-                              n.mc = 1e5, df = NULL, ...) {
+                              n.mc = 1e5, df = NULL, effect = "nie", ...) {
   if (!requireNamespace("medfit", quietly = TRUE)) {
     stop("Package 'medfit' is required for this method.", call. = FALSE)
   }
@@ -152,22 +236,23 @@ ci_mediation_data <- function(object, level = 0.95, type = "dop",
   # Other medfit classes also have `a` and `b`, so reading those from any object gave a wrong effect.
   if (S7::S7_inherits(object, medfit::SerialMediationData)) {
     if (missing(type)) type <- "MC"
-    return(ci_serial_mediation_data(object, level = level, type = type, n.mc = n.mc, df = df, ...))
+    return(ci_serial_mediation_data(object, level = level, type = type, n.mc = n.mc, df = df, effect = effect, ...))
   }
   if (inherits(object, "medfit::InteractionMediationData")) {
-    stop("`ci_mediation_data()` does not support a medfit InteractionMediationData: a * b would leave the ",
-      "treatment-by-mediator interaction out of the indirect effect. With your object as `fit`, the estimate is ",
-      "`fit@nie` and this gives its interval:\n",
-      "  k <- c(\"a\", \"b\", \"theta3\")\n",
-      "  ci(fit@estimates[k], fit@vcov[k, k], quant = ~ a * (b + theta3))",
-      call. = FALSE
-    )
+    if (missing(type)) type <- NULL # the default depends on the effect
+    return(.ci_interaction_mediation_data(object,
+      level = level, type = type, n.mc = n.mc, df = df, effect = effect, ...
+    ))
   }
   if (!S7::S7_inherits(object, medfit::MediationData)) {
-    stop("`ci_mediation_data()` needs a medfit MediationData or SerialMediationData, not `", class(object)[1], "`.",
+    hint <- .medfit_class_hint(object)
+    stop("`ci_mediation_data()` needs a medfit MediationData, SerialMediationData or InteractionMediationData, ",
+      "not `", class(object)[1], "`.",
+      if (nzchar(hint)) "\n", hint,
       call. = FALSE
     )
   }
+  .check_only_nie(effect)
 
   # Locate the a- and b-paths by name and build the full 2x2 covariance.
   Sigma_2x2 <- .extract_path_vcov(object, c("a", "b"))
@@ -178,13 +263,14 @@ ci_mediation_data <- function(object, level = 0.95, type = "dop",
 
   pn <- ProductNormal(mu = c(object@a_path, object@b_path), Sigma = Sigma_2x2)
   df <- .check_mc_df(df, 2L, c("a", "b"), type)
+  .warn_link_scale(object)
   ci(pn, level = level, type = type, n.mc = n.mc, df = df, ...)
 }
 
 #' @rdname ci_mediation_data
 #' @export
 ci_serial_mediation_data <- function(object, level = 0.95, type = "MC",
-                                     n.mc = 1e5, df = NULL, ...) {
+                                     n.mc = 1e5, df = NULL, effect = "nie", ...) {
   if (!requireNamespace("medfit", quietly = TRUE)) {
     stop("Package 'medfit' is required for this method.", call. = FALSE)
   }
@@ -196,6 +282,7 @@ ci_serial_mediation_data <- function(object, level = 0.95, type = "MC",
     )
   }
 
+  .check_only_nie(effect)
   checkmate::assert_count(n.mc, positive = TRUE)
   checkmate::assert_number(level, lower = 0, upper = 1)
 
@@ -227,6 +314,7 @@ ci_serial_mediation_data <- function(object, level = 0.95, type = "MC",
       call. = FALSE
     )
   }
+  .warn_link_scale(object)
   sims <- .mc_draws(n.mc, all_paths, Sigma, df)
   products <- apply(sims$draws, 1, prod)
   alpha <- 1 - level
@@ -261,31 +349,57 @@ ci_serial_mediation_data <- function(object, level = 0.95, type = "MC",
   paste0("d", seq_along(mu@d_path))
 }
 
-# Dynamic method registration in .onLoad (called from zzz.R)
+# Dynamic method registration in .onLoad (called from zzz.R). Each step runs on its own, so that one medfit class
+# that is missing or fails does not leave the others without a method.
 .register_medfit_methods <- function() {
-  if (requireNamespace("medfit", quietly = TRUE)) {
-    tryCatch(
-      {
-        # Register ci method for MediationData
-        MediationData_class <- medfit::MediationData
-        S7::method(ci, MediationData_class) <- ci_mediation_data
-
-        # Register ci method for SerialMediationData
-        SerialMediationData_class <- medfit::SerialMediationData
-        S7::method(ci, SerialMediationData_class) <- ci_serial_mediation_data
-
-        # requireNamespace() loads medfit even when RMediation is loaded first.
-        .register_semfit_mbco()
-      },
-      error = function(e) {
-        # Make registration failure visible (but non-fatal): the functions remain
-        # available as regular exported functions, but a broken S7 registration
-        # should be diagnosable rather than silently swallowed.
-        packageStartupMessage(
-          "RMediation: failed to register medfit S7 methods: ",
-          conditionMessage(e)
-        )
-      }
-    )
+  if (!requireNamespace("medfit", quietly = TRUE)) {
+    return(invisible(NULL))
   }
+  steps <- list(
+    function() .register_medfit_ci("MediationData", ci_mediation_data),
+    function() .register_medfit_ci("SerialMediationData", ci_serial_mediation_data),
+    function() .register_medfit_ci("InteractionMediationData", .ci_interaction_mediation_data),
+    function() .register_semfit_mbco()
+  )
+  for (step in steps) {
+    # Non-fatal but visible: the exported functions still work without the S7 methods.
+    tryCatch(step(), error = function(e) {
+      packageStartupMessage("RMediation: failed to register medfit S7 methods: ", conditionMessage(e))
+    })
+  }
+  invisible(NULL)
+}
+
+# Older medfit versions lack some classes; those are skipped.
+.register_medfit_ci <- function(name, method) {
+  if (name %in% getNamespaceExports("medfit")) {
+    cls <- getExportedValue("medfit", name)
+    S7::method(ci, cls) <- method
+  }
+  invisible(NULL)
+}
+
+# What to do instead for a medfit class without a ci() method; "" for any other object. The formulas were checked on
+# fits of each class; the other classes get none until one is.
+.medfit_class_hint <- function(object) {
+  is_a <- function(names) inherits(object, paste0("medfit::", names))
+  if (is_a("ParallelMediationData")) {
+    return(paste0(
+      "With your object as `fit`, this example gives the interval of the total indirect effect for two mediators; ",
+      "for more, add a3, b3 and so on:\n",
+      "  k <- c(\"a1\", \"b1\", \"a2\", \"b2\")\n",
+      "  ci(fit@estimates[k], fit@vcov[k, k], quant = ~ a1 * b1 + a2 * b2)"
+    ))
+  }
+  if (is_a("SEMFit")) {
+    return(paste0(
+      "Give the coefficients and a formula. With your object as `fit`, this example is for paths labeled a and b:\n",
+      "  k <- c(\"a\", \"b\")\n",
+      "  ci(coef(fit)[k], vcov(fit)[k, k], quant = ~ a * b)"
+    ))
+  }
+  if (is_a(c("JointMediationData", "ClusterMediationData", "TwoLevelMediationData", "TwoLevelParallelMediationData"))) {
+    return("This medfit class is not supported yet.")
+  }
+  ""
 }

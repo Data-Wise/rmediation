@@ -34,7 +34,7 @@ The [README](https://github.com/Data-Wise/rmediation#installation) has the other
 |---|---|
 | **DOP** (distribution of the product) | The default for a product of two or three coefficients. Exact. |
 | **Monte Carlo** | A flexible function of the estimates, or four or more factors. |
-| **Asymptotic (delta method, Sobel)** | A quick approximation. Not recommended for inference. |
+| **Asymptotic normal (delta method, Sobel, or close to it)** | A quick approximation. Not recommended for inference. |
 
 [CI methods comparison](methods-comparison.html) runs all three on one example.
 

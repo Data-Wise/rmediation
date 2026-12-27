@@ -2,7 +2,7 @@
 % Please edit documentation in R/internal_s7_compute.R
 \name{.compute_ci_asymp}
 \alias{.compute_ci_asymp}
-\title{Internal: Compute CI using Asymptotic method (Delta method)}
+\title{Internal: Compute CI using the asymptotic normal method}
 \usage{
 .compute_ci_asymp(object, alpha = 0.05)
 }
@@ -15,7 +15,8 @@
 List with CI, Estimate, SE
 }
 \description{
-Computes asymptotic confidence intervals using normal approximation (Sobel test).
+Normal interval with the exact mean and SD of the product (Craig, 1936), as \code{medciAsymp()}. The delta method has
+the center a*b and no second-order terms; \code{confintAsymp()} computes that one.
 The standard error is computed using Craig's (1936) formula:
 \deqn{SE = \sqrt{\sigma_y^2\mu_x^2 + \sigma_x^2\mu_y^2 + 2\mu_x\mu_y\rho\sigma_x\sigma_y + \sigma_x^2\sigma_y^2 +
 \sigma_x^2\sigma_y^2\rho^2}}

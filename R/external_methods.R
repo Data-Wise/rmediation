@@ -132,16 +132,16 @@ S7::method(ci, S7::class_numeric) <- function(object, Sigma, quant, alpha = 0.05
 S7::method(ci, S7::class_any) <- function(object, level = 0.95, type = "dop", n.mc = 1e5, ...) {
   type_given <- !missing(type) # before match.arg() rebinds `type`
   n_given <- !missing(n.mc)
+  # The class first: with another class, a message about `type` would hide the real problem.
+  if (!inherits(object, "lavaan")) {
+    hint <- .medfit_class_hint(object)
+    stop("No method defined for class: ", paste(class(object), collapse = ", "), if (nzchar(hint)) "\n", hint,
+      call. = FALSE
+    )
+  }
   checkmate::assert_number(level, lower = 0, upper = 1)
   type <- match.arg(type, c("dop", "MC", "asymp", "all", "prodclin"))
   checkmate::assert_count(n.mc, positive = TRUE)
-
-  if (!inherits(object, "lavaan")) {
-    # If we want to support other classes later (like MxModel), add checks here.
-    # For now, if it's not lavaan, we throw an error (or let S7 dispatch fail if we didn't define this).
-    # But since we defined it for class_any, we must handle it.
-    stop(paste("No method defined for class:", paste(class(object), collapse = ", ")))
-  }
 
   # Lavaan logic
   args <- list(...)

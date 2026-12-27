@@ -7,6 +7,8 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(RMediation)
 has_openmx <- requireNamespace("OpenMx", quietly = TRUE)
 has_medfit <- requireNamespace("medfit", quietly = TRUE)
+has_interaction <- has_medfit && "InteractionMediationData" %in% getNamespaceExports("medfit")
+has_reference_mean <- has_interaction && "mediator_reference_mean" %in% getNamespaceExports("medfit")
 has_semfit <- has_medfit && utils::packageVersion("medfit") >= "0.9.0"
 ```
 
@@ -30,7 +32,7 @@ for (type in c("dop", "MC", "asymp")) {
 }
 ```
 
-`"dop"` is exact. `"MC"` agrees up to Monte Carlo error. The delta-method interval is symmetric and differs because the product is skewed.
+`"dop"` is exact. `"MC"` agrees up to Monte Carlo error. The `"asymp"` interval is a normal approximation: it is symmetric and differs because the product is skewed.
 
 ## 3. The distribution of the product
 
@@ -144,6 +146,29 @@ ci(mu, level = 0.95, type = "MC")$CI
 ```
 
 The true indirect effect is `0.5 * 0.6 * 0.7 = 0.21`. See `vignette("serial-mediation-with-medfit")` for the lavaan route.
+
+**A treatment-by-mediator interaction (new in 1.13.0).** When the outcome model has `X * M`, the indirect effect for a treatment change from 0 to 1 is `a * (b + theta3)`. `ci()` gives its interval; `effect = "pie"` gives the one for `a * b`.
+
+```{r interaction-medfit, eval = has_interaction}
+dat$T <- rep(0:1, length.out = n)
+dat$M <- 0.5 * dat$T + rnorm(n)
+dat$Y2 <- 0.4 * dat$M + 0.3 * dat$T * dat$M + rnorm(n)
+fit <- medfit::extract_mediation(lm(M ~ T, dat), model_y = lm(Y2 ~ T * M, dat), treatment = "T", mediator = "M")
+ci(fit)[c("CI", "Estimate", "effect")]
+```
+
+The true effect is `0.5 * (0.4 + 0.3) = 0.35`.
+
+`effect = "nde"` gives the natural direct effect and `effect = "total"` the total effect, the sum of `"nde"` and `"nie"`. They are not products of two paths, so they have only the Monte Carlo interval: set a seed. Both need linear models and medfit 0.29.0 or later, and the means of any covariates count as fixed.
+
+```{r interaction-medfit-nde, eval = has_reference_mean}
+set.seed(1)
+ci(fit, effect = "nde")[c("CI", "Estimate", "effect")]
+set.seed(1)
+ci(fit, effect = "total")[c("CI", "Estimate", "effect")]
+```
+
+The true direct effect is 0, because `T` is not in the model for `Y2` on its own and the mean of `M` at `T = 0` is 0. The true total effect is therefore also 0.35.
 
 ## 10. Test a product null with two medfit SEM fits
 

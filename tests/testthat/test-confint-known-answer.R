@@ -96,3 +96,16 @@ test_that("confintMC interval matches empirical quantiles of an independent samp
   expect_identical(names(res[[1]]), c("5 %", "95 %"))
   expect_lt(abs(res$Estimate - mean(ref)), 6 * sd(ref) * sqrt(1 / n + 1 / n_ref))
 })
+
+test_that("type = \"asymp\" is the delta method for a formula and uses the moments of the product elsewhere", {
+  est <- c(a = .4, b = .5)
+  S <- matrix(c(.01, .004, .004, .02), 2)
+  z <- c(-1, 1) * stats::qnorm(.975)
+  # delta method: center a * b, first-order variance b^2 Vaa + a^2 Vbb + 2ab Vab
+  delta <- .2 + z * sqrt(.25 * .01 + .16 * .02 + 2 * .2 * .004)
+  expect_equal(unname(ci(est, S, quant = ~ a * b, type = "asymp")[[1]]), delta)
+  # product of two normals: center a * b + Vab, and the variance adds Vaa Vbb + Vab^2
+  moments <- .204 + z * sqrt(.25 * .01 + .16 * .02 + 2 * .2 * .004 + .01 * .02 + .004^2)
+  expect_equal(ci(ProductNormal(mu = unname(est), Sigma = S), type = "asymp")$CI, moments)
+  expect_equal(medci(.4, .5, .1, sqrt(.02), rho = .004 / sqrt(2e-4), type = "asymp")[[1]], moments)
+})
