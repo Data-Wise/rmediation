@@ -148,7 +148,7 @@ test_that("one medfit class that is missing or fails does not stop the others", 
     .package = "RMediation"
   )
   expect_message(.register_medfit_methods(), "failed to register medfit S7 methods: boom")
-  expect_equal(done, c("SerialMediationData", "SEMFit"))
+  expect_equal(done, c("SerialMediationData", "InteractionMediationData", "SEMFit"))
 })
 
 test_that("a class that this medfit does not have is skipped silently", {

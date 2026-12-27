@@ -115,6 +115,9 @@ medfit's default engine refuses non-Gaussian interactions; `engine = "regmedint"
 
 Both warnings have class `rmediation_link_scale_warning`, so that missingmed, which gives its own, can muffle them.
 
+`nde` and `total` were checked against `@nde` in the prototype only; the shipped method stops for both and points to medfit's own
+`confint(fit, parm = "effects")`.
+
 ## Classes that are not supported yet
 
 `ParallelMediationData`, `JointMediationData`, `ClusterMediationData`, `TwoLevelMediationData`, `TwoLevelParallelMediationData` and `SEMFit` reach the fallback
@@ -167,14 +170,14 @@ These verify arithmetic and rules. **Coverage in real samples is not shown** and
 
 - [x] **S0** Class check in `ci_mediation_data()` (1.12.2)
 - [ ] **S1** medfit: request filed (Data-Wise/medfit#820); wait for the accessor, set the minimum medfit version for `nde` and `total`
-- [ ] **S2** Tell the missingmed session about `effect`, the link-scale warning and its class, **before** merging S4 to S6
+- [x] **S2** (2026-12-26) Tell the missingmed session about `effect`, the link-scale warning and its class, **before** merging S4 to S6
 - [x] **S3** Register each class on its own
-- [ ] **S4** `ci()` for interaction fits: all four effects, checks, result shape; `ci_mediation_data()` passes them on, and its messages
+- [x] **S4** (`nie` and `pie`; `nde` and `total` stop until S1 is done) `ci()` for interaction fits: all four effects, checks, result shape; `ci_mediation_data()` passes them on, and its messages
       for other classes list the interaction class as supported
-- [ ] **S5** `effect` on simple and serial fits
-- [ ] **S6** Outcome scale
+- [x] **S5** `effect` on simple and serial fits
+- [x] **S6** Outcome scale
 - [x] **S7** Fallback messages
-- [ ] **S8** Help pages for the interaction method, a cookbook recipe, the refcard, README, NEWS
+- [ ] **S8** (done for `nie` and `pie`) Help pages for the interaction method, a cookbook recipe, the refcard, README, NEWS
 - [ ] **S9** `scripts/check-local.sh`, adversarial review, release matrix
 
 `R/ci*.R` is in `.github/risk-files.txt`, so each PR needs the evidence checklist. With a medfit that has no accessor, `nde` and `total` stop and name

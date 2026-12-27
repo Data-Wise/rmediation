@@ -1,12 +1,28 @@
 # RMediation (development version)
 
+## New features
+
+- `ci()` and `ci_mediation_data()` accept a medfit fit with a treatment-by-mediator interaction (`InteractionMediationData`).
+  `effect = "nie"`, the default, is the indirect effect `a * (b + theta3)`, and `effect = "pie"` is `a * b`, both for a
+  treatment change from 0 to 1. The default interval uses the distribution of the product; `"MC"` and `"asymp"` are also
+  available. The direct and total effects are not available yet.
+- A medfit fit with a link other than the identity, such as a logistic outcome model, gives a warning of class
+  `rmediation_link_scale_warning`: the effect is a product of coefficients on the link scale. The numbers do not change.
+
+## Changes that can stop existing code
+
+- `ci()`, `ci_mediation_data()` and `ci_serial_mediation_data()` stop when `effect` is not `"nie"` for a simple or serial
+  fit. Before, they ignored it, so `ci(fit, effect = "nde")` returned the indirect effect.
+
 ## Bug fixes
 
 - `ci()` names the class of an object that it does not support before it checks the other arguments. Before,
-  `ci(<parallel fit>, type = "mc")` complained about `type`. For medfit's interaction, parallel and `SEMFit` fits, the message
-  shows a call that works.
+  `ci(<parallel fit>, type = "mc")` complained about `type`. For medfit's parallel and `SEMFit` fits, the message shows a
+  call that works.
 - Each medfit class is registered on its own when the package loads, so one class that is missing or fails no longer
   leaves the later ones without a method.
+- For medfit fits, the columns of the covariance matrix are found by their own names. Before, the positions of the rows were
+  used, which was wrong for a matrix whose rows and columns are in different orders. medfit does not produce such a matrix.
 
 ## Documentation
 
