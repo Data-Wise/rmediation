@@ -794,7 +794,7 @@ test_that("nde and total say what to do when there is no reference mean", {
   never <- function(object) stop("the accessor was called")
   for (effect in c("nde", "total")) {
     missing <- message_of(effect, NULL)
-    expect_match(missing, "medfit later than 0.28.0", fixed = TRUE)
+    expect_match(missing, "medfit 0.29.0 or later", fixed = TRUE)
     expect_match(missing, "Please update medfit.*wrong when the mediator model has an offset")
     expect_match(missing, delta, fixed = TRUE)
     for (accessor in list(never, NULL)) {
@@ -882,6 +882,6 @@ test_that("regmedint interaction fits: logistic warns, and the effect is medfit'
   expect_equal(scale_warnings(ci(linear)), as.numeric(!recorded))
   # A medfit that does not record the link also lacks the accessor.
   for (effect in c("nde", "total")) {
-    expect_error(ci(logistic, effect = effect), if (recorded) "a logit link" else "medfit later than 0.28.0")
+    expect_error(ci(logistic, effect = effect), if (recorded) "a logit link" else "medfit 0.29.0 or later")
   }
 })

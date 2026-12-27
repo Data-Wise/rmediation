@@ -45,7 +45,7 @@ distribution instead of a normal one; see the section on t draws in \code{\link[
 \code{NULL}, gives normal draws. For an interaction fit only \code{NULL} is allowed.}
 
 \item{effect}{The effect to compute. An interaction fit has \code{"nie"}, the indirect effect \code{a * (b + theta3)}, and
-\code{"pie"}, the pure indirect effect \code{a * b}. With a medfit later than 0.28.0 it also has \code{"nde"}, the natural direct
+\code{"pie"}, the pure indirect effect \code{a * b}. With medfit 0.29.0 or later it also has \code{"nde"}, the natural direct
 effect, and \code{"total"}, the total effect. Other fits have only \code{"nie"}.}
 
 \item{...}{Additional arguments passed to underlying methods. An interaction fit accepts none.}
@@ -90,7 +90,7 @@ and the total effect is \code{"nde"} plus \code{"nie"}. They are not products of
 interval. Each draw takes all coefficients together, and the total effect uses the same draw for both of its parts.
 The means of the covariates, and of an offset, count as fixed, as in medfit's standard errors by default.
 
-Both effects need linear models and a medfit later than 0.28.0, which gives \code{m_ref}; without it they stop. medfit
+Both effects need linear models and medfit 0.29.0 or later, which gives \code{m_ref}; without it they stop. medfit
 has a delta-method interval for them, \code{confint(fit, parm = "effects")}, but an older medfit can leave an offset of
 the mediator model out of it.
 

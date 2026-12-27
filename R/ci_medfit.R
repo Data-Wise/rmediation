@@ -115,7 +115,7 @@
 #'   distribution instead of a normal one; see the section on t draws in [ci()]. The default,
 #'   `NULL`, gives normal draws. For an interaction fit only `NULL` is allowed.
 #' @param effect The effect to compute. An interaction fit has `"nie"`, the indirect effect `a * (b + theta3)`, and
-#'   `"pie"`, the pure indirect effect `a * b`. With a medfit later than 0.28.0 it also has `"nde"`, the natural direct
+#'   `"pie"`, the pure indirect effect `a * b`. With medfit 0.29.0 or later it also has `"nde"`, the natural direct
 #'   effect, and `"total"`, the total effect. Other fits have only `"nie"`.
 #' @param ... Additional arguments passed to underlying methods. An interaction fit accepts none.
 #'
@@ -154,7 +154,7 @@
 #' interval. Each draw takes all coefficients together, and the total effect uses the same draw for both of its parts.
 #' The means of the covariates, and of an offset, count as fixed, as in medfit's standard errors by default.
 #'
-#' Both effects need linear models and a medfit later than 0.28.0, which gives `m_ref`; without it they stop. medfit
+#' Both effects need linear models and medfit 0.29.0 or later, which gives `m_ref`; without it they stop. medfit
 #' has a delta-method interval for them, `confint(fit, parm = "effects")`, but an older medfit can leave an offset of
 #' the mediator model out of it.
 #'
