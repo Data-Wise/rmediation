@@ -754,8 +754,18 @@ test_that("a lavaan MLR fit with a covariate far from 0 works for nde and total"
   f <- quiet(medfit::extract_mediation(robust,
     treatment = "X", mediator = "M", outcome = "Y", interaction = "XM"
   ))
-  w <- c(b0 = 1, m_year = mean(d6$year))
-  delta <- quiet(stats::confint(f, parm = "effects"))
+  # medfit 0.8.0 has only lavaan's name for the coefficient of the covariate
+  year <- intersect(c("m_year", "M~year"), names(f@estimates))[1]
+  w <- stats::setNames(c(1, mean(d6$year)), c("b0", year))
+  # Delta-method intervals by hand: that of medfit 0.8.0 is hundreds of times too wide for this fit.
+  e <- f@estimates
+  coefs <- c("a", "b", "theta3", "c_prime", names(w))
+  slopes <- list(nde = c(0, 0, sum(w * e[names(w)]), 1, e[["theta3"]] * w))
+  slopes$total <- slopes$nde + c(e[["b"]] + e[["theta3"]], e[["a"]], e[["a"]], 0, 0, 0)
+  delta <- t(vapply(c("nde", "total"), function(effect) {
+    half <- stats::qnorm(.975) * sqrt(drop(slopes[[effect]] %*% f@vcov[coefs, coefs] %*% slopes[[effect]]))
+    medfit_value(f, effect) + c(-half, half)
+  }, numeric(2)))
   check <- function(f) {
     for (effect in c("nde", "total")) {
       r <- seeded(ci(f, effect = effect, n.mc = 5e4))
