@@ -14,9 +14,13 @@ cat > "$tmp/bin/gh" <<'STUB'
 #!/bin/sh
 # RED names a workflow and its state. $STATE/release holds the tag of the published release.
 echo "gh $*" >> "$STATE/log"
+[ "${GH_REPO:-}" = Data-Wise/rmediation ] || { echo "stub gh: wrong repository: ${GH_REPO:-}" >&2; exit 98; }
 case "$*" in
   "run list --workflow "*)
     case "$*" in *"--commit $SHA "*) ;; *) echo "not started"; exit 0 ;; esac
+    # MOVE: main gets a commit after the first look at the last workflow. LATE: a workflow turns red after that look.
+    [ "$4" = issue-84-gate.yaml ] && [ -n "$MOVE" ] && git push -q -f origin "$MOVE:refs/heads/main"
+    [ -n "$LATE" ] && [ "$(grep -c "workflow $4 " "$STATE/log")" -gt 1 ] && RED=$LATE
     case "$RED" in "$4 "*) echo "${RED#* }" ;; *) echo success ;; esac ;;
   "release view --json"*) if [ -f "$STATE/release" ]; then cat "$STATE/release"; else echo v1.0.0; fi ;;
   "release view "*) [ -f "$STATE/release" ] && [ "$(cat "$STATE/release")" = "$3" ] ;;
@@ -33,10 +37,12 @@ STUB
 chmod +x "$tmp/bin/gh" "$tmp/bin/curl"
 export STATE="$tmp/state" RELEASE_PAUSE=0 RELEASE_WAIT=0
 
-git init -q --bare "$tmp/origin.git"
+mkdir "$tmp/Data-Wise"
+origin=$tmp/Data-Wise/rmediation.git
+git init -q --bare "$origin"
 git init -q "$tmp/repo"
 cd "$tmp/repo"
-git remote add origin "$tmp/origin.git"
+git remote add origin "$origin"
 mkdir scripts R vignettes
 cp "$here/release.sh" "$here/check-release-docs.py" scripts/
 sed -i.bak '/^    "ProductNormal2"/d; /^    "p_prod3"/d' scripts/check-release-docs.py && rm scripts/check-release-docs.py.bak
@@ -44,12 +50,17 @@ echo 'print("checked 1 pages: 0 broken link(s)")' > scripts/check-site-links.py
 printf 'Package: RMediation\nVersion: 1.1.0\n' > DESCRIPTION
 printf '# RMediation 1.1.0 (2027-01-01)\n' > NEWS.md
 printf 'version: 1.1.0\n' > CITATION.cff
-printf '### From GitHub (release 1.1.0)\n`f()`\n' > README.md
+cat > README.md <<'README'
+### From GitHub (release 1.1.0)
+`f()`
+pak::pak("data-wise/rmediation@v1.1.0")
+remotes::install_github("data-wise/rmediation", ref = "v1.1.0")
+README
 printf 'export(f)\n' > NAMESPACE
 git add -A && git commit -q -m one && git push -q origin HEAD:refs/heads/main
 first=$(git rev-parse HEAD)
 # What the stand-ins read. `NAME=value run ...` keeps NAME in some shells after the call, so run() sets them back.
-defaults() { RED=""; SITE_VERSION=1.1.0; NO_CREATE=""; SHA=$first; export RED SITE_VERSION NO_CREATE SHA; }
+defaults() { RED=""; SITE_VERSION=1.1.0; NO_CREATE=""; MOVE=""; LATE=""; GH_REPO=other/repo; SHA=$first; export RED SITE_VERSION NO_CREATE MOVE LATE GH_REPO SHA; }
 defaults
 echo "RMediation 1.1.0" > "$tmp/notes"
 echo "RMediation 1.0.0" > "$tmp/old-notes"
@@ -86,6 +97,15 @@ done
 RED="test-coverage.yaml in_progress" run 1 "test-coverage.yaml: in_progress" "a workflow that still runs" publish --notes "$tmp/notes" --yes; clean
 SHA=other run 1 "lint.yaml: not started" "runs of another commit do not count" publish --notes "$tmp/notes" --yes; clean
 
+RED="lint.yaml failure" run 1 "release: not ready" "status with a red workflow" status
+LATE="lint.yaml failure" run 1 "something changed" "a workflow that turns red during the checks" publish --notes "$tmp/notes" --yes; clean
+later=$(git commit-tree -p "$first" -m later "$first^{tree}")
+MOVE=$later run 1 "main moved" "main that moves during the checks" publish --notes "$tmp/notes" --yes; clean
+git push -q -f origin "$first:refs/heads/main"
+git remote set-url --push origin "$tmp/elsewhere.git"
+run 2 "not Data-Wise/rmediation" "a push address of another repository" publish --notes "$tmp/notes" --yes
+git remote set-url --delete --push origin "$tmp/elsewhere.git"; clean
+
 # The working tree does not count, only main on GitHub does.
 printf 'version: 9.9.9\n' > CITATION.cff
 run 0 "release: ready" "a change that is only in the working tree" status
@@ -104,4 +124,5 @@ run 0 "latest release" "verify" verify
 
 git checkout -q "$first" && git commit -q --allow-empty -m later && git push -q origin HEAD:refs/heads/main
 SHA=$(git rev-parse HEAD) run 1 "needs a new version" "main moved on without a new version" publish --notes "$tmp/notes" --yes
+SHA=$(git rev-parse HEAD) run 1 "release: not ready" "status says so too" status
 exit "$fail"

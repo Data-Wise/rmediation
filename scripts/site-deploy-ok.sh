@@ -5,7 +5,7 @@
 # The site names its own version in the install commands, so it must not go live before that tag exists: at 1.13.0
 # the merge to main deployed it, and the command failed until the release was tagged. So a push deploys only when
 #   - the commit is the tip of main (never a tag on dev, which overwrote the site on 2026-08-17; see SPEC-29), and
-#   - the tag v<Version in DESCRIPTION> exists and the commit contains it.
+#   - the tag v<Version in DESCRIPTION> exists on it, or on an earlier tip of main.
 # The release goes: merge to main (builds, no deploy), checks green, push the tag (deploys). A later push to main
 # with the same version deploys too. workflow_dispatch deploys the chosen ref on purpose; pull requests never deploy.
 #
@@ -31,5 +31,6 @@ main=$(git rev-parse --verify --quiet refs/remotes/origin/main) ||
 [ "$head" = "$main" ] || answer false "$head is not the tip of main ($main)"
 tag=$(git rev-parse --verify --quiet "refs/tags/v$version^{commit}") ||
   answer false "the tag v$version does not exist yet; pushing it deploys the site"
-git merge-base --is-ancestor "$tag" "$head" || answer false "the tag v$version is not part of main"
+# Only commits that were a tip of main: a tag on dev becomes an ancestor of main with the next merge.
+git rev-list --first-parent "$head" | grep -qx "$tag" || answer false "the tag v$version is not on a commit of main itself"
 answer true "v$version is tagged and this is the tip of main"

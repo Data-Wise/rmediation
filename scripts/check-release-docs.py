@@ -6,11 +6,12 @@ Usage: python3 scripts/check-release-docs.py [--root DIR] [--released]
 Checks, against `Version:` in DESCRIPTION:
   1. the first numbered heading in NEWS.md, `version:` in CITATION.cff, the version in the README heading "From GitHub",
      and "latest GitHub release is X" in CLAUDE.md and AGENTS.md;
-  2. every install command for this package that names a tag (`@vX.Y.Z`, `ref = "vX.Y.Z"`);
+  2. every install command for this package that names a tag (`@vX.Y.Z`, `ref = "vX.Y.Z"`); the README has both;
   3. "GitHub is N releases ahead, at X" in the roadmap;
   4. wording for unreleased work, such as "new after 1.12.2" or "a medfit later than 0.28.0". It is right while NEWS.md
      starts with "(development version)" and stale once it does not;
-  5. each medfit version that a document asks for is one that DESCRIPTION or the code in R/ names;
+  5. each medfit version that a document asks for is one that DESCRIPTION or the code in R/ names, and on a line about
+     `"nde"` it is the one in the error message of ci();
   6. every exported function is in an article, a vignette or the README, or in NOT_IN_ARTICLES with a reason.
 --released also fails when NEWS.md still starts with "(development version)"; scripts/release.sh uses it.
 
@@ -27,7 +28,10 @@ NOT_IN_ARTICLES = {
     "p_prod3": "superseded by pprodnormal3()",
 }
 VERSION = r"\d+\.\d+\.\d+"
-PINS = re.compile(rf"(?:rmediation@v|rmediation\"\s*,\s*ref\s*=\s*\"v)({VERSION})", re.I)
+PINS = {
+    "pak": re.compile(r"rmediation@v([\w.]*\w)", re.I),
+    "remotes": re.compile(r"rmediation\"\s*,\s*ref\s*=\s*\"v([\w.]*\w)", re.I),
+}
 UNRELEASED = re.compile(rf"\b(?:new|added|changed|fixed)\s+after\s+{VERSION}|\(after\s+{VERSION}\)|\blater\s+than\s+{VERSION}", re.I)
 MEDFIT = re.compile(rf"\bmedfit`?\s*(?:\(\s*)?(?:>=\s*)?({VERSION})(?=(?:`|\))?(?P<later>\s+or\s+later)?)", re.I)
 
@@ -75,19 +79,28 @@ def find(root, released=False):
         must_equal(roadmap, rf"releases? ahead, at ({VERSION})", "the release that GitHub is at")
 
     code = description + "".join(read(p) for p in sorted((root / "R").glob("*.R")))
+    nde = re.search(rf"it needs medfit ({VERSION}) or later", code)
     known = set(re.findall(rf"medfit\W{{1,6}}(?:>=\s*)?\W{{0,3}}({VERSION})", code))
     # The history in NEWS.md and "What changed" stays as it was.
     articles = sorted(p for p in (root / "vignettes").rglob("*.Rmd"))
     readers = [root / "README.md", *articles]
     for path in readers:
         text = read(path)
-        for hit in PINS.finditer(text):
-            if hit[1] != version:
-                bad(path, text, hit.start(), f"installs v{hit[1]}, DESCRIPTION has {version}")
+        for tool, pattern in PINS.items():
+            hits = list(pattern.finditer(text))
+            if not hits and path.name == "README.md":
+                out.append(f"README.md:1: no {tool} command that installs v{version}")
+            for hit in hits:
+                if hit[1] != version:
+                    bad(path, text, hit.start(), f"installs v{hit[1]}, DESCRIPTION has {version}")
         for hit in MEDFIT.finditer(text):
             asks = hit["later"] or ">=" in hit[0]
             if asks and hit[1] not in known:
                 bad(path, text, hit.start(), f"asks for medfit {hit[1]}, which neither DESCRIPTION nor R/ names")
+            elif asks and nde and hit[1] != nde[1]:
+                line = text[text.rfind("\n", 0, hit.start()) + 1:].split("\n", 1)[0]
+                if '"nde"' in line:
+                    bad(path, text, hit.start(), f"asks for medfit {hit[1]} for \"nde\", and ci() for {nde[1]}")
     if not developing:
         for path in [*readers, *sorted((root / "R").glob("*.R"))]:
             text = read(path)

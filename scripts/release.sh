@@ -19,7 +19,8 @@ set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/.." && pwd)
-site=${RELEASE_SITE:-https://data-wise.github.io/rmediation}
+repo=Data-Wise/rmediation
+site=https://data-wise.github.io/rmediation
 wait_min=${RELEASE_WAIT:-30}
 pause=${RELEASE_PAUSE:-20}
 workflows="R-CMD-check.yaml test-coverage.yaml lint.yaml pkgdown.yaml semfit-mbco.yaml issue-84-gate.yaml"
@@ -48,6 +49,15 @@ for tool in git gh python3 curl; do command -v "$tool" >/dev/null 2>&1 || setup 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cd "$root"
+# git and gh must mean the same repository, whatever the environment says.
+for url in "$(git remote get-url origin)" "$(git remote get-url --push origin)"; do
+  case "$(echo "${url%.git}" | tr '[:upper:]' '[:lower:]')" in
+    *[/:]data-wise/rmediation) ;;
+    *) setup "origin is $url, not $repo" ;;
+  esac
+done
+unset GH_HOST
+export GH_REPO="$repo"
 git fetch --quiet origin +refs/heads/main:refs/remotes/origin/main || setup "cannot fetch main from origin"
 sha=$(git rev-parse refs/remotes/origin/main)
 mkdir "$tmp/tree"
@@ -62,29 +72,42 @@ remote_tag() {
   tail -n 1 "$tmp/tags" | cut -f 1
 }
 
-check_main() {
-  bad=0
-  ok() { echo "  ok    $1"; }
-  no() { echo "  FAIL  $1"; bad=1; }
-  echo "release: $tag from main at $sha"
+check_workflows() {
   for wf in $workflows; do
     state=$(gh run list --workflow "$wf" --branch main --event push --commit "$sha" --limit 1 \
       --json status,conclusion -q '.[0] | if . == null then "not started" elif .status == "completed" then .conclusion else .status end') ||
       setup "cannot read the runs of $wf (is gh authenticated?)"
     if [ "$state" = success ]; then ok "$wf"; else no "$wf: ${state:-unknown}"; fi
   done
+}
+
+check_main() {
+  bad=0
+  ok() { echo "  ok    $1"; }
+  no() { echo "  FAIL  $1"; bad=1; }
+  echo "release: $tag from main at $sha"
+  check_workflows
   if python3 "$here/check-release-docs.py" --root "$tmp/tree" --released > "$tmp/docs" 2>&1; then
     ok "documents"
   else
     no "documents:"
     sed 's/^/          /' "$tmp/docs"
   fi
-  tagged=$(remote_tag)
+  tagged=$(remote_tag) || exit 2 # `check_main ||` switches set -e off in here
   case "$tagged" in
     '') ok "$tag is not used yet" ;;
     "$sha") ok "$tag is already on this commit" ;;
     *) no "$tag is on another commit, $tagged; main needs a new version" ;;
   esac
+  return "$bad"
+}
+
+# Right before the tag: main or a workflow can have changed while the checks ran.
+recheck() {
+  ok() { :; }
+  check_workflows
+  now=$(git ls-remote origin refs/heads/main | cut -f 1)
+  [ "$now" = "$sha" ] || no "main moved to $now meanwhile"
   return "$bad"
 }
 
@@ -96,7 +119,8 @@ check_site() {
   deadline=$(($(date +%s) + wait_min * 60))
   echo "release: waiting for $site to show $version"
   until has news/index.html "RMediation $version" && has index.html "rmediation@$tag"; do
-    [ "$(date +%s)" -lt "$deadline" ] || { echo "  FAIL  the site does not show $version after $wait_min min; see the pkgdown run of $tag"; return 1; }
+    [ "$(date +%s)" -lt "$deadline" ] || { echo "  FAIL  the site does not show $version after $wait_min min; see the pkgdown run of $tag."
+      echo "        If that run was cancelled: gh workflow run pkgdown.yaml --repo $repo --ref $tag"; return 1; }
     sleep "$pause"
   done
   echo "  ok    News and the install command show $version"
@@ -137,6 +161,7 @@ case "$command" in
       echo "         the text in $notes, and so deploys the site."
       exit 0
     fi
+    recheck || { echo "release: something changed during the checks, nothing was tagged or published"; exit 1; }
     if [ -z "$tagged" ]; then
       if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
         [ "$(git rev-parse "refs/tags/$tag^{commit}")" = "$sha" ] || setup "the local tag $tag is on another commit; delete it first"
@@ -146,6 +171,7 @@ case "$command" in
       git push --quiet origin "refs/tags/$tag" || { echo "release: could not push $tag; nothing was published" >&2; exit 1; }
       echo "  done  pushed $tag"
     fi
+    [ "$(remote_tag)" = "$sha" ] || { echo "release: $tag on GitHub is not $sha; nothing was published" >&2; exit 1; }
     if gh release view "$tag" >/dev/null 2>&1; then
       echo "  ok    the release $tag is already there; its text was not changed"
     else

@@ -46,4 +46,7 @@ git checkout -q "$second"
 commit 1.1.0 four
 tip_of_main HEAD
 expect false "main with a version whose tag is elsewhere" push
+git merge -q -s ours --no-edit v1.1.0
+tip_of_main HEAD
+expect false "a tag on dev after dev is merged into main" push
 exit "$fail"

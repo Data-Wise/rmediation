@@ -55,6 +55,10 @@ expect("an old README heading", swap("README.md", "release 2.1.0", "release 2.0.
 expect("a README heading that is gone", swap("README.md", "### From GitHub (release 2.1.0)", "### GitHub"), "not found")
 expect("an old pak command", swap("README.md", "@v2.1.0", "@v2.0.0"), "README.md:3: installs v2.0.0")
 expect("an old remotes command", swap("README.md", "\"v2.1.0\"", "\"v2.0.0\""), "README.md:4: installs v2.0.0")
+expect("a command for a development version", swap("README.md", "@v2.1.0", "@v2.1.0.9000"), "README.md:3: installs v2.1.0.9000")
+expect("a command without a tag", swap("README.md", "@v2.1.0", ""), "no pak command")
+expect("the wrong medfit for nde", swap("README.md", "`shown()`", "`shown()`\n`\"nde\"` needs medfit 0.8.0 or later"),
+       "README.md:6: asks for medfit 0.8.0 for \"nde\"")
 expect("an old release in CLAUDE.md", swap("CLAUDE.md", "2.1.0", "2.0.0"), "CLAUDE.md:2")
 expect("an old roadmap", swap("vignettes/articles/roadmap.Rmd", "2.1.0", "2.0.0"), "roadmap.Rmd:1")
 expect("an old roadmap that says one release", swap("vignettes/articles/roadmap.Rmd", "two releases ahead, at 2.1.0", "one release ahead, at 2.0.0"),
