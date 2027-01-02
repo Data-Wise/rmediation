@@ -4,10 +4,7 @@ test_that("tidy() is an S3 generic that dispatches on class", {
   expect_true("UseMethod" %in% all.names(body(tidy)))
 })
 
-test_that("tidy() errors when no method exists for the object's class", {
-  x <- structure(list(), class = "no_such_tidy_method")
-  expect_error(tidy(x), "no applicable method")
-})
+# An unknown class: test-tidy-attach.R, because the message depends on whether broom is loaded
 
 test_that("tidy() dispatches to tidy.logLik and matches its documented output", {
   fit <- lm(mpg ~ wt, data = mtcars)
