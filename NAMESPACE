@@ -48,6 +48,7 @@ importFrom(checkmate,
   qtest
 )
 importFrom(cubature,hcubature)
+importFrom(generics,tidy)
 importFrom(grDevices,dev.new)
 importFrom(graphics,
   abline,

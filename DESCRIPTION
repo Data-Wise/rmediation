@@ -31,6 +31,7 @@ Depends:
 Imports:
     checkmate (>= 2.1.0),
     cubature (>= 2.1.0),
+    generics,
     graphics (>= 4.1.0),
     grDevices (>= 4.1.0),
     lavaan (>= 0.5-20),
@@ -38,6 +39,7 @@ Imports:
     methods,
     S7
 Suggests:
+    broom,
     knitr,
     medfit (>= 0.8.0),
     mvtnorm,

@@ -112,7 +112,7 @@ explanatory comments and regression tests, so read those before "fixing" either:
 - **checkmate**: Input validation
 - **S7**: Object-oriented programming system
 
-**Note**: Dependencies reduced in development version. Internal implementations replace `e1071`, `modelr`, and `generics`.
+**Note**: Dependencies reduced in development version. Internal implementations replace `e1071` and `modelr`. `generics` is imported again since 1.13.1: `tidy()` has to be the function that broom and medfit use, never one of our own.
 
 ---
 
