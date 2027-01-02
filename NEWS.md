@@ -4,8 +4,9 @@
 
 - `tidy()` works again on `lm()` fits (with broom) and on medfit results after `library(RMediation)`. RMediation had a
   `tidy()` of its own, which did not find the methods of broom and medfit. With broom attached after RMediation, its
-  `tidy()` came first, and `tidy(logLik(fit))` failed. This affected all versions from 1.5.0, including 1.11.3 on CRAN. RMediation now exports
-  the function of the generics package, as broom does, so the order of `library()` calls no longer matters.
+  `tidy()` came first, and `tidy(logLik(fit))` failed. This affected all versions from 1.5.0, including 1.11.3 on
+  CRAN. RMediation now exports the function of the generics package, as broom does, so the order of `library()` calls
+  no longer matters.
 - RMediation imports generics again, a small package without further dependencies. Version 1.5.0 had dropped it to have
   fewer dependencies; that is what made the two functions different.
 - `broom::tidy()` and `generics::tidy()` also work on a `logLik` once RMediation is loaded. The result of
